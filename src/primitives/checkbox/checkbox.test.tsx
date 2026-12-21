@@ -38,9 +38,40 @@ describe("Checkbox", () => {
     expect(box.querySelector("svg.lucide-minus")).toBeInTheDocument();
   });
 
-  it("size sm", () => {
-    render(<Checkbox aria-label="c" size="sm" />);
-    expect(screen.getByRole("checkbox")).toHaveClass("size-3.5");
+  it("deprecated size sm renders the 16px box; floor is 32px", () => {
+    render(
+      <>
+        <Checkbox aria-label="s" size="sm" />
+        <Checkbox aria-label="f" size="floor" />
+      </>,
+    );
+    expect(screen.getByRole("checkbox", { name: "s" })).toHaveClass("size-4");
+    expect(screen.getByRole("checkbox", { name: "f" })).toHaveClass("size-8");
+  });
+
+  it("a near-black outline; ticked is solid black (the chosen colour)", () => {
+    render(<Checkbox aria-label="c" defaultChecked />);
+    expect(screen.getByRole("checkbox")).toHaveClass("border-fg", "data-[state=checked]:bg-accent", "text-accent-fg");
+  });
+
+  it("hint: the on/off setting look, a gray line under the label", async () => {
+    const user = userEvent.setup();
+    render(<Checkbox label="Include reserved coils" hint="Coils held for a customer can go into this plan." />);
+    const box = screen.getByRole("checkbox", { name: "Include reserved coils" });
+    const hint = screen.getByText("Coils held for a customer can go into this plan.");
+    expect(hint).toHaveClass("text-xs", "text-fg-3");
+    expect(box.getAttribute("aria-describedby")).toContain(hint.id);
+    await user.click(screen.getByText("Include reserved coils"));
+    expect(box).toHaveAttribute("data-state", "checked");
+  });
+
+  it("a floor Field makes the box 32px", () => {
+    render(
+      <Field label="Pulled" size="floor">
+        <Checkbox />
+      </Field>,
+    );
+    expect(screen.getByRole("checkbox", { name: /Pulled/ })).toHaveClass("size-8");
   });
 
   it("disabled, className, ref, keyboard", async () => {

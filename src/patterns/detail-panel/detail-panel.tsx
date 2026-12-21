@@ -1,11 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Pencil } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { formatDateTime, formatRelative, toDate, type DateInput } from "../../lib/date";
+import { EMPTY } from "../../lib/format";
 import { toneDot, type Tone } from "../../lib/tone";
 import { Avatar } from "../../primitives/avatar/avatar";
+import { Button } from "../../primitives/button/button";
+import { EmptyValue } from "../../primitives/empty-value/empty-value";
+import { StillNeeded } from "../../primitives/field/field";
 import { IconButton } from "../../primitives/icon-button/icon-button";
 import { Skeleton } from "../../primitives/skeleton/skeleton";
 import { Tooltip } from "../../primitives/tooltip/tooltip";
@@ -17,9 +21,12 @@ import { EmptyState } from "../empty-state/empty-state";
 
 export type DetailPanelProps = React.HTMLAttributes<HTMLDivElement>;
 
-/** The record body: a vertical stack of PropertyList, Timeline, sections. One name for it everywhere. */
+/**
+ * The record body: one column of cards. The first is `RecordFields` (the record's fields in named groups),
+ * then the other cards, then History. One name for it everywhere.
+ */
 export const DetailPanel = React.forwardRef<HTMLDivElement, DetailPanelProps>(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("flex flex-col gap-6", className)} {...props} />
+  <div ref={ref} className={cn("flex flex-col gap-4", className)} {...props} />
 ));
 DetailPanel.displayName = "DetailPanel";
 
@@ -30,8 +37,8 @@ DetailPanel.displayName = "DetailPanel";
 export interface PropertyItem {
   label: string;
   value: React.ReactNode;
-  /** Take two columns (long text, addresses). */
-  span?: 1 | 2;
+  /** Columns of the row it takes: 2 for long text and addresses, 4 for a full row (notes). */
+  span?: 1 | 2 | 4;
   /** Hover shows a copy control. Copies `copyValue` or the value when it is text. */
   copyable?: boolean;
   copyValue?: string;
@@ -40,31 +47,39 @@ export interface PropertyItem {
 export interface PropertyListProps extends React.HTMLAttributes<HTMLDListElement> {
   /** Facts in order. Alternatively pass `Property` children. */
   items?: PropertyItem[];
-  /** Columns at the widest breakpoint; collapses to one on narrow screens. */
-  columns?: 1 | 2 | 3;
-  /** Tighter rows for cards and sheets. */
+  /**
+   * Pairs across at the widest breakpoint. 4 on a record page (the sales order layout), 2 in a pop-up or a
+   * narrow card. Two across on a phone from 2 up.
+   */
+  columns?: 1 | 2 | 3 | 4;
+  /** Tighter rows for pop-ups and narrow cards. */
   size?: "default" | "compact";
 }
 
 const columnClasses: Record<NonNullable<PropertyListProps["columns"]>, string> = {
   1: "grid-cols-1",
-  2: "grid-cols-1 sm:grid-cols-2",
-  3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+  2: "grid-cols-2",
+  3: "grid-cols-2 lg:grid-cols-3",
+  4: "grid-cols-2 lg:grid-cols-4",
 };
+
+const PropertyColumnsContext = React.createContext<NonNullable<PropertyListProps["columns"]>>(2);
 
 export const PropertyList = React.forwardRef<HTMLDListElement, PropertyListProps>(
   ({ className, items, columns = 2, size = "default", children, ...props }, ref) => (
-    <dl
-      ref={ref}
-      data-columns={columns}
-      className={cn("grid gap-x-6", size === "compact" ? "gap-y-2" : "gap-y-4", columnClasses[columns], className)}
-      {...props}
-    >
-      {items?.map((item, i) => (
-        <Property key={`${item.label}-${i}`} {...item} />
-      ))}
-      {children}
-    </dl>
+    <PropertyColumnsContext.Provider value={columns}>
+      <dl
+        ref={ref}
+        data-columns={columns}
+        className={cn("grid", size === "compact" ? "gap-x-6 gap-y-4" : "gap-x-8 gap-y-5", columnClasses[columns], className)}
+        {...props}
+      >
+        {items?.map((item, i) => (
+          <Property key={`${item.label}-${i}`} {...item} />
+        ))}
+        {children}
+      </dl>
+    </PropertyColumnsContext.Provider>
   ),
 );
 PropertyList.displayName = "PropertyList";
@@ -72,18 +87,26 @@ PropertyList.displayName = "PropertyList";
 export interface PropertyProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children">, PropertyItem {}
 
 function isEmptyValue(value: React.ReactNode): boolean {
-  return value === null || value === undefined || value === "" || value === false;
+  return value === null || value === undefined || value === "" || value === false || value === EMPTY;
 }
 
-/** One fact: label over value. Empty values render an en dash. */
+function spanClassName(span: 1 | 2 | 4, columns: NonNullable<PropertyListProps["columns"]>): string | undefined {
+  if (span === 1 || columns === 1) return undefined;
+  if (span === 2) return "col-span-2";
+  return columns === 4 ? "col-span-2 lg:col-span-4" : columns === 3 ? "col-span-2 lg:col-span-3" : "col-span-2";
+}
+
+/** One fact: a 13px gray label over its 14px value. An empty value draws the gray dash. */
 export const Property = React.forwardRef<HTMLDivElement, PropertyProps>(
   ({ className, label, value, span = 1, copyable = false, copyValue, ...props }, ref) => {
+    const columns = React.useContext(PropertyColumnsContext);
     const [copied, setCopied] = React.useState(false);
     const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     React.useEffect(() => () => clearTimeout(timer.current), []);
 
     const text = copyValue ?? (typeof value === "string" || typeof value === "number" ? String(value) : undefined);
-    const canCopy = copyable && !!text;
+    const empty = isEmptyValue(value);
+    const canCopy = copyable && !!text && !empty;
 
     const copy = async () => {
       if (!text) return;
@@ -98,14 +121,10 @@ export const Property = React.forwardRef<HTMLDivElement, PropertyProps>(
     };
 
     return (
-      <div ref={ref} className={cn("group/property min-w-0", span === 2 && "sm:col-span-2", className)} {...props}>
-        <dt className="text-xs leading-4 text-fg-2">{label}</dt>
-        <dd className="mt-0.5 flex min-h-5 items-center gap-1 text-sm leading-5 text-fg">
-          {isEmptyValue(value) ? (
-            <span className="text-fg-3">–</span>
-          ) : (
-            <span className="min-w-0 break-words">{value}</span>
-          )}
+      <div ref={ref} className={cn("group/property min-w-0", spanClassName(span, columns), className)} {...props}>
+        <dt className="text-label text-fg-3">{label}</dt>
+        <dd className="mt-1 flex min-h-5 items-center gap-1 text-sm font-medium text-fg">
+          {empty ? <EmptyValue /> : <span className="min-w-0 break-words">{value}</span>}
           {canCopy ? (
             <IconButton
               label={copied ? "Copied" : `Copy ${label}`}
@@ -125,6 +144,169 @@ export const Property = React.forwardRef<HTMLDivElement, PropertyProps>(
   },
 );
 Property.displayName = "Property";
+
+/* ------------------------------------------------------------------------------------------------ */
+/* PropertyGroup: a named group of a record's fields (the sales order layout)                        */
+/* ------------------------------------------------------------------------------------------------ */
+
+const RecordEditingContext = React.createContext(false);
+
+/** True inside a `RecordFields` that is being edited. Groups lay their fields out as a form then. */
+export function useRecordEditing(): boolean {
+  return React.useContext(RecordEditingContext);
+}
+
+export interface PropertyGroupProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+  /** The group's name, at the left: "Customer", "Shipping", "Terms". */
+  title: React.ReactNode;
+  /** Facts in order. Alternatively pass `Property` children (or, while editing, `Field`s). */
+  items?: PropertyItem[];
+  /** Pairs across at the widest breakpoint. Defaults to 4. */
+  columns?: 2 | 3 | 4;
+  /** Lay the children out as boxes to type in (four across), where the facts were. Defaults to the surrounding `RecordFields`. */
+  editing?: boolean;
+}
+
+const editColumnClasses: Record<NonNullable<PropertyGroupProps["columns"]>, string> = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-2 lg:grid-cols-3",
+  4: "sm:grid-cols-2 lg:grid-cols-4",
+};
+
+/**
+ * One row of a record page: the group's name in a 136px column at the left (13px gray semibold), its fields
+ * four across at the right. Groups are separated by the beige hairline; the first has none.
+ */
+export const PropertyGroup = React.forwardRef<HTMLElement, PropertyGroupProps>(
+  ({ title, items, columns = 4, editing: editingProp, className, children, ...props }, ref) => {
+    const inherited = useRecordEditing();
+    const editing = editingProp ?? inherited;
+    const id = React.useId();
+    return (
+      <section
+        ref={ref}
+        aria-labelledby={`${id}-title`}
+        data-editing={editing || undefined}
+        className={cn(
+          "grid grid-cols-1 gap-x-6 gap-y-2 border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0 sm:grid-cols-[8.5rem_minmax(0,1fr)]",
+          className,
+        )}
+        {...props}
+      >
+        <h3 id={`${id}-title`} className="pt-px text-label font-semibold text-fg-3">
+          {title}
+        </h3>
+        {editing ? (
+          <div className={cn("grid grid-cols-1 gap-4", editColumnClasses[columns])}>{children}</div>
+        ) : (
+          <PropertyList columns={columns} items={items}>
+            {children}
+          </PropertyList>
+        )}
+      </section>
+    );
+  },
+);
+PropertyGroup.displayName = "PropertyGroup";
+
+/* ------------------------------------------------------------------------------------------------ */
+/* RecordFields: the first white card of a record page, edited in place                             */
+/* ------------------------------------------------------------------------------------------------ */
+
+export interface RecordFieldsProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+  /** The card's heading: "Order details". */
+  title: React.ReactNode;
+  /** The groups turn into boxes to type in, where they are. */
+  editing?: boolean;
+  /** Shows the Edit button (when not editing). Leave out when the person cannot edit. */
+  onEdit?: () => void;
+  /** Names the edit: "Edit order". */
+  editLabel?: React.ReactNode;
+  onCancel?: () => void;
+  onSave?: () => void;
+  saveLabel?: React.ReactNode;
+  /** Saving: the buttons are disabled and Save says `savingLabel`. */
+  saving?: boolean;
+  savingLabel?: React.ReactNode;
+  /** The required fields still empty. Listed beside Save as "Still needed: …"; Save waits until it is empty. */
+  stillNeeded?: React.ReactNode[];
+  /** Other buttons at the heading while not editing. */
+  actions?: React.ReactNode;
+  /** `PropertyGroup`s. */
+  children: React.ReactNode;
+}
+
+/**
+ * The sales order layout: one white card holding the record's fields in named groups. Edit turns the groups
+ * into boxes where they are; "Still needed", Cancel and Save sit at the card's heading.
+ */
+export const RecordFields = React.forwardRef<HTMLElement, RecordFieldsProps>(
+  (
+    {
+      title,
+      editing = false,
+      onEdit,
+      editLabel = "Edit",
+      onCancel,
+      onSave,
+      saveLabel = "Save changes",
+      saving = false,
+      savingLabel = "Saving…",
+      stillNeeded,
+      actions,
+      className,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
+    const id = React.useId();
+    const missing = stillNeeded?.length ?? 0;
+    return (
+      <section
+        ref={ref}
+        aria-labelledby={`${id}-title`}
+        data-editing={editing || undefined}
+        className={cn("flex flex-col gap-3 rounded-lg border border-line bg-surface-card px-6 pb-6 pt-5 shadow-ls-1", className)}
+        {...props}
+      >
+        <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 id={`${id}-title`} className="font-display text-lg font-semibold text-fg">
+            {title}
+          </h2>
+          {editing ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {missing > 0 ? <StillNeeded items={stillNeeded!} className="max-w-xl text-right" /> : null}
+              {onCancel ? (
+                <Button variant="outline" size="sm" onClick={onCancel} disabled={saving}>
+                  Cancel
+                </Button>
+              ) : null}
+              {onSave ? (
+                <Button size="sm" onClick={onSave} disabled={saving || missing > 0} aria-busy={saving || undefined}>
+                  {saving ? savingLabel : saveLabel}
+                </Button>
+              ) : null}
+            </div>
+          ) : actions || onEdit ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {actions}
+              {onEdit ? (
+                <Button variant="outline" size="sm" leadingIcon={<Pencil />} onClick={onEdit} data-action="edit-record">
+                  {editLabel}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        <RecordEditingContext.Provider value={editing}>
+          <div>{children}</div>
+        </RecordEditingContext.Provider>
+      </section>
+    );
+  },
+);
+RecordFields.displayName = "RecordFields";
 
 /* ------------------------------------------------------------------------------------------------ */
 /* Timeline / TimelineItem                                                                           */
@@ -175,7 +357,7 @@ export const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
     const isEmpty = !loading && !hasChildren && sorted.length === 0;
 
     if (isEmpty) {
-      return <div className={className}>{empty ?? <EmptyState title="No activity yet" size="sm" />}</div>;
+      return <div className={className}>{empty ?? <EmptyState title="No activity yet" size="inline" />}</div>;
     }
 
     return (
@@ -191,7 +373,7 @@ export const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
           {loading
             ? Array.from({ length: 3 }, (_, i) => (
                 <li key={i} aria-hidden="true" className="relative flex gap-3">
-                  <span className="flex size-6 shrink-0 items-center justify-center bg-surface">
+                  <span className="flex size-6 shrink-0 items-center justify-center bg-surface-card">
                     <Skeleton className="size-2.5 rounded-full" />
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-1">
@@ -220,7 +402,7 @@ export const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
 
     return (
       <li ref={ref} data-id={id} data-tone={tone} className={cn("relative flex gap-3", className)} {...props}>
-        <span className="flex size-6 shrink-0 items-center justify-center bg-surface">
+        <span className="flex size-6 shrink-0 items-center justify-center bg-surface-card">
           {actor ? (
             <Avatar name={actor.name} src={actor.src} size="sm" />
           ) : icon ? (

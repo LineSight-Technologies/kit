@@ -20,10 +20,16 @@ describe("Separator", () => {
     expect(screen.getByRole("separator")).toHaveAttribute("aria-orientation", "vertical");
   });
 
-  it("renders a centred label between two hairlines", () => {
+  it("renders a centered label between two hairlines", () => {
     const { container } = render(<Separator label="Earlier today" />);
     expect(screen.getByText("Earlier today")).toHaveClass("text-xs", "text-fg-3");
     expect(container.querySelectorAll(".h-px")).toHaveLength(2);
+  });
+
+  it("strong is the 2px near-black line above totals", () => {
+    const { container } = render(<Separator variant="strong" />);
+    expect(container.firstElementChild).toHaveClass("h-0.5", "bg-fg");
+    expect(container.firstElementChild).not.toHaveClass("bg-line");
   });
 
   it("ignores the label when vertical", () => {

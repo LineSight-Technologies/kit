@@ -54,7 +54,7 @@ export const EntityCard = React.forwardRef<HTMLElement, EntityCardProps>(
         data-selected={selected || undefined}
         aria-current={selected ? "true" : undefined}
         className={cn(
-          "group/card relative flex flex-col rounded-lg border bg-surface shadow-ls-1 transition-shadow duration-150",
+          "group/card relative flex flex-col rounded-lg border bg-surface-card shadow-ls-1 transition-shadow duration-150",
           selected ? "border-accent" : "border-line",
           interactive && "hover:shadow-ls-2",
           className,
@@ -67,8 +67,8 @@ export const EntityCard = React.forwardRef<HTMLElement, EntityCardProps>(
         <div className="flex items-start gap-3 p-4">
           {media != null && !cover ? <div className="shrink-0">{media}</div> : null}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h3 className="truncate text-sm font-medium leading-5 text-fg">{titleNode}</h3>
-            {meta != null ? <p className="truncate text-xs leading-4 text-fg-2">{meta}</p> : null}
+            <h3 className="truncate font-display text-base font-semibold leading-6 tracking-ls-tight text-fg">{titleNode}</h3>
+            {meta != null ? <p className="truncate text-sm text-fg-2">{meta}</p> : null}
             {badges != null ? <div className="flex flex-wrap items-center gap-1 pt-1.5">{badges}</div> : null}
           </div>
           {actions != null ? (

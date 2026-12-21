@@ -2,44 +2,66 @@ import * as React from "react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
 import { Button } from "../button/button";
+import { ResultLine } from "../notice/notice";
 import { ConfirmDialog, useConfirm } from "./confirm-dialog";
 
 const meta = MANIFEST.find((m) => m.id === "confirm-dialog")!;
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-function DeleteCoil() {
+function VoidInvoice() {
   const [open, setOpen] = React.useState(false);
   return (
     <>
-      <Button variant="danger" onClick={() => setOpen(true)}>
-        Delete coil
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Void INV-3
       </Button>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Delete coil C-10422?"
-        body="The coil and its receiving history are removed from inventory."
-        confirmLabel="Delete"
-        onConfirm={() => wait(900)}
+        title="Void INV-3?"
+        body="It no longer counts toward Apex Fabrication's balance. This cannot be undone."
+        confirmLabel="Void invoice"
+        pendingLabel="Voiding…"
+        onConfirm={() => wait(1200)}
       />
     </>
   );
 }
 
-function ArchiveOrders() {
+function ShipAnyway() {
   const [open, setOpen] = React.useState(false);
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
-        Archive 3 orders
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Ship SO 10234
       </Button>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Archive 3 orders?"
-        body="Archived orders leave the schedule and can be restored from the archive."
-        confirmLabel="Archive"
+        title="Ship to Delta Machine on credit hold?"
+        body="$18,400 is past due. The shipment is recorded with your name."
+        confirmLabel="Ship anyway"
+        tone="warn"
+        onConfirm={() => wait(600)}
+      />
+    </>
+  );
+}
+
+function SendTags() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Send tags
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Send 12 coil tags to the printer?"
+        body="Printer: Dock B."
+        confirmLabel="Send tags"
         tone="accent"
         onConfirm={() => wait(600)}
       />
@@ -57,13 +79,13 @@ function FailingAction() {
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Cancel work order WO-2291?"
+        title="Cancel WO-07006?"
         body="The coil is released back to inventory."
         confirmLabel="Cancel work order"
         cancelLabel="Keep it"
         onConfirm={async () => {
           await wait(700);
-          throw new Error("WO-2291 is running on Line 2 right now. Stop the run first.");
+          throw new Error("WO-07006 is running on SL-62 right now. Stop the run first.");
         }}
       />
     </>
@@ -80,10 +102,10 @@ function DeleteSlitter() {
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Delete slitter Line 2?"
+        title="Delete slitter SL-62?"
         body="Every schedule built for this line is deleted with it. This cannot be undone."
         confirmLabel="Delete slitter"
-        typeToConfirm="Line 2"
+        typeToConfirm="SL-62"
         onConfirm={() => wait(800)}
       />
     </>
@@ -96,7 +118,7 @@ function Imperative() {
   return (
     <div className="flex items-center gap-3">
       <Button
-        variant="secondary"
+        variant="outline"
         onClick={async () => {
           const ok = await confirm({ title: "Send 12 coil tags to the printer?", body: "Printer: Dock B.", confirmLabel: "Print", tone: "accent" });
           setResult(ok ? "Sent to Dock B" : "Not sent");
@@ -104,7 +126,7 @@ function Imperative() {
       >
         Print tags
       </Button>
-      {result ? <span className="text-sm text-fg-2">{result}</span> : null}
+      {result ? <ResultLine failed={result === "Not sent"}>{result}</ResultLine> : null}
       {confirmDialog}
     </div>
   );
@@ -114,17 +136,26 @@ export const confirmDialogEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "Danger (default) and accent tones",
+      title: "Yes-button colour by job: red to delete, void or cancel; amber to go past a warning; black otherwise",
       render: () => (
         <div className="flex flex-wrap gap-2">
-          <DeleteCoil />
-          <ArchiveOrders />
+          <VoidInvoice />
+          <ShipAnyway />
+          <SendTags />
         </div>
       ),
-      code: `<ConfirmDialog\n  open={open}\n  onOpenChange={setOpen}\n  title="Delete coil C-10422?"\n  body="The coil and its receiving history are removed from inventory."\n  confirmLabel="Delete"\n  onConfirm={() => api.deleteCoil(id)}\n/>`,
+      code: `<ConfirmDialog
+  open={open} onOpenChange={setOpen}
+  title="Void INV-3?"
+  body="It no longer counts toward Apex Fabrication's balance. This cannot be undone."
+  confirmLabel="Void invoice" pendingLabel="Voiding…"
+  onConfirm={() => api.voidInvoice(id)}
+/>
+<ConfirmDialog tone="warn" confirmLabel="Ship anyway" … />
+<ConfirmDialog tone="accent" confirmLabel="Send tags" … />`,
     },
-    { title: "Async failure stays open with the error", render: () => <FailingAction /> },
-    { title: "Type to confirm", render: () => <DeleteSlitter />, code: `<ConfirmDialog … typeToConfirm="Line 2" />` },
+    { title: "Failure stays open with the error", render: () => <FailingAction /> },
+    { title: "Type to confirm", render: () => <DeleteSlitter />, code: `<ConfirmDialog … typeToConfirm="SL-62" />` },
     {
       title: "useConfirm() for imperative flows",
       render: () => <Imperative />,
@@ -132,12 +163,14 @@ export const confirmDialogEntry: KitEntry = {
     },
   ],
   props: [
-    { name: "title", type: "ReactNode", description: "Names the thing: \"Delete coil C-10422?\"" },
+    { name: "title", type: "ReactNode", description: "Names the thing: \"Void INV-3?\"" },
     { name: "body", type: "ReactNode", description: "One sentence naming the consequence." },
-    { name: "confirmLabel", type: "string", default: "'Confirm'", description: "A verb." },
+    { name: "confirmLabel", type: "string", default: "'Confirm'", description: "A verb: \"Void invoice\"." },
+    { name: "pendingLabel", type: "string", description: "Words while it works: \"Voiding…\"." },
     { name: "cancelLabel", type: "string", default: "'Cancel'", description: "" },
-    { name: "tone", type: "'danger' | 'accent'", default: "'danger'", description: "Danger uses the danger button; accent uses primary." },
-    { name: "onConfirm", type: "() => void | Promise<void>", description: "Loading while pending; closes on resolve; stays open and shows the error on reject." },
+    { name: "tone", type: "'danger' | 'warn' | 'accent'", default: "'danger'", description: "Red deletes, voids or cancels; amber goes past a warning; accent (black) is every other yes." },
+    { name: "onConfirm", type: "() => void | Promise<void>", description: "Spinner while pending; closes on resolve; stays open and shows the error on reject." },
     { name: "typeToConfirm", type: "string", description: "Confirm is disabled until this exact text is typed." },
+    { name: "floor", type: "boolean", default: "false", description: "Floor screens: 24px title, 56px buttons." },
   ],
 };

@@ -2,7 +2,7 @@ import * as React from "react";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LayoutGrid, List } from "lucide-react";
-import { BulkBar, FilterChip, FilterMenu, SearchInput, Toolbar, ViewToggle } from "./toolbar";
+import { BulkBar, ExportButton, FilterChip, FilterMenu, FiltersButton, SearchInput, Toolbar, ViewToggle } from "./toolbar";
 
 function Search(props: Partial<React.ComponentProps<typeof SearchInput>>) {
   const [value, setValue] = React.useState(props.value ?? "");
@@ -10,6 +10,12 @@ function Search(props: Partial<React.ComponentProps<typeof SearchInput>>) {
 }
 
 describe("Toolbar", () => {
+  it("puts Filters before the search on the left", () => {
+    render(<Toolbar data-testid="t" search={<span>search</span>} filters={<span>filters</span>} />);
+    const row = screen.getByTestId("t").firstElementChild!;
+    expect(row.textContent).toBe("filterssearch");
+  });
+
   it("places slots and only renders the applied-filter row when given", () => {
     const { rerender } = render(
       <Toolbar data-testid="t" search={<span>search</span>} filters={<span>filters</span>} view={<span>view</span>} actions={<button type="button">New order</button>} />,
@@ -93,12 +99,24 @@ describe("FilterChip", () => {
   it("renders label and value, with the active look when a value is applied", () => {
     const { rerender } = render(<FilterChip label="Status" />);
     const chip = screen.getByRole("button", { name: "Status" });
-    expect(chip).toHaveClass("rounded-full", "border-line", "h-control-sm");
+    expect(chip).toHaveClass("rounded-full", "border-line-strong", "bg-surface-card", "text-xs");
     expect(chip).not.toHaveAttribute("data-active");
     rerender(<FilterChip label="Status" value="Open" />);
     const applied = screen.getByRole("button", { name: "Status: Open" });
-    expect(applied).toHaveClass("border-accent", "bg-accent-soft");
-    expect(within(applied).getByText("Open")).toHaveClass("font-medium");
+    expect(applied).toHaveClass("border-line", "bg-surface-2", "text-fg-2");
+    expect(within(applied).getByText("Status:")).toHaveClass("font-medium", "text-fg");
+  });
+
+  it("the applied chip is the gray pill with a small gray ×", () => {
+    render(<FilterChip label="Customer" value="Apex Fabrication" onRemove={() => {}} />);
+    const pill = screen.getByRole("button", { name: "Customer: Apex Fabrication" }).parentElement!;
+    expect(pill).toHaveClass("rounded-full", "border-line", "bg-surface-2", "py-1", "pl-2.5", "pr-1.5", "text-xs");
+    expect(screen.getByRole("button", { name: "Remove Customer" })).toHaveClass("rounded-full", "p-0.5", "text-fg-3");
+  });
+
+  it("has a floor size", () => {
+    render(<FilterChip label="Line" value="SL-62" size="floor" />);
+    expect(screen.getByRole("button", { name: "Line: SL-62" })).toHaveClass("text-base", "min-h-10");
   });
 
   it("onRemove adds a remove control without nesting buttons", async () => {
@@ -142,7 +160,7 @@ describe("FilterMenu", () => {
     );
     await user.click(screen.getByRole("button", { name: "Status" }));
     expect(await screen.findByText("Pick a status")).toBeInTheDocument();
-    expect(screen.getByRole("dialog")).toHaveClass("w-64");
+    expect(screen.getByRole("dialog")).toHaveClass("w-60");
     await user.keyboard("{Escape}");
     expect(screen.queryByText("Pick a status")).not.toBeInTheDocument();
     rerender(
@@ -150,7 +168,7 @@ describe("FilterMenu", () => {
         <p>Pick a status</p>
       </FilterMenu>,
     );
-    expect(screen.getByRole("button", { name: "Status: Open" }).parentElement).toHaveClass("bg-accent-soft", "border-accent");
+    expect(screen.getByRole("button", { name: "Status: Open" }).parentElement).toHaveClass("bg-surface-2", "border-line");
     await user.click(screen.getByRole("button", { name: "Remove Status" }));
     expect(onClear).toHaveBeenCalledTimes(1);
   });
@@ -174,7 +192,7 @@ describe("ViewToggle", () => {
     expect(group).toHaveClass("bg-surface-3", "p-0.5", "rounded-md");
     const table = screen.getByRole("button", { name: "Table" });
     expect(table).toHaveAttribute("aria-pressed", "true");
-    expect(table).toHaveClass("bg-surface", "shadow-ls-1");
+    expect(table).toHaveClass("bg-surface-card", "shadow-ls-1");
     const grid = screen.getByRole("button", { name: "Grid" });
     expect(grid).toHaveAttribute("aria-pressed", "false");
     await user.click(grid);
@@ -183,17 +201,51 @@ describe("ViewToggle", () => {
 });
 
 describe("BulkBar", () => {
-  it("renders nothing at zero and a floating dark bar with count, actions and clear otherwise", async () => {
+  it("renders nothing at zero and a white card at the bottom with count, actions and clear otherwise", async () => {
     const user = userEvent.setup();
     const onClear = vi.fn();
     const { rerender, container } = render(<BulkBar count={0} onClear={onClear} />);
     expect(container).toBeEmptyDOMElement();
     rerender(<BulkBar count={3} onClear={onClear} actions={<button type="button">Release</button>} />);
     const bar = screen.getByRole("region", { name: "Selection" });
-    expect(bar).toHaveClass("sticky", "bottom-4", "bg-surface-inverse", "text-fg-inverse", "shadow-ls-3", "animate-ls-slide-in-up");
+    expect(bar).toHaveClass("sticky", "bottom-4", "bg-surface-card", "border-line", "rounded-lg", "shadow-ls-3", "animate-ls-slide-in-up");
     expect(bar).toHaveTextContent("3 selected");
     expect(within(bar).getByRole("button", { name: "Release" })).toBeInTheDocument();
     await user.click(within(bar).getByRole("button", { name: "Clear selection" }));
     expect(onClear).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("BulkBar label", () => {
+  it("says what is ticked in words when given", () => {
+    render(<BulkBar count={2} label="Two coils selected · 24,800 lbs" onClear={() => {}} />);
+    expect(screen.getByRole("region", { name: "Selection" })).toHaveTextContent("Two coils selected · 24,800 lbs");
+  });
+});
+
+describe("FiltersButton", () => {
+  it("is a small white button with the count in brackets", () => {
+    const { rerender } = render(<FiltersButton />);
+    const b = screen.getByRole("button", { name: "Filters" });
+    expect(b).toHaveClass("h-control-sm", "border-line-strong", "bg-surface-card");
+    rerender(<FiltersButton count={2} open />);
+    const open = screen.getByRole("button", { name: "Filters (2)" });
+    expect(open).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+describe("ExportButton", () => {
+  it("says Export to Excel and spins while the export runs", async () => {
+    const user = userEvent.setup();
+    let finish!: () => void;
+    const onExport = vi.fn(() => new Promise<void>((r) => (finish = r)));
+    render(<ExportButton onExport={onExport} />);
+    await user.click(screen.getByRole("button", { name: "Export to Excel" }));
+    expect(onExport).toHaveBeenCalledTimes(1);
+    const busy = screen.getByRole("button", { name: /Exporting/ });
+    expect(busy).toBeDisabled();
+    expect(busy).toHaveAttribute("aria-busy", "true");
+    await act(async () => finish());
+    expect(screen.getByRole("button", { name: "Export to Excel" })).not.toBeDisabled();
   });
 });

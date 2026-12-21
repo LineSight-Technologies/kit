@@ -15,7 +15,7 @@ describe("RadioGroup", () => {
     );
     expect(screen.getByRole("radiogroup", { name: "Priority" })).toBeInTheDocument();
     const rush = screen.getByRole("radio", { name: "Rush" });
-    expect(rush).toHaveClass("rounded-full", "size-4");
+    expect(rush).toHaveClass("rounded-full", "size-4", "data-[state=checked]:border-accent", "data-[state=checked]:border-[5px]");
     await user.click(screen.getByText("Rush"));
     expect(onValueChange).toHaveBeenCalledWith("rush");
     expect(rush).toHaveAttribute("data-state", "checked");
@@ -60,7 +60,15 @@ describe("RadioCards", () => {
     render(<RadioCards options={options} aria-label="Shipping" />);
     const cards = screen.getAllByRole("radio");
     expect(cards).toHaveLength(3);
-    expect(cards[0]).toHaveClass("rounded-lg", "border-line", "data-[state=checked]:border-accent", "data-[state=checked]:bg-accent-soft");
+    expect(cards[0]).toHaveClass(
+      "rounded-lg",
+      "border-line",
+      "bg-surface-card",
+      "data-[state=checked]:border-accent",
+      "data-[state=checked]:ring-1",
+      "data-[state=checked]:ring-accent",
+      "data-[state=checked]:bg-surface-2",
+    );
     expect(screen.getByText("$412")).toBeInTheDocument();
     expect(cards[2]).toBeDisabled();
   });
@@ -84,5 +92,26 @@ describe("RadioCards", () => {
     );
     expect(ref.current).toHaveClass("grid-cols-2");
     expect(screen.getAllByRole("radio")).toHaveLength(2);
+  });
+  it("description: the sentence under the title; indicator: the round mark", () => {
+    render(
+      <RadioCards
+        aria-label="Shipment 12"
+        indicator
+        defaultValue="remove"
+        options={[
+          { value: "remove", title: "Remove the tag from the shipment", description: "The other 3 tags still ship." },
+          { value: "cancel", title: "Cancel the shipment", description: "Everything on it goes back to Ready to ship." },
+        ]}
+      />,
+    );
+    expect(screen.getByText("The other 3 tags still ship.")).toHaveClass("text-xs", "text-fg-2");
+    const card = screen.getByRole("radio", { name: /Remove the tag/ });
+    expect(card.firstElementChild).toHaveClass("rounded-full", "group-data-[state=checked]:border-accent");
+  });
+
+  it("floor size", () => {
+    render(<RadioCards aria-label="f" size="floor" options={[{ value: "a", title: "A" }]} />);
+    expect(screen.getByRole("radio")).toHaveClass("px-4", "py-3", "text-base");
   });
 });

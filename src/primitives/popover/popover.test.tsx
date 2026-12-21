@@ -35,6 +35,29 @@ describe("Popover", () => {
     expect(el).not.toHaveClass("w-72");
   });
 
+  it("is compact by default (white card, 12px padding, 13px words); list variant runs rows edge to edge", () => {
+    const { unmount } = render(
+      <Popover defaultOpen>
+        <PopoverTrigger>Open</PopoverTrigger>
+        <PopoverContent data-testid="content">Body</PopoverContent>
+      </Popover>,
+    );
+    const el = screen.getByTestId("content");
+    expect(el).toHaveClass("bg-surface-card", "p-3", "text-label");
+    expect(el).toHaveAttribute("data-variant", "compact");
+    unmount();
+    render(
+      <Popover defaultOpen>
+        <PopoverTrigger>Open</PopoverTrigger>
+        <PopoverContent variant="list" data-testid="content">
+          Body
+        </PopoverContent>
+      </Popover>,
+    );
+    expect(screen.getByTestId("content")).toHaveClass("p-1");
+    expect(screen.getByTestId("content")).not.toHaveClass("p-3");
+  });
+
   it("closes on Escape and via PopoverClose", async () => {
     const user = userEvent.setup();
     render(

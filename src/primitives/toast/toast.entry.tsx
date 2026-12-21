@@ -1,6 +1,7 @@
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
 import { Button } from "../button/button";
+import { ResultLine } from "../notice/notice";
 import { Toaster, notify } from "./toast";
 
 const meta = MANIFEST.find((m) => m.id === "toast")!;
@@ -11,90 +12,93 @@ export const toastEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "Kinds",
+      title: "Errors only: a solid red box, one at a time, with an X",
       render: () => (
-        <div className="flex flex-wrap gap-2">
+        <>
           <Toaster />
-          <Button variant="outline" onClick={() => notify.success("Coil C-10422 archived")}>
-            Success
-          </Button>
-          <Button variant="outline" onClick={() => notify.error("Schedule generation failed")}>
-            Error
-          </Button>
-          <Button variant="outline" onClick={() => notify.warning("Line 2 is over its daily capacity")}>
-            Warning
-          </Button>
-          <Button variant="outline" onClick={() => notify.info("ERP sync finished: 312 orders")}>
-            Info
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => {
-              const id = notify.loading("Generating schedule…");
-              void wait(1800).then(() => notify.success("Schedule ready: 6 coils, 2 knife changes", { id }));
-            }}
-          >
-            Loading → success
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() =>
+                notify.error("Could not save SO 10234", {
+                  description: "The server did not answer. Try again.",
+                })
+              }
+            >
+              Show an error
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                notify.error("Printer offline", {
+                  description: "Dock B did not take the 12 tags.",
+                  action: { label: "Retry", onClick: () => {} },
+                })
+              }
+            >
+              Error with Retry
+            </Button>
+          </div>
+        </>
+      ),
+      code: `// mount once, in the shell
+<Toaster />
+
+notify.error("Could not save SO 10234", { description: "The server did not answer. Try again." });`,
+    },
+    {
+      title: "No success pop-ups: the page says what happened",
+      render: () => (
+        <div className="flex items-center gap-3">
+          <ResultLine>Invoice e-mailed to Apex Fabrication</ResultLine>
+          <Button size="sm" variant="outline">
+            E-mail again
           </Button>
         </div>
       ),
-      code: `// mount once, in the shell\n<Toaster />\n\nnotify.success("Coil C-10422 archived");\nnotify.error("Schedule generation failed");`,
+      code: `notify.success(…)   // deprecated: does nothing
+<ResultLine>Invoice e-mailed to Apex Fabrication</ResultLine>`,
     },
     {
-      title: "With an action",
+      title: "A promise: only a failure shows",
       render: () => (
         <Button
           variant="outline"
           onClick={() =>
-            notify.success("3 orders archived", {
-              action: { label: "Undo", onClick: () => notify.info("Restored 3 orders") },
-            })
-          }
-        >
-          Archive 3 orders
-        </Button>
-      ),
-      code: `notify.success("3 orders archived", { action: { label: "Undo", onClick: restore } });`,
-    },
-    {
-      title: "Promise",
-      render: () => (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            onClick={() =>
-              notify.promise(wait(1500).then(() => 48), {
-                loading: "Printing coil tags…",
-                success: (n) => `${n} tags sent to Dock B`,
-                error: "Printer offline",
-              })
-            }
-          >
-            Print 48 tags
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              notify.promise(
-                wait(1200).then(() => {
+            void notify
+              .promise(
+                wait(800).then(() => {
                   throw new Error("offline");
                 }),
-                { loading: "Printing coil tags…", success: "Sent", error: "Printer at Dock B is offline" },
+                { error: "Could not print the tags. Dock B is offline." },
               )
-            }
-          >
-            Print (fails)
-          </Button>
-        </div>
+              .catch(() => {})
+          }
+        >
+          Print tags (fails)
+        </Button>
       ),
-      code: `notify.promise(printTags(ids), {\n  loading: "Printing coil tags…",\n  success: (n) => \`\${n} tags sent\`,\n  error: "Printer offline",\n});`,
+      code: `notify.promise(printTags(ids), { error: "Could not print the tags. Dock B is offline." });`,
     },
   ],
   props: [
-    { name: "Toaster", type: "sonner ToasterProps", description: "Mount once. Bottom-right, kit chrome, z-toast. Pass `position` to override." },
-    { name: "notify.success / error / info / warning", type: "(message, { action?, id?, duration? })", description: "One line of text plus at most one action." },
-    { name: "notify.loading", type: "(message, { id? }) => id", description: "Returns the id; pass it to a later call to replace in place." },
-    { name: "notify.promise", type: "(promise, { loading, success, error })", description: "Loading → success or error from one call." },
-    { name: "toast", type: "sonner toast", description: "The raw API for anything else (custom JSX, dismiss)." },
+    {
+      name: "notify.error",
+      type: "(message, { description?, action?, id?, duration? })",
+      description:
+        "The only call that shows anything: the solid red box, bottom right (top on phones).",
+    },
+    {
+      name: "notify.promise",
+      type: "(promise, { error })",
+      description:
+        "Shows the error box if the promise rejects. loading and success are ignored.",
+    },
+    {
+      name: "notify.success / info / warning / loading",
+      type: "deprecated",
+      description:
+        "Do nothing. Show results on the page (ResultLine, Notice, a busy Button).",
+    },
   ],
 };

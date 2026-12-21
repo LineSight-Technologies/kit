@@ -1,7 +1,7 @@
 import * as React from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Boxes, Factory, LayoutDashboard, ListOrdered, Scissors } from "lucide-react";
+import { Boxes, Factory, Home, LayoutDashboard, ListOrdered, Scissors } from "lucide-react";
 import {
   AppShell,
   SIDEBAR_STORAGE_KEY,
@@ -11,6 +11,16 @@ import {
   SidebarNav,
   SidebarSeparator,
   SidebarTrigger,
+  SidebarChatItem,
+  TopBar,
+  TopBarSearch,
+  NotificationBell,
+  ProfileButton,
+  MobileTopBar,
+  MobileTabBar,
+  MobileTab,
+  ChatColumn,
+  HelpButton,
   useAppShell,
   type AppShellProps,
 } from "./app-shell";
@@ -50,7 +60,8 @@ describe("AppShell", () => {
     const nav = screen.getByRole("navigation", { name: "Main" });
     const dashboard = within(nav).getByRole("link", { name: "Dashboard" });
     expect(dashboard).toHaveAttribute("aria-current", "page");
-    expect(dashboard).toHaveClass("bg-surface", "shadow-ls-1", "h-9", "rounded-md");
+    expect(dashboard).toHaveClass("bg-accent-soft", "font-semibold", "h-8", "rounded-lg", "text-label");
+    expect(dashboard).not.toHaveClass("shadow-ls-1");
     const orders = within(nav).getByRole("link", { name: /Orders/ });
     expect(orders).not.toHaveAttribute("aria-current");
     expect(orders).toHaveClass("text-fg-2");
@@ -116,7 +127,7 @@ describe("AppShell", () => {
     const user = userEvent.setup();
     render(<App layout="mobile" />);
     expect(screen.getByRole("complementary", { hidden: true })).toHaveClass("hidden");
-    expect(screen.getByRole("complementary", { hidden: true })).not.toHaveClass("md:flex");
+    expect(screen.getByRole("complementary", { hidden: true })).not.toHaveClass("lg:flex");
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
     expect(await screen.findByRole("dialog", { name: "Navigation" })).toBeInTheDocument();
   });
@@ -150,10 +161,11 @@ describe("SidebarGroup", () => {
     render(<App />);
     const header = screen.getByRole("button", { name: "Production" });
     expect(header).toHaveAttribute("aria-expanded", "true");
+    expect(header.querySelector("svg")).toHaveClass("rotate-90");
     expect(screen.getByRole("link", { name: "Slitters" })).toBeInTheDocument();
     await user.click(header);
     expect(header).toHaveAttribute("aria-expanded", "false");
-    expect(header.querySelector("svg")).toHaveClass("-rotate-90");
+    expect(header.querySelector("svg")).not.toHaveClass("rotate-90");
     expect(screen.queryByRole("link", { name: "Slitters" })).not.toBeInTheDocument();
     expect(window.localStorage.getItem("ls:test-group")).toBe("0");
   });
@@ -206,5 +218,182 @@ describe("SidebarTrigger", () => {
     expect(screen.getByRole("complementary")).toHaveClass("w-rail");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     window.matchMedia = original;
+  });
+});
+
+describe("Sidebar (Dec 20 picks)", () => {
+  it("is the beige column, 208px folding to 56px, with Collapse at its foot", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const aside = screen.getByRole("complementary");
+    expect(aside).toHaveClass("bg-surface-2", "border-r", "border-line", "w-sidebar", "hidden", "lg:flex");
+    const collapse = within(aside).getByRole("button", { name: "Collapse sidebar" });
+    expect(collapse).toHaveTextContent("Collapse");
+    await user.click(collapse);
+    expect(aside).toHaveClass("w-rail");
+    expect(within(aside).getByRole("button", { name: "Expand sidebar" })).not.toHaveTextContent("Collapse");
+  });
+
+  it("an area group shows the area's dot before its name", () => {
+    render(
+      <App
+        sidebar={
+          <Sidebar brand={<span>LineSight</span>}>
+            <SidebarGroup label="Sales" area="sales" icon={<ListOrdered />}>
+              <SidebarItem icon={<ListOrdered />} label="Sales Orders" href="/sales-orders" />
+            </SidebarGroup>
+          </Sidebar>
+        }
+      />,
+    );
+    const header = screen.getByRole("button", { name: "Sales" });
+    expect(header.querySelector("[data-area-dot]")).toHaveClass("bg-area-sales", "rounded-full", "size-2");
+  });
+
+  it("the folded strip keeps a search icon that opens the top-bar search", async () => {
+    const user = userEvent.setup();
+    const onSearch = vi.fn();
+    const { rerender } = render(<App sidebar={<Sidebar brand={<span>LineSight</span>} onSearch={onSearch}><Nav /></Sidebar>} />);
+    expect(within(screen.getByRole("complementary")).queryByRole("button", { name: "Search" })).toBeNull();
+    rerender(<App defaultCollapsed sidebar={<Sidebar brand={<span>LineSight</span>} onSearch={onSearch}><Nav /></Sidebar>} />);
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    await user.click(within(screen.getByRole("complementary")).getByRole("button", { name: "Search" }));
+    expect(onSearch).toHaveBeenCalledTimes(1);
+  });
+
+  it("an attention count is the orange number", () => {
+    render(
+      <App>
+        <SidebarNav label="Secondary">
+          <SidebarItem icon={<Boxes />} label="To approve" href="/approve" count={3} attention />
+        </SidebarNav>
+      </App>,
+    );
+    expect(screen.getByRole("link", { name: /To approve/ }).querySelector("[data-waiting]")).toHaveClass("bg-attention");
+  });
+});
+
+describe("TopBar and its pieces", () => {
+  it("is 64px from 1024px up with one search box at the left and actions at the right", () => {
+    render(
+      <App topBar={<TopBar search={<TopBarSearch />} actions={<><NotificationBell count={3} /><ProfileButton name="Sam Ortiz" /></>} />} />,
+    );
+    const bar = document.querySelector("[data-top-bar]")!;
+    expect(bar).toHaveClass("h-16", "hidden", "lg:flex", "border-b");
+    const search = screen.getByRole("button", { name: /Search or ask Lincoln/ });
+    expect(search).toHaveClass("h-11", "rounded-lg", "bg-surface-card");
+    expect(search).toHaveTextContent("⌘K");
+    expect(screen.getByRole("button", { name: "Notifications, 3 new" })).toHaveClass("size-9", "rounded-full");
+    const profile = screen.getByRole("button", { name: "Account: Sam Ortiz" });
+    expect(profile).toHaveTextContent("SO");
+    expect(profile).toHaveClass("size-9", "rounded-full", "bg-accent", "text-accent-fg");
+  });
+
+  it("the bell's count is orange in the corner, hidden at 0, capped at 99+", () => {
+    const { rerender } = render(<NotificationBell count={0} />);
+    expect(screen.getByRole("button", { name: "Notifications" }).querySelector("[data-waiting]")).toBeNull();
+    rerender(<NotificationBell count={140} size="phone" />);
+    const bell = screen.getByRole("button", { name: "Notifications, 140 new" });
+    expect(bell).toHaveClass("size-11", "rounded-lg");
+    expect(bell.querySelector("[data-waiting]")).toHaveTextContent("99+");
+  });
+
+  it("the search icon variant is a 44px button for the phone bar", () => {
+    render(<TopBarSearch variant="icon" />);
+    expect(screen.getByRole("button", { name: "Search or ask Lincoln" })).toHaveClass("size-11");
+  });
+});
+
+describe("Phone layout", () => {
+  it("the white top bar opens the menu drawer, shows the area square and the section name", async () => {
+    const user = userEvent.setup();
+    const onBack = vi.fn();
+    render(<App mobileTopBar={<MobileTopBar title="Sales Orders" area="sales" onBack={onBack} />} />);
+    const bar = document.querySelector("[data-mobile-top-bar]")!;
+    expect(bar).toHaveClass("bg-surface-card", "lg:hidden");
+    expect(bar.querySelector("[data-area-dot]")).toHaveClass("bg-area-sales");
+    expect(screen.getByText("Sales Orders")).toHaveClass("font-display", "text-base", "font-semibold");
+    await user.click(within(bar as HTMLElement).getByRole("button", { name: "Back" }));
+    expect(onBack).toHaveBeenCalled();
+    await user.click(within(bar as HTMLElement).getByRole("button", { name: "Open navigation" }));
+    expect(await screen.findByRole("dialog", { name: "Navigation" })).toBeInTheDocument();
+  });
+
+  it("four tabs and More along the bottom; More opens the drawer", async () => {
+    const user = userEvent.setup();
+    render(
+      <App
+        tabBar={
+          <MobileTabBar>
+            <MobileTab icon={<Home />} label="Home" href="/" active />
+            <MobileTab icon={<ListOrdered />} label="Orders" href="/orders" />
+          </MobileTabBar>
+        }
+      />,
+    );
+    const bar = screen.getByRole("navigation", { name: "Tabs" });
+    expect(bar).toHaveClass("md:hidden", "border-t");
+    const home = within(bar).getByRole("link", { name: "Home" });
+    expect(home).toHaveAttribute("aria-current", "page");
+    expect(home).toHaveClass("text-fg", "text-2xs", "min-h-11");
+    expect(within(bar).getByRole("link", { name: "Orders" })).toHaveClass("text-fg-3");
+    await user.click(within(bar).getByRole("button", { name: "More" }));
+    expect(await screen.findByRole("dialog", { name: "Navigation" })).toBeInTheDocument();
+  });
+
+  it("drawer rows are 44px tall", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "Open navigation" }));
+    const drawer = await screen.findByRole("dialog", { name: "Navigation" });
+    expect(within(drawer).getByRole("button", { name: "Inventory" })).toHaveClass("h-11", "text-base");
+  });
+});
+
+describe("Chat column", () => {
+  function ChatApp(props: Partial<AppShellProps>) {
+    return (
+      <App
+        sidebar={
+          <Sidebar brand={<span>LineSight</span>}>
+            <SidebarNav>
+              <SidebarChatItem />
+            </SidebarNav>
+          </Sidebar>
+        }
+        chat={<ChatColumn>Ask about an order</ChatColumn>}
+        {...props}
+      />
+    );
+  }
+
+  it("'Chat' in the menu opens Lincoln in a column beside the page and closes it again", async () => {
+    const user = userEvent.setup();
+    render(<ChatApp />);
+    expect(screen.queryByText("Ask about an order")).not.toBeInTheDocument();
+    const chat = screen.getByRole("button", { name: "Chat" });
+    await user.click(chat);
+    const column = screen.getByRole("complementary", { name: "Lincoln" });
+    expect(column).toHaveClass("lg:static", "lg:w-[380px]", "xl:w-[440px]", "lg:border-r");
+    expect(chat).toHaveAttribute("aria-pressed", "true");
+    expect(chat).toHaveClass("bg-accent-soft");
+    expect(screen.getByRole("main")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Close chat" }));
+    expect(screen.queryByRole("complementary", { name: "Lincoln" })).not.toBeInTheDocument();
+  });
+
+  it("can be controlled", () => {
+    const onChange = vi.fn();
+    render(<ChatApp chatOpen onChatOpenChange={onChange} />);
+    expect(screen.getByRole("complementary", { name: "Lincoln" })).toBeInTheDocument();
+    act(() => screen.getByRole("button", { name: "Close chat" }).click());
+    expect(onChange).toHaveBeenCalledWith(false);
+  });
+});
+
+describe("HelpButton", () => {
+  it("is a 44px round button, bottom right", () => {
+    render(<HelpButton />);
+    expect(screen.getByRole("button", { name: "Get help" })).toHaveClass("fixed", "bottom-4", "right-4", "size-11", "rounded-full");
   });
 });

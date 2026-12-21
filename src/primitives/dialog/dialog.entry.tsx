@@ -1,72 +1,100 @@
+import * as React from "react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
 import { Button } from "../button/button";
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./dialog";
+import { Field, StillNeeded } from "../field/field";
+import { Input } from "../input/input";
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  UnsavedChangesDialog,
+} from "./dialog";
 
 const meta = MANIFEST.find((m) => m.id === "dialog")!;
 
-function SizeDemo({ size }: { size: "sm" | "md" | "lg" }) {
+const sizeJobs = {
+  sm: ["448px", "Cancel PO 4?", "A short question or one field."],
+  md: ["512px", "Edit coil M410074", "An ordinary form."],
+  lg: ["768px", "Receive PO 4", "A wide form, and the record pop-up."],
+  xl: ["1024px", "Pick coils for WO-07006", "A table inside."],
+} as const;
+
+function SizeDemo({ size }: { size: keyof typeof sizeJobs }) {
+  const [width, title, job] = sizeJobs[size];
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline">{size}</Button>
+        <Button variant="outline">
+          {size} · {width}
+        </Button>
       </DialogTrigger>
       <DialogContent size={size}>
         <DialogHeader>
-          <DialogTitle>Reassign work order WO-2291</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        <DialogBody>Move this work order to a different slitter. The schedule will be recalculated.</DialogBody>
+        <DialogBody>{job}</DialogBody>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="secondary">Cancel</Button>
+            <Button variant="outline">Cancel</Button>
           </DialogClose>
-          <Button>Reassign</Button>
+          <Button>Save</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
 
-const fieldClass =
-  "h-control w-full rounded-md border border-line bg-surface px-3 text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
-
+/** A form: typed work is protected, and a waiting Save says what is still needed. */
 function EditCoil() {
+  const [open, setOpen] = React.useState(false);
+  const [heat, setHeat] = React.useState("");
+  const [weight, setWeight] = React.useState("12,000");
+  const dirty = heat !== "" || weight !== "12,000";
+  const missing = heat === "" ? ["Heat"] : [];
+  const save = () => setOpen(false);
   return (
-    <Dialog>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) {
+          setHeat("");
+          setWeight("12,000");
+        }
+      }}
+    >
       <DialogTrigger asChild>
         <Button>Edit coil</Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent dirty={dirty} onSave={missing.length ? undefined : save} saveLabel="Save coil">
         <DialogHeader>
-          <DialogTitle>Edit coil C-10422</DialogTitle>
+          <DialogTitle>Edit coil M410074</DialogTitle>
+          <DialogDescription>0.0598 × 48" HDG · Barrett Steel</DialogDescription>
         </DialogHeader>
         <DialogBody>
-          <div className="grid grid-cols-2 gap-3 py-1">
-            <label className="flex flex-col gap-1.5 text-sm text-fg">
-              Width (in)
-              <input className={fieldClass} defaultValue="48.000" />
-            </label>
-            <label className="flex flex-col gap-1.5 text-sm text-fg">
-              Gauge (in)
-              <input className={fieldClass} defaultValue="0.0598" />
-            </label>
-            <label className="flex flex-col gap-1.5 text-sm text-fg">
-              Weight (lb)
-              <input className={fieldClass} defaultValue="42,180" />
-            </label>
-            <label className="flex flex-col gap-1.5 text-sm text-fg">
-              Heat
-              <input className={fieldClass} defaultValue="H-77120" />
-            </label>
+          <div className="grid grid-cols-2 gap-4 py-1">
+            <Field label="Weight (lb)">
+              <Input value={weight} onChange={(e) => setWeight(e.target.value)} />
+            </Field>
+            <Field label="Heat" required missing={heat === ""}>
+              <Input value={heat} onChange={(e) => setHeat(e.target.value)} />
+            </Field>
           </div>
         </DialogBody>
-        <DialogFooter>
+        <DialogFooter start={<StillNeeded items={missing} />}>
           <DialogClose asChild>
-            <Button variant="secondary">Cancel</Button>
+            <Button variant="outline">Cancel</Button>
           </DialogClose>
-          <DialogClose asChild>
-            <Button>Save changes</Button>
-          </DialogClose>
+          <Button onClick={save} disabled={missing.length > 0}>
+            Save coil
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -77,28 +105,65 @@ function LongBody() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline">Tall body (scrolls)</Button>
+        <Button variant="outline">Tall pop-up (body scrolls)</Button>
       </DialogTrigger>
-      <DialogContent size="md" hideClose>
+      <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle>Release notes</DialogTitle>
+          <DialogTitle>Receive PO 4</DialogTitle>
         </DialogHeader>
         <DialogBody>
           <div className="flex flex-col gap-3">
-            {Array.from({ length: 18 }, (_, i) => (
+            {Array.from({ length: 36 }, (_, i) => (
               <p key={i}>
-                Schedule {i + 1}: knife changes reduced by grouping widths, scrap held under 2.1% on the 72-inch line.
+                Coil M4100{74 + i}: 0.0598 × 48" HDG, 12,000 lbs, heat 77{120 + i}.
               </p>
             ))}
           </div>
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
-            <Button>Done</Button>
+            <Button variant="outline">Cancel</Button>
           </DialogClose>
+          <Button>Receive 36 coils</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function FloorDemo() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Floor pop-up</Button>
+      </DialogTrigger>
+      <DialogContent size="sm" floor>
+        <DialogHeader>
+          <DialogTitle>Complete WO-07006 on SL-62?</DialogTitle>
+        </DialogHeader>
+        <DialogBody className="text-base">6 coils, 41,200 lbs. Tags print at the line.</DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline" size="floor">
+              Back
+            </Button>
+          </DialogClose>
+          <Button size="floor">Complete</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function UnsavedDemo() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Leave the page with changes
+      </Button>
+      <UnsavedChangesDialog open={open} onOpenChange={setOpen} onDiscard={() => setOpen(false)} onSave={() => setOpen(false)} saveLabel="Save draft" />
+    </>
   );
 }
 
@@ -106,22 +171,57 @@ export const dialogEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "Sizes",
+      title: "Four widths, one per job",
       render: () => (
         <div className="flex flex-wrap gap-2">
           <SizeDemo size="sm" />
           <SizeDemo size="md" />
           <SizeDemo size="lg" />
+          <SizeDemo size="xl" />
         </div>
       ),
-      code: `<Dialog>\n  <DialogTrigger asChild><Button>Open</Button></DialogTrigger>\n  <DialogContent size="md">\n    <DialogHeader><DialogTitle>Reassign work order</DialogTitle></DialogHeader>\n    <DialogBody>…</DialogBody>\n    <DialogFooter>\n      <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>\n      <Button>Reassign</Button>\n    </DialogFooter>\n  </DialogContent>\n</Dialog>`,
+      code: `<Dialog>
+  <DialogTrigger asChild><Button>Edit coil</Button></DialogTrigger>
+  <DialogContent size="md">
+    <DialogHeader><DialogTitle>Edit coil M410074</DialogTitle></DialogHeader>
+    <DialogBody>…</DialogBody>
+    <DialogFooter>
+      <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+      <Button>Save coil</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>`,
     },
-    { title: "Edit form", render: () => <EditCoil /> },
-    { title: "Scrolling body, no close control", render: () => <LongBody />, code: `<DialogContent hideClose>…</DialogContent>` },
+    {
+      title: "A form: Still needed beside Save, and Save your changes? before losing typed work",
+      render: () => <EditCoil />,
+      code: `<DialogContent dirty={changed} onSave={save} saveLabel="Save coil">
+  …
+  <DialogFooter start={<StillNeeded items={missing} />}>
+    <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+    <Button onClick={save} disabled={missing.length > 0}>Save coil</Button>
+  </DialogFooter>
+</DialogContent>`,
+    },
+    { title: "Long pop-up: title and buttons stay, the middle scrolls", render: () => <LongBody /> },
+    {
+      title: "Floor screens",
+      render: () => <FloorDemo />,
+      code: `<DialogContent size="sm" floor>… <Button size="floor">Complete</Button></DialogContent>`,
+    },
+    {
+      title: "Save your changes? on its own (leaving a page)",
+      render: () => <UnsavedDemo />,
+      code: `<UnsavedChangesDialog open={leaving} onOpenChange={setLeaving} onDiscard={leave} onSave={saveDraft} saveLabel="Save draft" />`,
+    },
   ],
   props: [
-    { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "max-w-sm / max-w-lg / max-w-2xl." },
-    { name: "hideClose", type: "boolean", default: "false", description: "Drop the top-right close control. Only when the footer offers a way out." },
-    { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Controlled mode on `Dialog`." },
+    { name: "size", type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: "448 / 512 / 768 / 1024px: a question, a form, a wide form or record, a table." },
+    { name: "dirty", type: "boolean", default: "false", description: "The X, Escape and DialogClose ask \"Save your changes?\" first." },
+    { name: "onSave / saveLabel", type: "() => void / string", default: "— / 'Save'", description: "The black button in that question, named like the pop-up's own Save." },
+    { name: "floor", type: "boolean", default: "false", description: "24px title, 44px X. Give the footer buttons size=\"floor\" (56px)." },
+    { name: "hideClose", type: "boolean", default: "false", description: "Rare: every pop-up keeps its X." },
+    { name: "closeOnOutsideClick", type: "boolean", default: "false", description: "Clicking the dimmed page never closes a pop-up unless this is set (viewers only)." },
+    { name: "DialogFooter.start", type: "ReactNode", description: "Far left of the button row: StillNeeded, Delete or Back." },
   ],
 };

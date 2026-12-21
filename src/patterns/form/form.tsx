@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
 import { Button } from "../../primitives/button/button";
+import { StillNeeded } from "../../primitives/field/field";
 
 /* ------------------------------------------------------------------------------------------------ */
 /* Form + busy context                                                                               */
@@ -70,20 +71,38 @@ Form.displayName = "Form";
 /* ------------------------------------------------------------------------------------------------ */
 
 export interface FormSectionProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+  /** The group's name, at the left in 13px gray: "Customer", "Shipping", "Lines". */
   title?: React.ReactNode;
 }
 
-/** Titled group of rows. Sections stack with a hairline between them; the first has none. */
-export const FormSection = React.forwardRef<HTMLElement, FormSectionProps>(({ className, title, children, ...props }, ref) => (
-  <section
-    ref={ref}
-    className={cn("flex flex-col gap-4 border-t border-line pt-6 first:border-t-0 first:pt-0", className)}
-    {...props}
-  >
-    {title != null ? <h2 className="text-sm font-semibold leading-5 text-fg">{title}</h2> : null}
-    {children}
-  </section>
-));
+/**
+ * A named group of fields, as on a record page: the name in a 136px column at the left, the fields at the
+ * right (four across with `FormRow columns={4}`). Groups are separated by the beige hairline; the first has
+ * none. Without a title the fields take the whole width.
+ */
+export const FormSection = React.forwardRef<HTMLElement, FormSectionProps>(({ className, title, children, ...props }, ref) => {
+  const id = React.useId();
+  const named = title != null;
+  return (
+    <section
+      ref={ref}
+      aria-labelledby={named ? `${id}-title` : undefined}
+      className={cn(
+        "grid grid-cols-1 gap-x-6 gap-y-3 border-t border-line pt-5 first:border-t-0 first:pt-0",
+        named && "sm:grid-cols-[8.5rem_minmax(0,1fr)]",
+        className,
+      )}
+      {...props}
+    >
+      {named ? (
+        <h2 id={`${id}-title`} className="pt-px text-label font-semibold text-fg-3">
+          {title}
+        </h2>
+      ) : null}
+      <div className="flex min-w-0 flex-col gap-4">{children}</div>
+    </section>
+  );
+});
 FormSection.displayName = "FormSection";
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -91,14 +110,15 @@ FormSection.displayName = "FormSection";
 /* ------------------------------------------------------------------------------------------------ */
 
 export interface FormRowProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Fields per row at `sm` and up; always one column below. */
-  columns?: 1 | 2 | 3;
+  /** Fields per row at the widest; one column on a phone. 4 is the record layout (two across from `sm`). */
+  columns?: 1 | 2 | 3 | 4;
 }
 
 const rowColumns: Record<NonNullable<FormRowProps["columns"]>, string> = {
   1: "grid-cols-1",
   2: "grid-cols-1 sm:grid-cols-2",
   3: "grid-cols-1 sm:grid-cols-3",
+  4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
 };
 
 export const FormRow = React.forwardRef<HTMLDivElement, FormRowProps>(({ className, columns = 1, ...props }, ref) => (
@@ -113,15 +133,22 @@ FormRow.displayName = "FormRow";
 export interface FormActionsProps extends React.HTMLAttributes<HTMLDivElement> {
   /** The primary button's text. Names the action: "Create order", not "OK". */
   submitLabel: React.ReactNode;
-  /** Renders a secondary Cancel button before the primary. */
+  /** Renders a Cancel button (white, outlined) before the primary. */
   onCancel?: () => void;
   cancelLabel?: React.ReactNode;
-  /** Danger-toned primary for an irreversible submit. */
+  /** Red primary for a submit that cannot be undone. */
   destructive?: boolean;
-  /** Left-aligned content (a Switch, a note count). */
+  /** At the left: the order total, a note. */
   extra?: React.ReactNode;
-  /** Pins the bar to the bottom of a Sheet or Page body with its own surface. */
+  /**
+   * The required fields still empty, listed beside the primary as "Still needed: Customer · Ship by". The
+   * primary waits until the list is empty.
+   */
+  stillNeeded?: React.ReactNode[];
+  /** The white card floating at the bottom of the page (or pop-up) while it scrolls: where Save sits on a long form. */
   sticky?: boolean;
+  /** Floor screens: 56px buttons, 16px words. */
+  size?: "default" | "floor";
   /** Overrides the Form's busy state. */
   loading?: boolean;
   /** Disables the primary (e.g. form invalid). */
@@ -130,41 +157,65 @@ export interface FormActionsProps extends React.HTMLAttributes<HTMLDivElement> {
   onSubmit?: () => void;
 }
 
-/** Cancel then one primary, right-aligned. Reads the enclosing `Form`'s busy flag. */
+/**
+ * Cancel then one primary, at the right, with "Still needed: …" beside them. `sticky` floats them in a white
+ * card at the bottom. Reads the enclosing `Form`'s busy flag.
+ */
 export const FormActions = React.forwardRef<HTMLDivElement, FormActionsProps>(
   (
-    { className, submitLabel, onCancel, cancelLabel = "Cancel", destructive = false, extra, sticky = false, loading, disabled, onSubmit, children, ...props },
+    {
+      className,
+      submitLabel,
+      onCancel,
+      cancelLabel = "Cancel",
+      destructive = false,
+      extra,
+      stillNeeded,
+      sticky = false,
+      size = "default",
+      loading,
+      disabled,
+      onSubmit,
+      children,
+      ...props
+    },
     ref,
   ) => {
     const busy = useFormBusy();
     const isBusy = loading ?? busy;
+    const missing = stillNeeded?.length ?? 0;
+    const buttonSize = size === "floor" ? "floor" : "md";
     return (
       <div
         ref={ref}
         data-sticky={sticky || undefined}
         className={cn(
-          "flex items-center justify-end gap-2",
-          sticky && "sticky bottom-0 z-sticky -mx-6 -mb-5 border-t border-line bg-surface-2 px-6 py-4",
+          "flex flex-wrap items-center justify-end gap-x-3 gap-y-2",
+          sticky && "sticky bottom-4 z-sticky justify-between rounded-lg border border-line bg-surface-card px-4 py-3 shadow-ls-2",
           className,
         )}
         {...props}
       >
         {extra != null ? <div className="mr-auto flex min-w-0 items-center gap-2">{extra}</div> : null}
-        {children}
-        {onCancel ? (
-          <Button type="button" variant="secondary" onClick={onCancel} disabled={isBusy}>
-            {cancelLabel}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          {missing > 0 ? <StillNeeded items={stillNeeded!} className="max-w-xl text-right" /> : null}
+          {children}
+          {onCancel ? (
+            <Button type="button" variant="outline" size={buttonSize} onClick={onCancel} disabled={isBusy}>
+              {cancelLabel}
+            </Button>
+          ) : null}
+          <Button
+            type={onSubmit ? "button" : "submit"}
+            variant={destructive ? "danger" : "primary"}
+            size={buttonSize}
+            loading={isBusy}
+            disabled={disabled || missing > 0}
+            onClick={onSubmit}
+          >
+            {submitLabel}
           </Button>
-        ) : null}
-        <Button
-          type={onSubmit ? "button" : "submit"}
-          variant={destructive ? "danger" : "primary"}
-          loading={isBusy}
-          disabled={disabled}
-          onClick={onSubmit}
-        >
-          {submitLabel}
-        </Button>
+        </div>
       </div>
     );
   },

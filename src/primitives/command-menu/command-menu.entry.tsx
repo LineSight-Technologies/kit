@@ -30,9 +30,9 @@ function makeGroups(log: (s: string) => void): CommandMenuGroup[] {
     {
       heading: "Records",
       items: [
-        { id: "c-10422", label: "C-10422", icon: <Package />, meta: "Coil · 48.000 in", keywords: ["coil"], onSelect: () => log("C-10422") },
-        { id: "wo-2291", label: "WO-2291", icon: <FileText />, meta: "Work order · Northgate", keywords: ["work order"], onSelect: () => log("WO-2291") },
-        { id: "so-8810", label: "SO-8810", icon: <FileText />, meta: "Order · Harbor Metals", keywords: ["sales order"], onSelect: () => log("SO-8810") },
+        { id: "m410074", label: "M410074", icon: <Package />, meta: "Coil · 0.0598 × 48\" HDG", keywords: ["coil"], onSelect: () => log("M410074") },
+        { id: "wo-07006", label: "WO-07006", icon: <FileText />, meta: "Work order · SL-62", keywords: ["work order"], onSelect: () => log("WO-07006") },
+        { id: "so-10234", label: "SO 10234", icon: <FileText />, meta: "Sales order · Apex Fabrication", keywords: ["sales order"], onSelect: () => log("SO 10234") },
       ],
     },
   ];
@@ -51,7 +51,7 @@ function Shell() {
         or press <Kbd>⌘K</Kbd>
       </span>
       {last ? <span className="text-sm text-fg-2">Selected: {last}</span> : null}
-      <CommandMenu open={open} onOpenChange={setOpen} groups={groups} recentIds={["wo-2291", "schedule"]} />
+      <CommandMenu open={open} onOpenChange={setOpen} groups={groups} recentIds={["wo-07006", "schedule"]} />
     </div>
   );
 }
@@ -88,7 +88,7 @@ export const commandMenuEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "⌘K palette with groups, shortcuts, meta and recents",
+      title: "Search and ask window: near the top, lightly dimmed page, full screen on a phone",
       render: () => <Shell />,
       code: `const { open, setOpen } = useCommandMenu(); // binds ⌘K / Ctrl+K\n<CommandMenu\n  open={open}\n  onOpenChange={setOpen}\n  groups={[{ heading: "Go to", items: [{ id: "orders", label: "Orders", icon: <FileText />, shortcut: "G O", onSelect: go }] }]}\n  recentIds={recent}\n/>`,
     },
@@ -106,13 +106,13 @@ export const commandMenuEntry: KitEntry = {
             <CommandEmpty>No slitter matches</CommandEmpty>
             <CommandGroup heading="Slitters">
               <CommandItem value="line-1">
-                <Scissors /> Line 1 <span className="ml-auto text-xs text-fg-3">72 in</span>
+                <Scissors /> SL-62 <span className="ml-auto text-xs text-fg-3">72 in</span>
               </CommandItem>
               <CommandItem value="line-2">
-                <Scissors /> Line 2 <span className="ml-auto text-xs text-fg-3">60 in</span>
+                <Scissors /> CTL-72 <span className="ml-auto text-xs text-fg-3">60 in</span>
               </CommandItem>
               <CommandItem value="line-3" disabled>
-                <Scissors /> Line 3 <span className="ml-auto text-xs text-fg-3">Down</span>
+                <Scissors /> SL-48 <span className="ml-auto text-xs text-fg-3">Down</span>
               </CommandItem>
             </CommandGroup>
           </CommandList>

@@ -10,10 +10,9 @@ import { EntityCard, EntityGrid } from "./entity-card";
 const meta = MANIFEST.find((m) => m.id === "entity-card")!;
 
 const customers = [
-  { name: "Northfield Metals", city: "Gary, IN", status: "active", orders: 12, tag: "Toll" },
-  { name: "Harbor Steel Supply", city: "Toledo, OH", status: "active", orders: 7, tag: "Distributor" },
-  { name: "Prairie Fabrication", city: "Des Moines, IA", status: "on_hold", orders: 2, tag: "OEM" },
-  { name: "Ridgeline Roofing", city: "Boise, ID", status: "inactive", orders: 0, tag: "OEM" },
+  { name: "Apex Fabrication", city: "Gary, IN", status: "active", orders: 12, tag: "Toll" },
+  { name: "Delta Machine", city: "Peoria, IL", status: "active", orders: 7, tag: "Distributor" },
+  { name: "Barrett Steel", city: "Toledo, OH", status: "on_hold", orders: 2, tag: "OEM" },
 ];
 
 const actions = (name: string) => [
@@ -24,9 +23,9 @@ const actions = (name: string) => [
 ];
 
 const people = [
-  { name: "Dana Whitfield", role: "Plant manager", line: "Slitter 2" },
+  { name: "Dana Whitfield", role: "Plant manager", line: "SL-62" },
   { name: "Marcus Reyes", role: "Scheduler", line: "All lines" },
-  { name: "Priya Natarajan", role: "Line lead", line: "Slitter 1" },
+  { name: "Priya Natarajan", role: "Line lead", line: "CTL-72" },
 ];
 
 export const entityCardEntry: KitEntry = {
@@ -99,7 +98,7 @@ export const entityCardEntry: KitEntry = {
       title: "Cover image slot (4:3), static",
       render: () => (
         <EntityGrid className="max-w-2xl sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2">
-          {["Slitter 1", "Slitter 2"].map((line) => (
+          {["SL-62", "CTL-72"].map((line) => (
             <EntityCard
               key={line}
               mediaVariant="cover"

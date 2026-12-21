@@ -7,8 +7,9 @@
  *   export default { presets: [kit], content: [..., "../../packages/kit/src/**\/*.{ts,tsx}"] }
  *
  * Values are CSS variables from tokens.css, so an app can retune a token without touching Tailwind.
- * Consequence: opacity modifiers (`bg-accent/50`) do not work on these colours in v3 — use the `-soft`
- * tints instead. The kit's class lint enforces this.
+ * Colours go through RGB triplets, so opacity modifiers work, but prefer the `-soft` tints; the class
+ * lint warns on a modifier. Dark mode needs nothing here: tokens.css redefines the variables under
+ * html.dark / .dark, so no kit class carries a `dark:` variant.
  */
 const v = (name: string) => `var(--ls-${name})`;
 /** Colour with Tailwind v3 opacity-modifier support (`bg-ink/50`), via the RGB triplets in tokens.css. */
@@ -22,24 +23,56 @@ const scale = (name: string, steps: number, extra: Record<string, string> = {}) 
 
 const hsl = (name: string) => `hsl(var(--${name}))`;
 
+const AREAS = ["overview", "sales", "production", "materials", "logistics", "finance", "system"] as const;
+/** Area paint at the header band's one strength (13%), over whatever is behind it. */
+const band = (area: string) => `color-mix(in srgb, var(--ls-area-${area}) 13%, transparent)`;
+const area = Object.fromEntries(AREAS.flatMap((a) => [[a, c(`area-${a}`)], [`${a}-band`, band(a)]]));
+
+/** A status tone: DEFAULT = words and marks, soft = tinted box, line = its hairline. */
+const tone = (name: string) => ({ DEFAULT: c(name), soft: c(`${name}-soft`), line: c(`${name}-line`) });
+/** Backgrounds of a tone read its -solid colour, which keeps its light value in dark (as the ERP's solid fills do). */
+const toneBg = (name: string) => ({ DEFAULT: c(`${name}-solid`), soft: c(`${name}-soft`), line: c(`${name}-line`) });
+
+/** One of the eight type sizes, with its line height. */
+const size = (name: string) => [v(`text-${name}`), { lineHeight: v(`text-${name}-lh`) }];
+
 export const kitTheme = {
   fontFamily: {
     sans: [v("font-sans")],
     display: [v("font-display")],
     mono: [v("font-mono")],
   },
+  // Exactly eight sizes (11 12 13 14 16 18 24 28) plus the wide-screen page title (38). The class lint
+  // bans every other size.
+  fontSize: {
+    "2xs": size("2xs"),
+    xs: size("xs"),
+    label: size("label"),
+    sm: size("sm"),
+    base: size("base"),
+    lg: size("lg"),
+    "2xl": size("2xl"),
+    "3xl": size("3xl"),
+    "title-wide": size("title-wide"),
+  },
   colors: {
     // Semantic (components use these)
-    surface: { DEFAULT: c("surface"), 2: c("surface-2"), 3: c("surface-3"), inverse: c("surface-inverse") },
-    line: { DEFAULT: c("line"), strong: c("line-strong") },
+    surface: { DEFAULT: c("surface"), 2: c("surface-2"), 3: c("surface-3"), card: c("surface-card"), inverse: c("surface-inverse") },
+    line: { DEFAULT: c("line"), strong: c("line-strong"), hover: c("line-hover") },
     fg: { DEFAULT: c("fg"), 2: c("fg-2"), 3: c("fg-3"), disabled: c("fg-disabled"), inverse: c("fg-inverse") },
+    // Accent is black (ink): the main button and anything chosen.
     accent: { DEFAULT: c("accent"), hover: c("accent-hover"), fg: c("accent-fg"), soft: c("accent-soft"), foreground: hsl("accent-foreground") },
+    // LineSight orange, three jobs: links, the box you type in, counts waiting for you.
+    link: { DEFAULT: c("link"), hover: c("link-hover") },
     focus: c("focus"),
-    success: { DEFAULT: c("success"), soft: c("success-soft") },
-    warn: { DEFAULT: c("warn"), soft: c("warn-soft") },
-    danger: { DEFAULT: c("danger"), soft: c("danger-soft") },
-    info: { DEFAULT: c("info"), soft: c("info-soft") },
-    neutral: { soft: c("neutral-soft") },
+    attention: { DEFAULT: c("attention"), fg: c("attention-fg") },
+    success: tone("success"),
+    warn: tone("warn"),
+    danger: tone("danger"),
+    info: tone("info"),
+    toll: tone("toll"),
+    neutral: { DEFAULT: c("neutral"), soft: c("neutral-soft"), line: c("neutral-line") },
+    area,
 
     // Brand primitives (direct access: bg-ink, text-flame-2)
     ink: scale("ink", 6),
@@ -47,7 +80,7 @@ export const kitTheme = {
     flame: scale("flame", 6),
     ember: { DEFAULT: c("ember"), deep: c("ember-deep") },
 
-    // Platform legacy names — keep existing classes rendering
+    // Platform legacy names: keep existing classes rendering
     "ls-success": c("success"),
     "ls-warn": c("warn"),
     "ls-danger": c("danger"),
@@ -71,12 +104,23 @@ export const kitTheme = {
     popover: { DEFAULT: hsl("popover"), foreground: hsl("popover-foreground") },
     card: { DEFAULT: hsl("card"), foreground: hsl("card-foreground") },
   },
+  // A filled status tag keeps its light colour in dark; the same tone as words lightens.
+  backgroundColor: {
+    success: toneBg("success"),
+    warn: toneBg("warn"),
+    danger: toneBg("danger"),
+    info: toneBg("info"),
+    toll: toneBg("toll"),
+  },
+  // Four corners: sm 4px (tags, checkboxes), md 6px (buttons, text boxes), lg 8px (every box, pop-up,
+  // menu, header band), full. xl is a legacy alias for 8px; the class lint bans it in kit code.
   borderRadius: {
     sm: v("radius-sm"),
     md: v("radius-md"),
     lg: v("radius-lg"),
     xl: v("radius-xl"),
   },
+  // Three depths: ls-1 faint (boxes, buttons), ls-2 lifted (menus, popovers), ls-3 deep (pop-ups).
   boxShadow: {
     "ls-1": v("shadow-1"),
     "ls-2": v("shadow-2"),
@@ -88,10 +132,34 @@ export const kitTheme = {
     "ls-tight": v("tracking-tight"),
     "ls-overline": "0.14em",
   },
-  height: { control: v("control-md"), "control-sm": v("control-sm"), "control-lg": v("control-lg") },
-  minHeight: { control: v("control-md") },
+  // In spacing so h-/w-/size-/min-h-control-* mean the same here as v4's --spacing-* namespace.
+  spacing: {
+    control: v("control-md"),
+    "control-sm": v("control-sm"),
+    "control-lg": v("control-lg"),
+    "control-floor": v("control-floor"),
+    "control-floor-lg": v("control-floor-lg"),
+    sidebar: v("sidebar"),
+    rail: v("sidebar-rail"),
+  },
+  height: {
+    control: v("control-md"),
+    "control-sm": v("control-sm"),
+    "control-lg": v("control-lg"),
+    "control-floor": v("control-floor"),
+    "control-floor-lg": v("control-floor-lg"),
+  },
+  minHeight: {
+    control: v("control-md"),
+    "control-sm": v("control-sm"),
+    "control-lg": v("control-lg"),
+    "control-floor": v("control-floor"),
+    "control-floor-lg": v("control-floor-lg"),
+  },
   width: { sidebar: v("sidebar"), rail: v("sidebar-rail") },
-  maxWidth: { page: v("page-max") },
+  // page: the ERP's 1680px page, which lists run the full width of. record: the centered 1024px column
+  // for record and form pages.
+  maxWidth: { page: v("page-max"), record: v("record-max") },
   zIndex: {
     sticky: v("z-sticky"),
     dropdown: v("z-dropdown"),

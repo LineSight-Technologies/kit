@@ -42,16 +42,19 @@ describe("DropdownMenu", () => {
     expect(screen.getAllByRole("menuitem")).toHaveLength(2);
   });
 
-  it("renders icon, shortcut and destructive tone", async () => {
+  it("renders icon, shortcut, 13px rows, and a destructive row drawn like the rest", async () => {
     const user = userEvent.setup();
     render(<Menu />);
     await user.click(screen.getByRole("button", { name: "Open" }));
     const edit = await screen.findByRole("menuitem", { name: /Edit/ });
     expect(edit).toHaveTextContent("E");
     expect(edit.querySelector("svg")).toBeInTheDocument();
+    expect(edit).toHaveClass("text-label", "font-medium", "data-[highlighted]:bg-surface-2");
     const del = screen.getByRole("menuitem", { name: /Delete/ });
-    expect(del).toHaveClass("text-danger", "data-[highlighted]:bg-danger-soft");
+    expect(del).not.toHaveClass("text-danger");
+    expect(del).toHaveClass("data-[highlighted]:bg-surface-2");
     expect(del).toHaveAttribute("data-destructive");
+    expect(screen.getByRole("menu")).toHaveClass("bg-surface-card", "rounded-lg", "shadow-ls-2");
   });
 
   it("selects with keyboard", async () => {
@@ -123,6 +126,50 @@ describe("ActionMenu", () => {
     await user.click(screen.getByRole("menuitem", { name: "Archive" }));
     expect(archive).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("line variant is a 32px ghost three-dot square; record variant a 36px white bordered one", () => {
+    const { unmount } = render(<ActionMenu items={[{ label: "One", onSelect: () => {} }]} />);
+    const line = screen.getByRole("button", { name: "Actions" });
+    expect(line).toHaveClass("size-8");
+    expect(line).not.toHaveClass("border");
+    expect(line).toHaveAttribute("data-menu-trigger", "line");
+    unmount();
+    render(<ActionMenu variant="record" items={[{ label: "One", onSelect: () => {} }]} />);
+    const record = screen.getByRole("button", { name: "Actions" });
+    expect(record).toHaveClass("size-9", "border-line-strong");
+  });
+
+  it("floor size makes a 44px trigger and 48px rows", async () => {
+    const user = userEvent.setup();
+    render(<ActionMenu size="floor" items={[{ label: "Print tags", onSelect: () => {} }]} />);
+    const trigger = screen.getByRole("button", { name: "Actions" });
+    expect(trigger).toHaveClass("size-11");
+    await user.click(trigger);
+    expect(await screen.findByRole("menuitem", { name: "Print tags" })).toHaveClass("min-h-control-floor", "text-base");
+  });
+
+  it("a locked line shows a lock, does nothing, and shows its reason on a tap", async () => {
+    const user = userEvent.setup();
+    const onVoid = vi.fn();
+    render(
+      <ActionMenu
+        items={[
+          { label: "Print", onSelect: () => {} },
+          { label: "Void invoice", locked: "You don't have access to: voiding invoices", onSelect: onVoid },
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Actions" }));
+    const locked = await screen.findByRole("menuitem", { name: /Void invoice/ });
+    expect(locked).toHaveAttribute("aria-disabled", "true");
+    expect(locked).toHaveAttribute("data-locked");
+    expect(locked).toHaveAttribute("title", "You don't have access to: voiding invoices");
+    expect(locked).toHaveClass("opacity-50");
+    await user.click(locked);
+    expect(onVoid).not.toHaveBeenCalled();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(screen.getByText("You don't have access to: voiding invoices")).toBeInTheDocument();
   });
 
   it("accepts a custom trigger", async () => {

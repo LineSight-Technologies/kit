@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Archive, ChevronDown, Copy, Download, FileText, Pencil, Printer, Trash2 } from "lucide-react";
+import { Archive, Ban, ChevronDown, Copy, Download, FileText, Mail, Pencil, Printer, Trash2 } from "lucide-react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
 import { Button } from "../button/button";
@@ -31,7 +31,7 @@ function Basic() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        <DropdownMenuLabel>Coil C-10422</DropdownMenuLabel>
+        <DropdownMenuLabel>Coil M410074</DropdownMenuLabel>
         <DropdownMenuGroup>
           <DropdownMenuItem icon={<Pencil />} shortcut="E">
             Edit
@@ -49,7 +49,7 @@ function Basic() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem icon={<Archive />}>Archive</DropdownMenuItem>
-        <DropdownMenuItem icon={<Trash2 />} destructive shortcut="⌫">
+        <DropdownMenuItem icon={<Trash2 />} destructive>
           Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -88,30 +88,83 @@ function ColumnsMenu() {
   );
 }
 
-function RowWithActions() {
+function RecordAndLines() {
   const [last, setLast] = React.useState<string | null>(null);
+  const lineItems = (line: string) => [
+    { label: "Edit line", icon: <Pencil />, onSelect: () => setLast(`Edit line ${line}`) },
+    { label: "Duplicate line", icon: <Copy />, onSelect: () => setLast(`Duplicate line ${line}`) },
+    { separator: true as const },
+    { label: "Remove line", icon: <Trash2 />, destructive: true, onSelect: () => setLast(`Remove line ${line}`) },
+  ];
   return (
-    <div className="flex w-full max-w-md items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm">
-      <div className="min-w-0 flex-1">
-        <div className="font-medium text-fg">WO-2291 · Northgate Fabrication</div>
-        <div className="text-xs text-fg-3">{last ? `Last action: ${last}` : "4 cuts · 48.000 in · 0.0598 in"}</div>
+    <div className="flex w-full max-w-xl flex-col gap-3 rounded-lg border border-line bg-surface-card p-4">
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="text-2xs font-semibold text-fg-3">Sales order</div>
+          <div className="font-display text-lg font-semibold text-fg">SO 10234</div>
+        </div>
+        <Button variant="outline" leadingIcon={<Printer />}>
+          Print
+        </Button>
+        <ActionMenu
+          variant="record"
+          items={[
+            { label: "E-mail to customer", icon: <Mail />, onSelect: () => setLast("E-mail") },
+            { label: "Duplicate order", icon: <Copy />, onSelect: () => setLast("Duplicate") },
+            { label: "Void order", icon: <Ban />, locked: "You don't have access to: voiding orders", onSelect: () => setLast("Void") },
+            { separator: true },
+            { label: "Cancel order", icon: <Trash2 />, destructive: true, onSelect: () => setLast("Cancel") },
+          ]}
+        />
       </div>
-      <ActionMenu
-        items={[
-          { label: "Edit", icon: <Pencil />, shortcut: "E", onSelect: () => setLast("Edit") },
-          { label: "Print tags", icon: <Printer />, onSelect: () => setLast("Print tags") },
-          { label: "Duplicate", icon: <Copy />, disabled: true, onSelect: () => setLast("Duplicate") },
-          { separator: true },
-          { label: "Delete", icon: <Trash2 />, destructive: true, onSelect: () => setLast("Delete") },
-        ]}
-      />
+      {(
+        [
+          ["1", "0.0598 × 48\" HDG", "12,000 lbs"],
+          ["2", "0.0598 × 36\" HDG", "8,400 lbs"],
+        ] as const
+      ).map(([line, spec, wt]) => (
+        <div key={line} className="flex items-center gap-3 border-t border-line pt-3 text-sm">
+          <span className="w-5 tabular-nums text-fg-3">{line}</span>
+          <span className="flex-1 text-fg">{spec}</span>
+          <span className="tabular-nums text-fg-2">{wt}</span>
+          <ActionMenu label={`Line ${line} actions`} items={lineItems(line)} />
+        </div>
+      ))}
+      <div className="text-xs text-fg-3">{last ? `Last picked: ${last}` : "Three dots on the record and on every line."}</div>
     </div>
+  );
+}
+
+function FloorMenu() {
+  return (
+    <ActionMenu
+      size="floor"
+      items={[
+        { label: "Print tags", icon: <Printer />, onSelect: () => {} },
+        { label: "Split coil", icon: <Copy />, onSelect: () => {} },
+        { separator: true },
+        { label: "Scrap coil", icon: <Trash2 />, destructive: true, onSelect: () => {} },
+      ]}
+    />
   );
 }
 
 export const dropdownMenuEntry: KitEntry = {
   ...meta,
   examples: [
+    {
+      title: "Three dots on the record (white, bordered) and on each line (gray, no box)",
+      render: () => <RecordAndLines />,
+      code: `<ActionMenu variant="record" items={[
+  { label: "E-mail to customer", icon: <Mail />, onSelect: email },
+  { label: "Void order", icon: <Ban />, locked: !can("orders.void") && lockedReason("voiding orders"), onSelect: voidOrder },
+  { separator: true },
+  { label: "Cancel order", icon: <Trash2 />, destructive: true, onSelect: askToCancel },
+]} />
+
+<ActionMenu label="Line 1 actions" items={lineItems} />   {/* variant="line" is the default */}`,
+      wide: true,
+    },
     {
       title: "Items, shortcuts, submenu, destructive last",
       render: () => <Basic />,
@@ -123,17 +176,21 @@ export const dropdownMenuEntry: KitEntry = {
       code: `<DropdownMenuCheckboxItem checked={gauge} onCheckedChange={setGauge}>Gauge</DropdownMenuCheckboxItem>\n<DropdownMenuRadioGroup value={sort} onValueChange={setSort}>\n  <DropdownMenuRadioItem value="width">Width</DropdownMenuRadioItem>\n</DropdownMenuRadioGroup>`,
     },
     {
-      title: "ActionMenu on a row",
-      render: () => <RowWithActions />,
-      code: `<ActionMenu items={[\n  { label: "Edit", icon: <Pencil />, onSelect: edit },\n  { separator: true },\n  { label: "Delete", icon: <Trash2 />, destructive: true, onSelect: remove },\n]} />`,
+      title: "Floor screens: 44px trigger, 48px rows",
+      render: () => <FloorMenu />,
+      code: `<ActionMenu size="floor" items={coilActions} />`,
     },
   ],
   props: [
-    { name: "DropdownMenuItem.icon", type: "ReactNode", description: "Leading lucide icon." },
+    { name: "DropdownMenuItem.icon", type: "ReactNode", description: "Leading lucide icon, 16px gray." },
     { name: "DropdownMenuItem.shortcut", type: "string", description: "Rendered right-aligned as a Kbd. Display only." },
-    { name: "DropdownMenuItem.destructive", type: "boolean", default: "false", description: "Danger tone; highlighted in danger-soft." },
-    { name: "ActionMenu.items", type: "({ label, icon?, shortcut?, destructive?, disabled?, onSelect } | { separator: true })[]", description: "Menu as data." },
-    { name: "ActionMenu.trigger", type: "ReactNode", default: "ghost ellipsis button", description: "Custom trigger element." },
-    { name: "ActionMenu.align", type: "'start' | 'center' | 'end'", default: "'end'", description: "Menu alignment." },
+    { name: "DropdownMenuItem.destructive", type: "boolean", default: "false", description: "Marks the line (data-destructive). Drawn like the rest: the warning is the confirm step after it. Put it last." },
+    { name: "DropdownMenuItem.locked", type: "boolean | string", default: "false", description: "A lock replaces the icon and the line fades; the string is the reason, shown on hover and on a tap." },
+    { name: "DropdownMenuContent.size", type: "'md' | 'floor'", default: "'md'", description: "floor: 48px rows, 16px words, 20px icons." },
+    { name: "ActionMenu.variant", type: "'line' | 'record'", default: "'line'", description: "line: gray dots in a 32px square with no border. record: a 36px white bordered square beside the record's buttons." },
+    { name: "ActionMenu.items", type: "({ label, icon?, shortcut?, destructive?, disabled?, locked?, onSelect } | { separator: true })[]", description: "Menu as data." },
+    { name: "ActionMenu.size", type: "'md' | 'floor'", default: "'md'", description: "floor: 44px trigger and 48px rows." },
+    { name: "ActionMenu.label", type: "string", default: "'Actions'", description: "Accessible name of the three-dot trigger." },
+    { name: "ActionMenu.trigger", type: "ReactNode", description: "Replaces the three-dot trigger." },
   ],
 };

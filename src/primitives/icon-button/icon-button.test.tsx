@@ -6,7 +6,7 @@ import { IconButton } from "./icon-button";
 import { TooltipProvider } from "../tooltip/tooltip";
 
 describe("IconButton", () => {
-  it("uses label as the accessible name and defaults to ghost / md", () => {
+  it("uses label as the accessible name and defaults to a 32px ghost square", () => {
     render(
       <IconButton label="Delete coil">
         <Trash2 />
@@ -14,14 +14,17 @@ describe("IconButton", () => {
     );
     const btn = screen.getByRole("button", { name: "Delete coil" });
     expect(btn).toHaveAttribute("aria-label", "Delete coil");
-    expect(btn).toHaveClass("size-9", "hover:bg-surface-3");
+    expect(btn).toHaveClass("size-8", "hover:bg-surface-2", "[&_svg]:size-4");
+    expect(btn).not.toHaveClass("border");
   });
 
   it.each([
     ["primary", "bg-accent"],
-    ["secondary", "bg-surface-3"],
-    ["outline", "border-line"],
+    ["secondary", "border-line-strong"],
+    ["outline", "border-line-strong"],
     ["danger", "bg-danger"],
+    ["remove", "hover:text-danger"],
+    ["remove", "text-fg-3"],
   ] as const)("applies the %s variant", (variant, cls) => {
     render(
       <IconButton label="x" variant={variant}>
@@ -35,7 +38,9 @@ describe("IconButton", () => {
     ["sm", "size-8"],
     ["md", "size-9"],
     ["lg", "size-10"],
-  ] as const)("applies size %s", (size, cls) => {
+    ["floor", "size-11"],
+    ["floor", "[&_svg]:size-5"],
+  ] as const)("applies size %s (%s)", (size, cls) => {
     render(
       <IconButton label="x" size={size}>
         <Trash2 />
@@ -53,7 +58,7 @@ describe("IconButton", () => {
     );
     expect(ref.current).toBeInstanceOf(HTMLButtonElement);
     expect(ref.current).toHaveClass("size-12");
-    expect(ref.current).not.toHaveClass("size-9");
+    expect(ref.current).not.toHaveClass("size-8");
   });
 
   it("shows the label as a tooltip on focus", async () => {
@@ -110,6 +115,6 @@ describe("IconButton", () => {
       </IconButton>,
     );
     const link = screen.getByRole("link", { name: "Open order" });
-    expect(link).toHaveClass("size-9");
+    expect(link).toHaveClass("size-8");
   });
 });

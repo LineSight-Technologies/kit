@@ -17,43 +17,70 @@ or Carbon → Design.
 
 ## Decision table
 
+The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/DECISIONS.md) (Dec 20, 2026).
+
 | You need | Use |
 |---|---|
-| A list of records | `Page` + `PageHeader` + `Toolbar` + `DataTable` |
-| One record | `Page` + `PageHeader` (with `status` and `actions`) + `DetailPanel` holding `PropertyList` and `Timeline` |
-| Peek at a record without leaving the list | `Sheet` wrapping `DetailPanel` |
-| Create or edit | `Sheet` (long forms: `Page`) + `FormSection` / `FormRow` / `Field` + `FormActions` |
-| Confirm something destructive or irreversible | `ConfirmDialog` (or `useConfirm()`), never a bare `Dialog` |
-| A few numbers at the top | `StatRow` of up to four `StatTile`s |
-| A compact list (recents, results, related) | `List` of `ListRow` |
-| A grid of things with images or avatars | `EntityCard`; without imagery it is a `DataTable` |
-| Nothing to show / something failed | `EmptyState` with one action / `ErrorState` with retry |
-| Row or overflow actions | `ActionMenu` |
+| A list of records | `Page width="full"` + `PageHeader` (one-row band, `area`) + `Toolbar` + `DataTable` |
+| One record | `Page width="record"` + `PageHeader` (`back`, `path`, `actions`) + `RecordFields` of `PropertyGroup`s (the sales order layout), then cards and `Timeline` |
+| A record's own status | `StatusText muted={false}` as the first field of the top group |
+| Peek at a record without leaving the list | `RecordLink` → `RecordDialog` (with "Open full page"). Never a side panel |
+| Create or edit | Create: `Page width="record"` + `FormSection` named groups + `FormActions sticky` with `stillNeeded`. Edit: in place, from the group's Edit. Short forms: `Dialog` |
+| Confirm something destructive or irreversible | `ConfirmDialog` (or `useConfirm()`): the same pop-up, red yes for delete/void/cancel, amber to go past a warning |
+| Show what an action did | `ResultLine` beside the button. Never a success toast |
+| A message on a page or in a pop-up | `Notice` (box) or `NoticeLine` (one line): red stop, amber may go past, gray info, green passed check |
+| A few numbers at the top | `StatRow` of up to four `StatTile`s (label over number; nothing under the number) |
+| A status in a row, cell or card | `StatusBadge` (plain words). The only chips: `HotTag`, `TollTag`, `DeltaChip` |
+| Whether something fits or passed | `CheckResult` (tick, triangle or × with words) |
+| A compact list (recents, results, related) | `List` of `ListRow` (thin lines between rows, no box) |
+| Nothing to show / something failed | `EmptyState` (plain gray words) / `ErrorState` (red words + Try again) |
+| Row or overflow actions | `ActionMenu` (three dots: `variant="record"` and `variant="line"`) |
+| Lincoln chat or the scheduling screens | `ChatColumn` / `Sheet` (the only side panels) |
 | App-wide navigation and actions | `CommandMenu` (⌘K), mounted once in `AppShell` |
-| The frame around everything | `AppShell` with `Sidebar`; one per app |
+| The frame around everything | `AppShell` (208px menu folding to 56px, `TopBar` with one search box, bell, profile); one per app |
+| A floor or scanner screen | The same pieces with `size="floor"` (48px, 16px text, 20px icons) or `floor-lg` (56px) |
 
 ## Rules (the lint enforces most of these)
 
-- **Text:** headings, data values and control labels only. No eyebrows, kickers, subtitles, helper lines,
-  hint text, footers, corner text or decorative counts. The only text under a control is a `Field` error.
-- **No progress bars.** Not determinate bars, not phase bars, not step dots, not rings. State is a word,
-  a count or a `StatusBadge`. Spinners and skeletons for loading are fine.
-- **Colour:** semantic tokens only (`surface`, `line`, `fg`, `accent`, status tones). Accent marks primary
-  actions, selection and focus; status tones mark status. Nothing is coloured for decoration.
-  Never stock Tailwind hues, never hex in a class, never `white`/`black`.
-- **Shape and depth:** `rounded-sm|md|lg|xl|full`; `shadow-ls-1|2|3`. Nothing else. No coloured left
-  borders, no zero-offset halos, no gradient text.
-- **Containers:** sections, not cards. A card is `rounded-lg border border-line bg-surface shadow-ls-1`
-  and is never nested in another card. Pages are not grids of same-size cards.
-- **Overlays:** `Dialog` interrupts, `Sheet` works beside the list, `Popover` edits in place. Try inline
-  first, then `Sheet`, then `Dialog`. Overlays always come from the kit (they portal and manage focus).
-- **Type:** UI is `text-sm` Inter Tight. Page titles are the only display-font element. Numbers in tables
-  are tabular (`Table`/`DataTable` do this; add `data-numeric` elsewhere).
-- **Icons:** lucide only, `size-4` in controls. No emoji, no unicode glyphs as icons.
+- **Status:** a status is plain words, never a pill. Gray by default; amber (`warn`) when someone may approve or
+  go past it; red (`danger`) for a hard stop; green (`success`) only for a passed check or a match. Register
+  statuses with `registerStatus`, sentence case. The only chips are `HotTag` (red), `TollTag` (plum) and
+  `DeltaChip`; every other flag, kind or quantity is words. Counts are brackets in the label's own words
+  (`Open (12)`); only what waits for you is an orange `Count waiting`. No progress bars: `ProgressText`.
+- **Colour:** semantic tokens only. **Chosen = black** (`accent`): the main button, a ticked box, a chosen tab or
+  segment. **Orange** has three jobs: links (`text-link`), the box you type in (`ring-focus`), counts waiting for
+  you (`bg-attention`). **Blue means nothing** (`info` renders gray). Area colour only on the header band (13%)
+  and the menu dot. Never stock Tailwind hues, hex in a class, `white`/`black`, or `dark:`.
+- **Type:** eight sizes only (`text-2xs|xs|label|sm|base|lg|2xl|3xl`, plus `text-title-wide` for a wide page
+  title). Three weights (`normal|medium|semibold`), never bold. Body, rows, values and form labels are
+  `text-sm`; column headings and a record's fact labels `text-label text-fg-3`. Numbers are `tabular-nums` in
+  the normal font. Page titles are the only display-font element.
+- **Formats:** every number, amount, weight, date and steel size goes through `lib/format` (commas; cents on
+  records, whole dollars on dashboards; percents with one decimal; "Dec 22, 2026", a date with a time drops the
+  year; `0.0598 × 48" HDG`, gauge first with no mark; "lbs"). An empty value is `<EmptyValue/>`, a gray dash.
+- **Shape and depth:** `rounded-sm` 4 (tags, checkboxes) · `rounded-md` 6 (buttons, text boxes) · `rounded-lg` 8
+  (every box, pop-up, menu, header band) · `rounded-full`. Never `rounded-xl`. `shadow-ls-1` boxes and buttons,
+  `shadow-ls-2` menus, `shadow-ls-3` pop-ups. Lines are 1px `border-line`.
+- **Text around controls:** a gray 12px `hint` under a field is allowed when needed; a red 12px `error` replaces
+  it. Second lines under values are used sparingly. No eyebrows, kickers or decorative counts. Required fields
+  get a red star, a red outline when empty after a Save try, and `StillNeeded` beside Save.
+- **Buttons:** one black `Button` per screen; every other action is `outline`; `ghost` for quiet ones; `danger`
+  and `warn` only as the yes button of a confirm. Heights sm 32 · md 36 · lg 44 · floor 56. Busy is a spinner
+  with "Saving…". Disabled fades to 40%.
+- **Overlays:** `Dialog` sizes sm 448 · md 512 · lg 768 · xl 1024; title and buttons stay, the middle scrolls;
+  Cancel then the main button, bottom right. A record number opens `RecordDialog`. `Sheet` only for Lincoln chat
+  and scheduling. `Popover` is compact (13px). `Tooltip` is a small white bubble and never the only home for
+  something essential. Toasts are for errors only (`notify.error`).
+- **Containers:** a card is `rounded-lg border border-line bg-surface-card shadow-ls-1`, never nested. A warning
+  card turns pale amber as a whole (`tone="warn"`). A section without a card has a thin line above it.
+- **Icons:** lucide only, default stroke; `size-3.5` beside small text, `size-4` standard, `size-5` floor,
+  `size-6` scanner and empty states. No emoji.
 - **Motion:** 150–200 ms feedback, 320 ms entrances, `ease-ls-out`. Nothing animates on page load.
-- **Copy:** buttons name the action ("Delete coil", not "OK"). Errors name the problem and the fix.
-- **States:** every list, table and panel ships loading (skeleton), empty and error states. Every control
-  has hover, focus-visible, disabled and invalid.
+- **Copy:** buttons name the action ("Delete coil", not "OK"). Errors name the problem and the fix. The way back
+  always reads "← Back".
+- **States:** every list, table and panel ships loading (`Skeleton`), empty and error states. Every control has
+  hover, focus-visible, disabled and invalid.
+- **Dark mode:** every piece works in it, through the tokens only.
 
 ## Customising a component (in order of preference)
 
@@ -84,14 +111,18 @@ commit, so a local-only edit cannot ship.
 
 | Need | Class |
 |---|---|
-| Page / panel / inset background | `bg-surface` / `bg-surface-2` / `bg-surface-3` |
-| Border | `border-line` (emphasis: `border-line-strong`) |
-| Text / secondary / meta | `text-fg` / `text-fg-2` / `text-fg-3` |
-| Primary action, selection, focus | `bg-accent text-accent-fg`, `bg-accent-soft`, `ring-focus` |
-| Status | `text-success|warn|danger|info`, `bg-*-soft` (use `Badge`/`StatusBadge` instead where possible) |
-| Radius | `rounded-sm` 4 · `rounded-md` 6 (controls) · `rounded-lg` 10 (cards, menus) · `rounded-xl` 12 (dialogs, sheets) |
-| Shadow | `shadow-ls-1` resting · `shadow-ls-2` popovers · `shadow-ls-3` dialogs |
-| Control heights | `h-control-sm` 32 · `h-control` 36 · `h-control-lg` 40 |
+| Page / white card / beige panels | `bg-surface` / `bg-surface-card` / `bg-surface-2`, `bg-surface-3` |
+| Lines | `border-line` (text-box outline: `border-line-strong`) |
+| Text: read / still read / labels and hints | `text-fg` / `text-fg-2` / `text-fg-3` |
+| Chosen and the main button (black) | `bg-accent text-accent-fg`, `bg-accent-hover`, `bg-accent-soft` |
+| Orange: links / focus / waiting counts | `text-link` / `ring-focus`, `border-focus` / `bg-attention text-attention-fg` |
+| Status | `text-success|warn|danger|toll`, `bg-*-soft` + `border-*-line` (use `StatusBadge`, `Notice`, `CheckResult` where possible) |
+| Area | `bg-area-<name>-band` (header band, 13%) · `bg-area-<name>` (menu dot) |
+| Type | `text-2xs` 11 · `text-xs` 12 · `text-label` 13 · `text-sm` 14 · `text-base` 16 · `text-lg` 18 · `text-2xl` 24 · `text-3xl` 28 · `text-title-wide` 38 |
+| Radius | `rounded-sm` 4 · `rounded-md` 6 · `rounded-lg` 8 · `rounded-full` |
+| Shadow | `shadow-ls-1` boxes · `shadow-ls-2` menus · `shadow-ls-3` pop-ups |
+| Control heights | `h-control-sm` 32 · `h-control` 36 · `h-control-lg` 40 · `h-control-floor` 48 · `h-control-floor-lg` 56 |
+| Widths | `max-w-page` 1680 (lists) · `max-w-record` 1024 (records and forms) · `w-sidebar` 208 · `w-rail` 56 |
 | Motion | `animate-ls-fade-in|scale-in|slide-in-right|slide-in-up`, `duration-150|200|300`, `ease-ls-out` |
 | Layers | `z-sticky` · `z-dropdown` · `z-sheet` · `z-dialog` · `z-toast` · `z-tooltip` |
 
@@ -106,57 +137,79 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 
 | Component | Use it for | When |
 |---|---|---|
-| Colors | Brand primitives and the semantic tokens components actually use. | Use semantic names (surface, line, fg, accent, status tones) in app code. Reach for ink/paper/flame scales only in illustrations or marketing-style moments. |
-| Typography | Inter Tight for all UI, Lexend only for page titles; fixed rem scale. | Body and controls are text-sm (14px). Page titles are the only display-font element. |
-| Shape & depth | Radius sm/md/lg/xl and shadows ls-1/2/3; nothing else. | Controls md, cards and panels lg, sheets and dialogs xl. Shadow 1 for resting cards, 2 for popovers, 3 for dialogs. |
+| Colors | One name per color, each with one job: black for chosen, orange for links, focus and waiting counts, status tones that mean one thing each; light and dark. | Use semantic names (surface, line, fg, accent, link, focus, attention, status tones) in app code. Statuses are plain muted words; color only for what must jump out (HOT red, TOLL plum). Green only for a passed check or a match. Amber may be passed, red is a hard stop. Blue means nothing. |
+| Typography | Eight sizes (11 12 13 14 16 18 24 28px), three weights, tabular numbers; Lexend only for page titles. | Body, list rows, record values and fields are text-sm (14px); column headings and a record's gray fact labels text-label (13px); form field labels text-sm (14px, 12px over the boxes in a table row); floor screens text-base (16px). Regular for text, medium for values and tab names, semibold for titles, buttons, totals and tags. Never bold. |
+| Shape & depth | Four corners (4px, 6px, 8px, round), three shadows, four icon sizes. | rounded-sm for tags and checkboxes, rounded-md for buttons and text boxes, rounded-lg for every box, pop-up, menu and header band, rounded-full for counts and dots. Shadow 1 under boxes and buttons, 2 under menus, 3 under pop-ups. |
 | Motion | Two easings, three durations, named keyframes. | Motion conveys state change only. 150–200ms for feedback, 320ms for entrances. Never orchestrate page loads. |
-| Spacing & layout | Control heights, sidebar widths, page max width, z-index layers. | Use gap not margins between siblings. Page content maxes at 1280px except tables, which may run full width. |
+| Spacing & layout | Control heights from 32px (in tables) to 56px (floor), the 1680px page and the 1024px record column, z-index layers. | Desk controls are h-control (36px); every control has a floor size (48px, 16px text, 20px icons) and big floor step buttons are 56px. Lists run the full page width; record and form pages sit in the centered max-w-record column. |
+| Formats | How money, numbers, percents, weights, dates and steel specs are written, and the empty dash. | Always through lib/format: cents on records, whole dollars on dashboards; "Dec 22, 2026" with the year, "Dec 22, 6:02 AM" without; 0.0598 × 48" HDG. A missing value is the gray dash (EmptyValue). |
 
 ### Primitives
 
 | Component | Use it for | When |
 |---|---|---|
-| Button | Primary, secondary, outline, ghost, danger, link; sm/md/lg; loading; icons; asChild. | One primary per view. Secondary for the rest. Danger only for destructive actions. Link for inline navigation. |
-| IconButton | Square button for a single icon, with a required accessible label and built-in tooltip. | Row actions, toolbar actions, close buttons. Always pass `label`. |
-| Input | Text input with sizes, leading/trailing icons or addons, invalid state. | Inside a Field. Use SearchInput in toolbars, Textarea for multi-line. |
-| Textarea | Multi-line input that grows with content up to a cap. | Notes, descriptions, messages. Inside a Field. |
-| Select | Single choice from a short list (Radix). | Up to ~12 known options. More, or searchable: Combobox. |
-| Combobox | Searchable single or multi select with async options. | Long or remote lists (customers, products, coils). Supports create-new and multi-select chips. |
-| Checkbox | Checkbox with label and indeterminate state. | Multiple independent choices, row selection. |
-| Switch | On/off that applies immediately. | Settings that take effect on toggle. If a Save button follows, use Checkbox. |
-| RadioGroup | One of a few visible options, optionally as cards. | 2–5 mutually exclusive options that should all be visible. Otherwise Select. |
-| Field & Label | Label + control + error wiring (ids, aria-describedby, required mark). | Wrap every form control. The error slot is the only text allowed under a control. |
-| Badge & StatusBadge | Tone-coloured pill; StatusBadge maps a status string to a tone through one shared map. | Status, category, count. Never for decoration. Register new statuses in the status map, not inline. |
-| Avatar | Person or company mark with initials fallback and stack. | People, owners, assignees. Companies use the square variant. |
-| Tooltip | Short label on hover/focus. | Icon-only controls and truncated text. Never for essential information. |
-| Popover | Anchored floating panel for small forms and pickers. | Filters, date pickers, quick edits. Not for confirmations (ConfirmDialog) or long forms (Sheet). |
-| DropdownMenu | Action menu with groups, shortcuts, checkbox and radio items, danger items. | Row actions and overflow actions. Put the destructive item last, in the danger tone. |
-| Dialog | Centered modal with header, body, footer; sizes sm/md/lg. | A focused task that must interrupt. Exhaust inline and Sheet first. Destructive confirmation uses ConfirmDialog. |
-| ConfirmDialog | Destructive or irreversible confirmation with optional type-to-confirm. | Delete, cancel, overwrite, send. Names the thing and the consequence; the confirm button names the action. |
-| Sheet | Side panel (right by default) with header, scrollable body, sticky footer; sizes sm/md/lg/xl. | Peek at a record, create or edit without leaving the list. The default home for forms. |
-| Tabs | Underline tabs (page level) and pill tabs (inside panels), with counts. | Sections of one record or one page. Not for navigation between pages. |
-| Separator | Hairline, horizontal or vertical, optional centred label. | Between groups in menus and toolbars. Use gap or a PageSection before reaching for it. |
-| Skeleton | Shimmering placeholder blocks and prebuilt shapes (text lines, row, tile). | Any loading state that lasts longer than ~300ms. Match the shape of the content that will appear. |
-| Spinner | Indeterminate activity indicator, sm/md/lg. | Inside buttons and inline. Loading content areas use Skeleton. |
-| Kbd | Keyboard shortcut chip. | Menus, tooltips, the command menu. |
-| Toast | Transient notifications (sonner) with success/error/loading and an action. | Confirm an action completed or failed. Never for errors the user must act on in place. |
-| CommandMenu | ⌘K palette with groups, async items, shortcuts and recent items. | App-wide navigation and actions. One per app, mounted in the shell. |
-| Table | Styled table elements for small static tables. | Up to ~20 rows with no sorting or selection. Anything else is DataTable. |
-| Pagination | Page controls with range text and page size. | Under DataTable or any paged list. |
+| Button | Black main button, white bordered button for everything else, no-box ghost, and red and amber yes buttons; semibold words; four heights: 32 / 36 / 44px on the desk and 56px on floor screens and the scanner; a spinner and "Saving…" while working; 40% when it cannot be pressed. | One black button per screen (Save, New sales order); every other action is outline (Cancel, Print, Export, "+ Add line" at sm). 36px on pages and pop-ups, 32px in tables and cards, 44px in builder footers. Red only as the yes button that deletes, voids or cancels; amber only to go past a warning; before the confirm those actions are outline or a menu line. Words that go somewhere are a TextLink, not a button. |
+| IconButton | A 16px gray icon in a 32px square with no border (beige when pointed at); outline beside a record's buttons; `remove` is the trash can that turns red only when pointed at; 44px square on floor screens. | Tools on a line or a bar, the trash can on a line (variant="remove"), the X. Always pass `label`. Copying text is CopyButton; a menu is ActionMenu. |
+| Input | The white text box with a thin gray outline and an orange outline while typing; three heights (32px in table rows, 36px on pages, 48px on floor screens); numbers right-aligned in rows; the search box is an Input with a magnifier. | Inside a Field. size="sm" in table rows, the default on pages and pop-ups, size="floor" on floor screens. Dates use type="date". Toolbars use SearchInput (built on Input). Multi-line: Textarea. |
+| Textarea | The notes box: same white box as Input, 80px tall and growing; 160px for an e-mail message; an optional character count that appears near the limit. | Notes, instructions, messages. Inside a Field. Pair with DictationButton where people speak their notes. |
+| Select | A dropdown for a short fixed list: white box with a chevron; the open list puts a check at the left of the chosen line; floor size opens 48px lines. | Up to about 7 known options (item form, unit, terms). More than 7, or a list of records: Combobox. |
+| Combobox | The search picker: opens a list with a search line once there are more than 7 choices, a gray second line per option (address, item), group headings (areas), an "+ Add …" last line; multi-select shows tick boxes. | Customers, vendors, parts, grades, racks, carriers, ship-tos. Search ignores punctuation ("rm" finds R.M.). Steel pickers are ERP compositions on top of this; the kit holds no steel data. |
+| Checkbox | A 16px tick box (32px on floor screens) with a near-black outline that turns solid black when ticked; with `hint` it is the on/off setting (label plus a gray line). | Independent choices, row selection, and every on/off setting that a Save button follows. Rows of tick boxes replace toggle chips. |
+| Switch | On/off that takes effect at once; black when on. | Only where the change applies immediately with no Save (a preference). If a Save button follows, use Checkbox with a hint. |
+| RadioGroup | Black round radios, and option cards (white card, black ring when picked) with a title and a gray sentence under it. | 2–5 choices that should all be visible. Cards when each choice needs a sentence (what happens to the load, how to cancel). Short labels side by side: Segmented. Otherwise Select. |
+| Field & Label | Label above the box (14px medium; 12px in rows; 16px on floor screens), a red star after required labels, a gray 12px hint, red words and a red outline for an error; `missing` marks an empty required box red; StillNeeded lists them beside Save; FieldNote is the pale amber question under a box. | Wrap every form control. Required: red star; while empty after a Save attempt, `missing` plus StillNeeded next to Save. Hints sparingly, one short sentence. Errors replace the hint. |
+| StatusBadge, StatusText & Badge | A status as plain words (gray; amber when someone may approve or go past it; red for a hard stop; green for a passed check) through one shared status map; Badge is the gray pill for a filter that is on or an attached record. | Every status in a row, line, card or cell is StatusBadge; a record's own Status field is StatusText. Register new statuses in the map, not inline. Badge never shows a status, a kind or a quantity: those are words. |
+| Avatar | Person or company mark with initials fallback and stack; neutral beige, or ink for the signed-in person. | People, owners, assignees. Companies use the square variant. Never colored by name: green, amber and red carry meaning. |
+| Tooltip | The hover help bubble: a white bubble with a thin border and 14px words, after a short delay. | Icon-only controls, cut-off text, a short explanation of a column or a number. Never the only place essential information lives; floor screens cannot point, so write it on the screen there. |
+| Popover | Compact panel next to a button: white card, 12px padding, 13px words, 240–320px wide; `list` for rows to pick from. | Warnings behind a count, column ticks, a small filter, notes. Not for confirmations (ConfirmDialog), forms (Dialog) or a record (RecordDialog). |
+| DropdownMenu & ActionMenu | Menus: 13px lines with 16px gray icons on a white card; ActionMenu is three dots, gray with no box on each line and white bordered beside the record's buttons; a locked line shows a lock and the reason; floor size has 48px lines. | Three dots on the record and on every line. Delete, Void and Cancel go last, drawn like the other lines (the confirm step warns). A line your role can't use stays, with `locked` and the reason. |
+| Dialog | The pop-up: page dimmed and blurred behind, four widths (448 / 512 / 768 / 1024px), heading-font title, X in the corner, title and buttons stay while the middle scrolls, Cancel and the main button bottom right; asks "Save your changes?" before typed work is lost. | Create and edit forms, and every focused task. sm for a short question, md for an ordinary form, lg for a wide form, xl for a table inside. Pass `dirty` once anything is typed. A click on the dimmed page never closes it. Record numbers open RecordDialog. |
+| ConfirmDialog | "Are you sure?" as an ordinary 448px pop-up (blurred page, X in the corner) whose yes button is coloured by its job: red to delete, void or cancel, amber to go past a warning, black otherwise. | Before anything that cannot be undone, and before going past a warning. The title names the thing ("Void INV-3?"), one sentence names the consequence, the yes button names the action, and says "Voiding…" while it works. |
+| Sheet | Side panel (right by default) with a pop-up style title and X, a scrolling body and a footer; sizes sm/md/lg/xl. | Only Lincoln chat and the scheduling screens. A record number opens RecordDialog; create and edit forms are a Dialog. |
+| Tabs | The underline row: 14px gray words, the chosen tab semibold and black with a 2px line under it; counts in brackets ("Open (12)"), an orange number only on a tab whose records wait for you. | Sections of one record or one page. Not for navigation between pages. Views inside a card use Segmented (the old pill tabs now draw that strip). |
+| Separator | The thin beige line, horizontal or vertical, optional centered label; strong is the 2px near-black line above totals. | Between groups in menus and toolbars. Strong only where a printed form has a heavy line (above totals). Use gap or a PageSection before reaching for it. |
+| Skeleton | Light beige bars with a soft shimmer, and prebuilt shapes (text lines, row, tile). | The one way to show that content is loading: lists, tables, record pages, the scanner. Match the shape of the content that will appear. Never a spinner or a Loading line for content. |
+| Spinner | Indeterminate activity indicator, sm/md/lg/floor. | Inside a busy button, beside its words ("Saving…"). Loading content uses Skeleton. |
+| Kbd | A small gray key; KbdShortcut writes ⌘K on a Mac and Ctrl K on Windows. | The top-bar search, menus, tooltips, the command menu. A hint that explains a key under a box is gray words, not a Kbd. |
+| Toast | Errors only: a solid red box at the bottom right (top on phones), one at a time, with an X and an optional Retry. | An action failed and the page cannot show it where you pressed. No success, info or warning pop-ups: notify.success and friends do nothing; show the result on the page (ResultLine, Notice). |
+| CommandMenu | The search and ask window: near the top over a lightly dimmed page, 720px wide, full screen on a phone, a 56px search line, groups, shortcuts and recent items. | App-wide search, navigation and actions. One per app, mounted in the shell. |
+| Table | Table pieces in three looks: inline (12px gray column names, thin lines, flush with the card), list (the main list's white sheet and gray band) and boxed (a picker in a pop-up); totals on a light gray band with a small gray "Total", group rows in small gray words, a 12px gray second line. | Tables inside a page: lines on a record, reports, pickers. A unit with every number, numbers right-aligned. Lists of records use DataTable. |
+| Pagination | Numbered pages: the range in 12px gray, a page-size select, small white previous and next buttons. | Only where a page asks for numbered pages. Lists load more as you scroll by default (DataTable). |
+| EmptyValue | The gray long dash a field or table cell shows when it has no value. | Every blank value in a field, record value or table cell. Never a blank, a 0 standing in for nothing, or a word like None. |
+| Status words | CheckResult (tick, triangle or × with words), StateIcon (one icon per color), ProgressText ("2 of 5 coils"), FactList (facts with dots between), RefMarker ("· Ref 533"), PresenceText. | Any state, check, tally or fact on a record. Words first; color only when it means something (amber: you may go past it, red: hard stop, green: passed). Never a chip. |
+| HotTag, TollTag & DeltaChip | The only chips left: the red HOT tag, the plum TOLL tag, and the pale chip for a money difference. | HotTag beside a job's number; TollTag after the customer on toll steel; DeltaChip where an amount differs from what it should be. Every other flag, kind or status is words. |
+| Count & ShowAllButton | How many, in brackets ("Open (12)"), or an orange number for what waits for you; "Show all 14" for a list cut short. | Counts on tabs, buttons and section titles are brackets. Orange only for the bell and To approve. A cut-short list always says how many and opens them. |
+| StepNumber | A step number in a black circle with a white number. | Numbered steps of a form (work order builder) and the stops of a load. |
+| Locked | A control your role can't use: faded, with a lock and "You don't have access to: …"; floor size writes the reason under it. | Wrap every control the signed-in role may not use, instead of hiding it. Desk: the reason shows when you point at it. Floor and scanner: size="floor". |
+| SuggestedValue | A suggested value under a box, in gray words, with an orange Use. | Under a price or other box when LineSight has a value to offer (contract price, last order). Never a pill. |
+| Segmented | A one-line strip of 2–4 short choices in a bordered white box; the chosen one is solid black. | Two to four short, mutually exclusive choices that change what the form asks next (rate per load / per 100 lbs / per pound). Floor screens use size="floor" (48px) in place of switches and quick chips. |
+| Stepper | The beige pill with minus, a count ("× 4") and plus. | A small whole count changed one at a time: cuts of a width, copies, labels. Typed amounts use Input. |
+| Slider | A thin beige track with an orange knob, the same on every device. | Rarely: a value picked by feel within a range (target margin). Show the number beside it. Exact amounts use Input. |
+| InlineEdit | A saved value with a dotted underline; a click turns it into a small box; Enter keeps, Esc puts it back. | Correcting one saved figure where it is shown (a price on an invoice line, a weight). Whole groups are edited in place with the group's Edit button instead. |
+| FileButton | The white "Upload a file" button that opens the file picker. | Attaching paperwork (bills, certs, packing lists). Beside it the ERP puts the black Scan paperwork button and a gray line naming the scanner. |
+| DictationButton | A small round mic beside a text box that turns orange while it records. | Next to notes and request boxes where people speak instead of type. The speech service lives in the app. |
+| RecordLink, TextLink & ExternalLink | Orange words: a record number is always underlined (a faint line), other links underline when pointed at, and a link that leaves the app carries a small new-tab icon. | Every record number anywhere (SO 10234, WO-07006, M410074) is a RecordLink that opens its RecordDialog; ctrl or cmd click opens the full page. Words that take you somewhere are a TextLink; files, outside pages and e-mail addresses are an ExternalLink. |
+| CopyButton | A 36px white bordered square with a copy icon beside a field; the icon turns into a check for two seconds. | Share links, keys and numbers someone pastes elsewhere. The check on the button is the only confirmation: no pop-up. Duplicating a line is a different job with its own words. |
+| Notice, NoticeLine & ResultLine | A pale box with a thin border and words only (gray, amber, red; green for a passed check); one amber line with a triangle; the green line with a check that says what an action did, red when it failed. | Notice for a message on a page or in a pop-up (red: a hard stop, amber: you may go past it, gray: information); floor size writes 16px words. NoticeLine right where a warning applies. ResultLine beside the button after an action whose result is not on the screen, since there are no success pop-ups. |
 
 ### Patterns
 
 | Component | Use it for | When |
 |---|---|---|
-| AppShell & Sidebar | Sidebar (260px, collapsible to a 64px rail) + content frame + mobile drawer; nav items, groups, footer slot. | The one layout per app. Nav items take an icon, label, href and optional count; groups collapse and remember state. |
-| Page, PageHeader & PageSection | Content frame with max width, header (title, status, actions, back, tabs slot) and titled sections. | Every screen starts with Page + PageHeader. Sections group content; they are not cards. |
-| Toolbar | Search + filter chips + view toggle + primary action, with an active-filter row. | Above every list and table. Filters are chips that open a Popover; applied filters show as removable chips. |
-| DataTable | TanStack-based table: sorting, selection, row actions, sticky header, density, column visibility, loading/empty/error, pagination, row click. | Any list of records. Columns are declared, not rendered by hand. Bulk actions appear when rows are selected. |
-| DetailPanel, PropertyList & Timeline | Record view: header strip, key/value grid in columns, activity timeline with tones. | One record, in a Page or a Sheet. PropertyList for facts, Timeline for what happened. |
-| FormSection, FormRow & FormActions | Form layout: titled sections, 1–3 column rows of Fields, sticky action bar. | Every create/edit form. Actions are Cancel + one primary; destructive actions go in the header menu, not the footer. |
-| StatTile & StatRow | A number with a label and an optional tone-coloured delta; rows of up to four. | Top of a dashboard or record. Max four. No sparklines, no progress bars. |
-| List & ListRow | Compact rows with leading mark, title, meta, trailing actions; link or button rows. | Recents, search results, related records, any list too small for a DataTable. |
-| EntityCard | Card for a record where the image or avatar matters; title, meta, badges, actions. | Grids of people, companies, or anything visual. If the grid has no imagery, use DataTable. |
-| EmptyState & ErrorState | Nothing-here and something-broke states with one action. | Every list, table and panel has both. EmptyState teaches the next action; ErrorState offers retry. |
+| AppShell & Sidebar | The beige menu column (208px, folds to a 56px strip of icons) with pages grouped by area and the area's dot, the 64px top bar with one search box, the bell and the profile circle, Lincoln's chat column beside the page, the help button; on phones a white top bar, four tabs and More, and a menu drawer. | The one layout per app. The current page is bold on a light gray tint. Chat is the only side panel besides scheduling. The help button stays bottom right until its place is redesigned. |
+| Page, PageHeader & PageSection | The page frame (lists full width, records and forms in a centered 1024px column), the one-row page-title band tinted with the area's color, "Back" in small gray words above it, the list path before a record's number, and sections: a thin line above, the white card, the pale amber warning card, the beige outlined box. | Every screen starts with Page + PageHeader. Sections without a box get a thin line above; a card holds one titled block with one button at its right. The record header is being redesigned: only title, status, actions and one gray line are built. |
+| Toolbar | The bar above a list: Filters and search on the left, Export to Excel and Columns on the right, the filters that are on as gray pills with an ×; plus the white BulkBar at the bottom while rows are ticked. | Above every list. DataTable draws it for you; build one yourself only around something that is not a DataTable. |
+| DataTable | The shared list: a white sheet, 13px gray column names on a band that stays at the top, 48px rows, the sort arrow on the sorted column only, a funnel right of the column name, the Filters panel, Columns with a remembered layout, Export to Excel, tick boxes, rows that open with an arrow, totals, more rows as you scroll, cards on a phone. | Any list of records. Columns are declared with col.* (record, weight, money, number with a unit, date, status), not rendered by hand. Empty cells show the gray dash. |
+| RecordFields, PropertyGroup, PropertyList & Timeline | The sales order layout: one white card with the record's fields in named groups (the name at the left, fields four across, 13px gray label over the value, the gray dash when empty), edited in place with "Still needed", Cancel and Save at its heading; then the record's other cards and its history. | Every record page, in one column. The record's own status is the first field of the top group. Two across in a pop-up or narrow card. |
+| FormSection, FormRow & FormActions | Form layout in named groups like a record page (the name at the left, fields up to four across), with Save in a white card floating at the bottom and "Still needed: …" beside it. | Every create/edit form. Actions are Cancel + one primary; the primary waits until nothing is still needed. Destructive actions go in the header menu, not the footer. |
+| StatTile & StatRow | A gray label over a big number, a thin line at the left, no box; only the number takes a color; rows of up to four that swipe sideways on a phone. | Top of a list or dashboard (the book summary), and filter tiles above a list. Never small text under the number: a second figure is a second tile. Max four. |
+| List, ListRow & RowCount | Rows without columns: thin lines between them and no box, a 16px gray icon, a 14px title (orange when it is the link), a 12px gray line under it; and the gray "12 of 40 rows" line with Load more under a list. | Documents, notes, related records, what needs attention: anything without columns. Rows with columns are a DataTable or a Table. |
+| EntityCard | White card for a record where the image or avatar matters; 16px title, gray line, badges, actions. | Grids of people, companies, or anything visual. If the grid has no imagery, use DataTable. |
+| EmptyState & ErrorState | Empty: plain gray words (centered in a list, one line in a section). Did not load: red words and Try again; the technical text is not shown. | Every list, table and panel has both. A list that did not load is a hard stop, so it is red; an empty one is gray. |
+| RecordDialog | A record opened from its number: a 768px pop-up with the kind in small gray, the number as the title, its status, "Open full page" with a new-tab icon, the three-dot menu, one gray line, then the key facts four across. | The only way a record number opens (Dec 4 rule): from a table cell, a page, Lincoln or another pop-up (with Back). Replaces the record side panel. The full page stays one click away. |
+| Heading | The four heading sizes: page title 24px, section 18px, card 16px, and the 13px gray semibold group name that is also the small label above a block (no capitals). | Every heading outside PageHeader, PageSection and RecordFields, which draw their own. A full-screen message uses the section size, a pop-up's heading the card size. |
+| FoldSection | A white card whose header folds it: an arrow, the 18px title and a gray summary; buttons at the right while open. | Long record pages where some cards are read less often (lines, shipments). The summary says what is inside while folded. |
+| ShowMore | Long text cut to three lines with small orange "Show more" words under it, shown only when the text is longer. | Notes, terms and other free text on a record or in a card. |
+| SplitPane | Two lists side by side with a grip between them: drag to give one more room, double-click for half each, arrow keys too; remembers the split. | Two lists worked together on one screen (Plan Runs). Stacks below 768px. |
 
 <!-- catalog:end -->

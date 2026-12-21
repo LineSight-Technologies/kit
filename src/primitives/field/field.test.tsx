@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
-import { Field, FieldError, Label, useFieldContext } from "./field";
+import userEvent from "@testing-library/user-event";
+import { Field, FieldError, FieldHint, FieldNote, Label, StillNeeded, useFieldContext } from "./field";
 import { Input } from "../input/input";
 
 function Probe() {
@@ -9,10 +10,25 @@ function Probe() {
 }
 
 describe("Label", () => {
-  it("renders text and a required mark", () => {
+  it("renders text and a red star for required", () => {
     render(<Label required>Width</Label>);
     expect(screen.getByText("Width")).toBeInTheDocument();
     expect(screen.getByText("*")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("*")).toHaveClass("text-danger");
+  });
+
+  it.each([
+    ["sm", "text-xs"],
+    ["md", "text-sm"],
+    ["floor", "text-base"],
+  ] as const)("size %s is %s, medium, near-black", (size, cls) => {
+    render(<Label size={size}>Gauge (in)</Label>);
+    expect(screen.getByText("Gauge (in)")).toHaveClass(cls, "font-medium", "text-fg");
+  });
+
+  it("missing turns the label red", () => {
+    render(<Label missing>Ship by</Label>);
+    expect(screen.getByText("Ship by")).toHaveClass("text-danger");
   });
 
   it("optional renders nothing extra", () => {
@@ -95,6 +111,82 @@ describe("Field", () => {
 
   it("FieldError standalone renders nothing when empty", () => {
     const { container } = render(<FieldError />);
+    expect(container).toBeEmptyDOMElement();
+  });
+  it("hint: a 12px gray sentence wired to the control; the error replaces it", () => {
+    const { rerender } = render(
+      <Field label="Rack" hint="Racks by area">
+        <Input />
+      </Field>,
+    );
+    const hint = screen.getByText("Racks by area");
+    expect(hint).toHaveClass("text-xs", "text-fg-3");
+    expect(screen.getByLabelText("Rack").getAttribute("aria-describedby")).toBe(hint.id);
+    rerender(
+      <Field label="Rack" hint="Racks by area" error="Unknown rack">
+        <Input />
+      </Field>,
+    );
+    expect(screen.queryByText("Racks by area")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("Unknown rack");
+  });
+
+  it("missing marks the wrapper, the label and the control", () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <Field ref={ref} label="Customer" required missing>
+        <Input />
+      </Field>,
+    );
+    expect(ref.current).toHaveAttribute("data-missing", "true");
+    expect(screen.getByText("Customer")).toHaveClass("text-danger");
+    expect(screen.getByLabelText(/Customer/)).toHaveAttribute("data-missing", "true");
+    expect(screen.getByLabelText(/Customer/)).toBeRequired();
+  });
+
+  it("missing reaches a bare DOM control too", () => {
+    render(
+      <Field label="PO" missing>
+        <input />
+      </Field>,
+    );
+    expect(screen.getByLabelText("PO")).toHaveAttribute("data-missing", "true");
+  });
+
+  it("floor size makes the label 16px", () => {
+    render(
+      <Field label="Weight (lbs)" size="floor">
+        <Input />
+      </Field>,
+    );
+    expect(screen.getByText("Weight (lbs)")).toHaveClass("text-base");
+  });
+});
+
+describe("FieldHint, FieldNote, StillNeeded", () => {
+  it("FieldHint renders nothing when empty", () => {
+    const { container } = render(<FieldHint />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("FieldNote is a pale amber status with its one button", async () => {
+    const user = userEvent.setup();
+    const onYes = vi.fn();
+    render(
+      <FieldNote action={<button onClick={onYes}>Yes, per cwt</button>}>Is this a price per cwt?</FieldNote>,
+    );
+    const note = screen.getByRole("status");
+    expect(note).toHaveClass("bg-warn-soft", "border-warn-line");
+    await user.click(screen.getByRole("button", { name: "Yes, per cwt" }));
+    expect(onYes).toHaveBeenCalled();
+  });
+
+  it("StillNeeded lists the missing labels in red, and nothing when none", () => {
+    const { container, rerender } = render(<StillNeeded items={["Customer", "Ship by"]} />);
+    const line = container.querySelector("[data-still-needed]")!;
+    expect(line).toHaveTextContent("Still needed: Customer · Ship by");
+    expect(line).toHaveClass("text-xs", "font-medium", "text-danger");
+    rerender(<StillNeeded items={[]} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

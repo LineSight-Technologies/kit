@@ -13,31 +13,58 @@ describe("Button", () => {
   });
 
   it.each([
-    ["secondary", "bg-surface-3"],
-    ["outline", "border-line"],
-    ["ghost", "hover:bg-surface-3"],
+    ["outline", "border-line-strong"],
+    ["outline", "bg-surface-card"],
+    ["ghost", "hover:bg-surface-2"],
     ["danger", "bg-danger"],
-    ["link", "underline-offset-4"],
-  ] as const)("applies the %s variant", (variant, cls) => {
+    ["warn", "bg-warn"],
+  ] as const)("applies the %s variant (%s)", (variant, cls) => {
     render(<Button variant={variant}>Go</Button>);
     expect(screen.getByRole("button")).toHaveClass(cls);
   });
 
-  it("link has no control height", () => {
+  it("primary is the black main button with semibold words", () => {
+    render(<Button>Save bill</Button>);
+    expect(screen.getByRole("button")).toHaveClass("bg-accent", "text-accent-fg", "font-semibold", "shadow-ls-1");
+  });
+
+  it("deprecated secondary renders as outline", () => {
+    render(<Button variant="secondary">Save draft</Button>);
+    const btn = screen.getByRole("button");
+    expect(btn).toHaveClass("border-line-strong", "bg-surface-card");
+    expect(btn).not.toHaveClass("bg-surface-3");
+  });
+
+  it("deprecated link renders the text-link look with no control height", () => {
     render(<Button variant="link">Open order</Button>);
     const btn = screen.getByRole("button");
-    expect(btn).toHaveClass("h-auto", "px-0");
+    expect(btn).toHaveClass("text-link", "h-auto", "px-0");
     expect(btn).not.toHaveClass("h-control");
-    expect(btn).not.toHaveClass("px-3.5");
+  });
+
+  it("disabled fades to 40%", () => {
+    render(<Button disabled>Approve</Button>);
+    expect(screen.getByRole("button")).toHaveClass("disabled:opacity-40");
   });
 
   it.each([
     ["sm", "h-control-sm"],
     ["md", "h-control"],
-    ["lg", "h-control-lg"],
+    ["lg", "h-11"],
+    ["floor", "h-control-floor-lg"],
   ] as const)("applies size %s", (size, cls) => {
     render(<Button size={size}>Go</Button>);
     expect(screen.getByRole("button")).toHaveClass(cls);
+  });
+
+  it("grows for a finger under 1024px", () => {
+    render(<Button>Go</Button>);
+    expect(screen.getByRole("button")).toHaveClass("max-lg:min-h-11");
+  });
+
+  it("floor sizes draw 20px icons", () => {
+    render(<Button size="floor" leadingIcon={<Plus />}>Add line</Button>);
+    expect(screen.getByRole("button")).toHaveClass("[&_svg]:size-5");
   });
 
   it("fullWidth stretches", () => {
@@ -82,11 +109,27 @@ describe("Button", () => {
     expect(screen.queryByTestId("lead")).not.toBeInTheDocument();
   });
 
-  it("loading without an icon keeps the label in the layout but hides it", () => {
+  it("loading shows the spinner and the loadingText words", () => {
+    render(
+      <Button loading loadingText="Saving…">
+        Save
+      </Button>,
+    );
+    const btn = screen.getByRole("button");
+    expect(btn).toHaveTextContent("Saving…");
+    expect(btn).not.toHaveTextContent(/^Save$/);
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  });
+
+  it("a busy button keeps its full colour", () => {
+    render(<Button loading>Save</Button>);
+    expect(screen.getByRole("button")).toHaveClass("disabled:opacity-100");
+    expect(screen.getByRole("button")).not.toHaveClass("disabled:opacity-40");
+  });
+
+  it("loading without loadingText keeps the label visible", () => {
     render(<Button loading>Generate schedule</Button>);
-    const label = screen.getByText("Generate schedule");
-    expect(label).toHaveClass("invisible");
-    expect(screen.getByRole("status")).toHaveClass("absolute");
+    expect(screen.getByText("Generate schedule")).not.toHaveClass("invisible");
   });
 
   it("does not fire onClick while disabled", async () => {
@@ -117,7 +160,7 @@ describe("Button", () => {
       </Button>,
     );
     const link = screen.getByRole("link", { name: "View order" });
-    expect(link).toHaveClass("border-line", "rounded-md");
+    expect(link).toHaveClass("border-line-strong", "rounded-md");
     expect(link).toHaveAttribute("href", "/orders/1");
   });
 });

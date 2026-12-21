@@ -10,6 +10,8 @@ export const spinnerVariants = cva("inline-flex shrink-0 animate-ls-spin items-c
       sm: "size-3.5",
       md: "size-4",
       lg: "size-6",
+      /** Inside a floor-size button, beside 16px words: the floor icon size. */
+      floor: "size-5",
     },
   },
   defaultVariants: { size: "md" },
@@ -22,7 +24,11 @@ export interface SpinnerProps
   label?: string;
 }
 
-/** Indeterminate activity arc. Inherits `currentColor`, so it takes the colour of the text around it. */
+/**
+ * Indeterminate activity arc. Inherits `currentColor`, so it takes the color of the text around it.
+ * For a button at work: a spinner and "Saving…" (the Button's loading state). Loading content shows
+ * shimmering beige bars (Skeleton), never a spinner.
+ */
 export const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(
   ({ className, size, label = "Loading", ...props }, ref) => (
     <span ref={ref} role="status" className={cn(spinnerVariants({ size }), className)} {...props}>

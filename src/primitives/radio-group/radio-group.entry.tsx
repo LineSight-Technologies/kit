@@ -1,81 +1,80 @@
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
-import { Field } from "../field/field";
-import { RadioCard, RadioCards, RadioGroup, RadioGroupItem } from "./radio-group";
+import { RadioCards, RadioGroup, RadioGroupItem } from "./radio-group";
 
 const meta = MANIFEST.find((m) => m.id === "radio-group")!;
-
-const freight = [
-  { value: "ltl", title: "LTL freight", meta: "$412" },
-  { value: "ftl", title: "Full truckload", meta: "$1,180" },
-  { value: "pickup", title: "Customer pickup", meta: "Free" },
-  { value: "rail", title: "Rail", meta: "Quote", disabled: true },
-];
 
 export const radioGroupEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "Vertical (default)",
+      title: "Radios are black",
       render: () => (
-        <RadioGroup defaultValue="std" aria-label="Priority">
-          <RadioGroupItem value="std" label="Standard" />
-          <RadioGroupItem value="rush" label="Rush — ships in 48 h" />
-          <RadioGroupItem value="hold" label="Hold for approval" disabled />
+        <RadioGroup defaultValue="pickup" aria-label="How it ships">
+          <RadioGroupItem value="pickup" label="Customer pickup" />
+          <RadioGroupItem value="our" label="Our truck" />
+          <RadioGroupItem value="common" label="Common carrier" />
         </RadioGroup>
       ),
-      code: `<RadioGroup value={priority} onValueChange={setPriority}>\n  <RadioGroupItem value="std" label="Standard" />\n  <RadioGroupItem value="rush" label="Rush" />\n</RadioGroup>`,
+      code: `<RadioGroup defaultValue="pickup" aria-label="How it ships">\n  <RadioGroupItem value="pickup" label="Customer pickup" />\n  …\n</RadioGroup>`,
     },
     {
-      title: "Horizontal",
+      title: "Option cards: a sentence under each choice",
       render: () => (
-        <RadioGroup defaultValue="in" orientation="horizontal" aria-label="Units">
-          <RadioGroupItem value="in" label="Inches" />
-          <RadioGroupItem value="mm" label="Millimetres" />
-        </RadioGroup>
-      ),
-      code: `<RadioGroup orientation="horizontal">…</RadioGroup>`,
-    },
-    {
-      title: "RadioCards from options",
-      render: () => (
-        <div className="w-80">
-          <RadioCards options={freight} defaultValue="ftl" aria-label="Shipping" />
+        <div className="w-[34rem]">
+          <RadioCards
+            aria-label="Load 12"
+            columns={2}
+            defaultValue="remove"
+            options={[
+              { value: "remove", title: "Take the tag off this load", description: "The other 3 tags still ship on Dec 22." },
+              { value: "cancel", title: "Cancel the load", description: "Every tag on it goes back to Ready to ship." },
+            ]}
+          />
         </div>
       ),
-      code: `<RadioCards options={[{ value: "ltl", title: "LTL freight", meta: "$412" }, …]} value={ship} onValueChange={setShip} />`,
+      code: `<RadioCards\n  columns={2}\n  options={[{ value: "remove", title: "Take the tag off this load", description: "The other 3 tags still ship on Dec 22." }, …]}\n/>`,
     },
     {
-      title: "RadioCards, two columns, composed children",
+      title: "Cards with the round mark, stacked",
       render: () => (
-        <div className="w-[28rem]">
-          <RadioCards columns={2} defaultValue="s1" aria-label="Slitter">
-            <RadioCard value="s1" title="Slitter 1" meta="72 in · 0.250 max" />
-            <RadioCard value="s2" title="Slitter 2" meta="60 in · 0.135 max" />
-            <RadioCard value="s3" title="Slitter 3" meta="48 in · 0.060 max" />
-            <RadioCard value="s4" title="Slitter 4" meta="Down" disabled />
-          </RadioCards>
+        <div className="w-96">
+          <RadioCards
+            aria-label="Cancel PO 4"
+            indicator
+            defaultValue="open"
+            options={[
+              { value: "open", title: "Cancel what is still open", description: "Received coils stay on the PO." },
+              { value: "all", title: "Cancel the whole PO", description: "Only when nothing has been received." },
+            ]}
+          />
         </div>
       ),
-      code: `<RadioCards columns={2}>\n  <RadioCard value="s1" title="Slitter 1" meta="72 in · 0.250 max" />\n</RadioCards>`,
+      code: `<RadioCards indicator options={[…]} />`,
     },
     {
-      title: "In a Field",
+      title: "Floor screens",
       render: () => (
-        <div className="w-80">
-          <Field label="Shipping" required error="Choose how this order ships">
-            <RadioCards options={freight.slice(0, 3)} />
-          </Field>
+        <div className="w-[34rem]">
+          <RadioCards
+            aria-label="Scrap"
+            size="floor"
+            columns={2}
+            options={[
+              { value: "scrap", title: "Scrap it", description: "Weighs onto the scrap bin." },
+              { value: "rework", title: "Send to rework", description: "Goes back on the leveler list." },
+            ]}
+          />
         </div>
       ),
-      code: `<Field label="Shipping" required error={error}>\n  <RadioCards options={freight} value={ship} onValueChange={setShip} />\n</Field>`,
+      code: `<RadioCards size="floor" columns={2} options={[…]} />`,
     },
   ],
   props: [
-    { name: "value / onValueChange", type: "string / (v: string) => void", description: "Controlled selection (RadioGroup and RadioCards)." },
-    { name: "orientation", type: "'vertical' | 'horizontal'", default: "'vertical'", description: "RadioGroup layout and arrow-key axis." },
-    { name: "label", type: "ReactNode", description: "RadioGroupItem: clickable label." },
-    { name: "options", type: "{ value; title; meta?; disabled? }[]", description: "RadioCards: one card per option. Or pass RadioCard children." },
-    { name: "columns", type: "1 | 2 | 3", default: "1", description: "RadioCards grid columns." },
+    { name: "RadioGroupItem size", type: "'md' | 'floor'", default: "'md'", description: "16px / 24px; picked is a thick black border." },
+    { name: "RadioCards options", type: "{ value, title, description?, meta?, disabled? }[]", description: "One card per option. `description` is the gray sentence; `meta` sits right (a price)." },
+    { name: "columns", type: "1 | 2 | 3", default: "1", description: "Cards across." },
+    { name: "indicator", type: "boolean", default: "false", description: "The round mark at the left of each card." },
+    { name: "size", type: "'md' | 'floor'", default: "'md'", description: "Floor cards are taller with 16px text." },
   ],
 };

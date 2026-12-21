@@ -26,8 +26,13 @@ TooltipProvider.displayName = "TooltipProvider";
 export const TooltipRoot = TooltipPrimitive.Root;
 export const TooltipTrigger = TooltipPrimitive.Trigger;
 
+/**
+ * Dec 20 pick: a small white bubble with a thin border and a soft lift, 14px words. The same bubble carries
+ * "You don't have access to: …" on a control a role cannot use. Floor screens cannot be pointed at, so an
+ * explanation there opens on a tap instead (a Popover).
+ */
 export const tooltipContentClassName =
-  "z-tooltip max-w-xs select-none rounded-md bg-surface-inverse px-2 py-1 text-xs leading-snug text-fg-inverse shadow-ls-2 animate-ls-fade-in";
+  "z-tooltip max-w-xs select-none rounded-md border border-line bg-surface-card px-3 py-1.5 text-sm text-fg shadow-ls-2 animate-ls-fade-in";
 
 export type TooltipContentProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>;
 
@@ -87,7 +92,7 @@ export function Tooltip({
       <TooltipContent side={side} align={align} sideOffset={sideOffset} className={className}>
         <span className="inline-flex items-center gap-2">
           <span>{content}</span>
-          {shortcut ? <Kbd className="border-ink-3 bg-ink-2 text-fg-inverse">{shortcut}</Kbd> : null}
+          {shortcut ? <Kbd>{shortcut}</Kbd> : null}
         </span>
       </TooltipContent>
     </TooltipPrimitive.Root>

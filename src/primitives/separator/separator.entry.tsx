@@ -11,9 +11,9 @@ export const separatorEntry: KitEntry = {
       title: "Horizontal",
       render: () => (
         <div className="flex w-72 flex-col gap-3 text-sm text-fg-2">
-          <span>Coil C-118204 received</span>
+          <span>Coil M410074 received</span>
           <Separator />
-          <span>Coil C-118209 received</span>
+          <span>Coil M410082 received</span>
         </div>
       ),
       code: `<Separator />`,
@@ -22,17 +22,17 @@ export const separatorEntry: KitEntry = {
       title: "Vertical",
       render: () => (
         <div className="flex h-5 items-center gap-3 text-sm text-fg-2">
-          <span>Line 2</span>
+          <span>SL-62</span>
           <Separator orientation="vertical" />
-          <span>0.048 × 48.000</span>
+          <span>0.0598 × 48" HDG</span>
           <Separator orientation="vertical" />
-          <span>41,200 lb</span>
+          <span>41,200 lbs</span>
         </div>
       ),
       code: `<div className="flex items-center gap-3">
-  <span>Line 2</span>
+  <span>SL-62</span>
   <Separator orientation="vertical" />
-  <span>41,200 lb</span>
+  <span>41,200 lbs</span>
 </div>`,
     },
     {
@@ -42,11 +42,33 @@ export const separatorEntry: KitEntry = {
           <span>Pattern released to floor</span>
           <Separator label="Yesterday" />
           <span>Pattern approved by scheduler</span>
-          <Separator label="12 Oct" />
-          <span>Order imported from ERP</span>
+          <Separator label="Oct 12, 2026" />
+          <span>Order SO 10234 entered</span>
         </div>
       ),
       code: `<Separator label="Yesterday" />`,
+    },
+    {
+      title: "Strong: the heavier line above totals",
+      render: () => (
+        <div className="flex w-80 flex-col gap-2 text-sm text-fg">
+          <div className="flex justify-between">
+            <span className="text-fg-2">Line 1 · 0.0598 × 48" HDG</span>
+            <span className="tabular-nums">$9,400.00</span>
+          </div>
+          <Separator />
+          <div className="flex justify-between">
+            <span className="text-fg-2">Line 2 · 0.0478 × 36" CR</span>
+            <span className="tabular-nums">$3,870.00</span>
+          </div>
+          <Separator variant="strong" />
+          <div className="flex justify-between font-semibold">
+            <span>Total</span>
+            <span className="tabular-nums">$13,270.00</span>
+          </div>
+        </div>
+      ),
+      code: `<Separator variant="strong" />   // only where a printed form has a heavy line`,
     },
     {
       title: "Non-decorative (exposed to assistive tech)",
@@ -62,7 +84,8 @@ export const separatorEntry: KitEntry = {
   ],
   props: [
     { name: "orientation", type: "'horizontal' | 'vertical'", default: "'horizontal'", description: "Vertical needs a flex parent with a height, or self-stretch does the rest." },
-    { name: "label", type: "ReactNode", description: "Short text centred between two hairlines. Horizontal only." },
+    { name: "label", type: "ReactNode", description: "Short text centered between two hairlines. Horizontal only." },
+    { name: "variant", type: "'default' | 'strong'", default: "'default'", description: "Default: the thin beige line. Strong: 2px near-black, above totals only." },
     { name: "decorative", type: "boolean", default: "true", description: "False renders role=separator for screen readers." },
   ],
 };
