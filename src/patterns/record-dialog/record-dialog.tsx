@@ -36,6 +36,8 @@ export interface RecordDialogProps {
   actions?: React.ReactNode;
   /** Shows "Back" above the kind, when this pop-up was opened from another record's pop-up. */
   onBack?: () => void;
+  /** Explicit return target for a menu or externally controlled preview. */
+  returnFocus?: React.RefObject<HTMLElement | null>;
   /** Buttons at the bottom right, if the pop-up has any (most do not). */
   footer?: React.ReactNode;
   /** The key facts (`RecordDialogFacts`) and anything else: lines, a short table. */
@@ -46,7 +48,7 @@ export interface RecordDialogProps {
 /**
  * Dec 4 rule, the only version: a record number opens this pop-up, 768px wide, with the kind in small gray,
  * the number as the title, its status, "Open full page" and the actions menu, then the record's key facts.
- * It replaces the record side panel (Sheet stays for Lincoln chat and scheduling only).
+ * It replaces the record side panel (Lincoln lives in ChatColumn).
  */
 export function RecordDialog({
   open,
@@ -59,13 +61,29 @@ export function RecordDialog({
   onOpenFullPage,
   actions,
   onBack,
+  returnFocus,
   footer,
   children,
   className,
 }: RecordDialogProps) {
+  const opener = React.useRef<HTMLElement | null>(null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="lg" className={className} data-record-dialog="">
+      <DialogContent
+        size="lg"
+        className={className}
+        data-record-dialog=""
+        onOpenAutoFocus={() => {
+          opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(e) => {
+          const target = returnFocus?.current ?? opener.current;
+          if (target?.isConnected && target !== document.body) {
+            e.preventDefault();
+            target.focus({ preventScroll: true });
+          }
+        }}
+      >
         <DialogHeader className="gap-0">
           {onBack ? (
             <button

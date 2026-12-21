@@ -85,7 +85,8 @@ describe("Dialog", () => {
       </Dialog>,
     );
     const overlay = document.querySelector(".bg-ember\\/40");
-    expect(overlay).toHaveClass("backdrop-blur-[4px]");
+    expect(overlay).toHaveClass("backdrop-blur-[4px]", "motion-safe:data-[state=closed]:animate-ls-fade-out");
+    expect(screen.getByRole("dialog")).toHaveClass("motion-safe:data-[state=closed]:animate-ls-scale-out");
   });
 
   it("a click on the dimmed page does not close it", async () => {

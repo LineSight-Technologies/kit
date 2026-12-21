@@ -1,10 +1,6 @@
-import { Send } from "lucide-react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
 import { Button } from "../button/button";
-import { IconButton } from "../icon-button/icon-button";
-import { Input } from "../input/input";
-import { RecordLink } from "../link/link";
 import { Sheet, SheetBody, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTrigger } from "./sheet";
 
 const meta = MANIFEST.find((m) => m.id === "sheet")!;
@@ -35,58 +31,9 @@ function Demo({ side, size, label }: { side?: Side; size?: Size; label: string }
   );
 }
 
-function LincolnChat() {
-  return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="outline">Ask Lincoln</Button>
-      </SheetTrigger>
-      <SheetContent size="md">
-        <SheetHeader title="Lincoln" />
-        <SheetBody className="flex flex-col gap-4">
-          <div className="ml-auto max-w-[80%] rounded-lg bg-surface-2 px-3 py-2 text-fg">Which orders can run on SL-62 tomorrow?</div>
-          <div className="max-w-[90%] text-fg">
-            Three orders fit 0.0598 × 48" HDG on SL-62:{" "}
-            <RecordLink href="#so-10234" onOpen={() => {}}>
-              SO 10234
-            </RecordLink>{" "}
-            for Apex Fabrication,{" "}
-            <RecordLink href="#so-10235" onOpen={() => {}}>
-              SO 10235
-            </RecordLink>{" "}
-            for Delta Machine, and{" "}
-            <RecordLink href="#so-10236" onOpen={() => {}}>
-              SO 10236
-            </RecordLink>{" "}
-            for Barrett Steel.
-          </div>
-        </SheetBody>
-        <SheetFooter className="flex-row gap-2">
-          <Input placeholder="Ask about orders, coils or the schedule" aria-label="Message" />
-          <IconButton label="Send" variant="primary" size="md" tooltip={false}>
-            <Send />
-          </IconButton>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
-  );
-}
-
 export const sheetEntry: KitEntry = {
   ...meta,
   examples: [
-    {
-      title: "Lincoln chat",
-      render: () => <LincolnChat />,
-      code: `<Sheet>
-  <SheetTrigger asChild><Button variant="outline">Ask Lincoln</Button></SheetTrigger>
-  <SheetContent size="md">
-    <SheetHeader title="Lincoln" />
-    <SheetBody>…messages…</SheetBody>
-    <SheetFooter>…message box…</SheetFooter>
-  </SheetContent>
-</Sheet>`,
-    },
     {
       title: "Sizes (right): for the scheduling screens",
       render: () => (

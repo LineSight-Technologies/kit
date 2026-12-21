@@ -13,10 +13,11 @@ const DialogPortal = DialogPrimitive.Portal;
 
 /**
  * Backdrop shared by Dialog and Sheet (Dec 20 pick): the page dimmed in dark ember and blurred, so every
- * pop-up, confirm box included, reads the same.
+ * pop-up, confirm box included, reads the same. Skip exit animations entirely when motion is
+ * reduced. Radix must be able to unmount without an animationend event from a sub-frame fade.
  */
 export const overlayClass =
-  "fixed inset-0 bg-ember/40 backdrop-blur-[4px] data-[state=open]:animate-ls-fade-in data-[state=closed]:animate-ls-fade-out";
+  "fixed inset-0 bg-ember/40 backdrop-blur-[4px] data-[state=open]:animate-ls-fade-in motion-safe:data-[state=closed]:animate-ls-fade-out";
 
 export type DialogOverlayProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>;
 
@@ -50,7 +51,7 @@ export function useDialogFloor() {
  */
 export const dialogContentVariants = cva(
   "relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface text-fg shadow-ls-3 outline-none " +
-    "data-[state=open]:animate-ls-scale-in data-[state=closed]:animate-ls-scale-out",
+    "data-[state=open]:animate-ls-scale-in motion-safe:data-[state=closed]:animate-ls-scale-out",
   {
     variants: {
       size: {
@@ -375,7 +376,7 @@ function UnsavedChangesDialog({ open, onOpenChange, onDiscard, onSave, saveLabel
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-dialog bg-ember/30 data-[state=open]:animate-ls-fade-in data-[state=closed]:animate-ls-fade-out" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-dialog bg-ember/30 data-[state=open]:animate-ls-fade-in motion-safe:data-[state=closed]:animate-ls-fade-out" />
         <div className="fixed inset-0 z-dialog flex items-center justify-center p-4">
           <DialogPrimitive.Content
             role="alertdialog"
@@ -385,7 +386,7 @@ function UnsavedChangesDialog({ open, onOpenChange, onDiscard, onSave, saveLabel
             }}
             onPointerDownOutside={(e) => e.preventDefault()}
             onInteractOutside={(e) => e.preventDefault()}
-            className="flex w-full max-w-sm flex-col gap-4 rounded-lg border border-line bg-surface p-5 text-fg shadow-ls-3 outline-none data-[state=open]:animate-ls-scale-in data-[state=closed]:animate-ls-scale-out"
+            className="flex w-full max-w-sm flex-col gap-4 rounded-lg border border-line bg-surface p-5 text-fg shadow-ls-3 outline-none data-[state=open]:animate-ls-scale-in motion-safe:data-[state=closed]:animate-ls-scale-out"
           >
             <div className="flex flex-col gap-1.5">
               <DialogPrimitive.Title className="font-display text-base font-semibold text-fg">Save your changes?</DialogPrimitive.Title>

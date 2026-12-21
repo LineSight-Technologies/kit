@@ -56,7 +56,8 @@ export const entries = [buttonEntry];
 - A gray 12px hint under a field is allowed when it is needed; second lines under values are used sparingly.
   No eyebrows, kickers or decorative counts.
 - No success toasts (`notify.error` only); the page shows what an action did (`ResultLine`).
-- A record number opens `RecordDialog` ("Open full page"). `Sheet` is only for Lincoln chat and scheduling.
+- A record number opens `RecordDialog` ("Open full page"). Pass `returnFocus` when the trigger disappears.
+- Lincoln uses `ChatColumn` inside `AppShell`. Use `Sheet` for temporary scheduling panels.
 - Floor screens use the desk pieces with `size="floor"` (48px, 16px text, 20px icons) or `floor-lg` (56px).
 - Cards are `rounded-lg border border-line bg-surface-card shadow-ls-1`. Never nested.
 

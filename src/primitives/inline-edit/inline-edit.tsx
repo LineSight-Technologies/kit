@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { forwardRef, useId, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { Input, type InputProps } from "../input/input";
 
@@ -17,8 +17,10 @@ export interface InlineEditProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   prefix?: ReactNode;
   /** After the box while editing: the unit ("/cwt"). */
   suffix?: ReactNode;
-  /** Return false for a value that cannot stand: the box turns red, and committing keeps the old value. */
+  /** Invalid values never commit. By default Enter or blur restores the saved value. */
   validate?: (text: string) => boolean;
+  /** When provided, retain invalid edits to allow a correction or Escape. */
+  validationMessage?: string;
   /** Numbers sit right in the box. */
   align?: "left" | "right";
   inputMode?: InputProps["inputMode"];
@@ -42,6 +44,7 @@ export const InlineEdit = forwardRef<HTMLButtonElement, InlineEditProps>(
       prefix,
       suffix,
       validate,
+      validationMessage,
       align = "right",
       inputMode = "decimal",
       inputClassName,
@@ -51,6 +54,7 @@ export const InlineEdit = forwardRef<HTMLButtonElement, InlineEditProps>(
     },
     ref,
   ) => {
+    const hintId = useId();
     const [draft, setDraft] = useState<string | null>(null);
 
     if (draft == null) {
@@ -81,8 +85,8 @@ export const InlineEdit = forwardRef<HTMLButtonElement, InlineEditProps>(
     }
 
     const bad = validate ? !validate(draft) : false;
-    // A value that fails `validate` shows red while typed and is dropped on commit (the old value stays).
     const commit = () => {
+      if (bad && validationMessage) return;
       if (!bad && draft !== value) onCommit(draft);
       setDraft(null);
     };
@@ -94,18 +98,20 @@ export const InlineEdit = forwardRef<HTMLButtonElement, InlineEditProps>(
       }
       if (e.key === "Escape") {
         e.preventDefault();
+        if (validationMessage) e.stopPropagation();
         setDraft(null);
       }
     };
 
     return (
-      <span className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+      <span className="inline-flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
         {prefix}
         <Input
           autoFocus
           size="sm"
           aria-label={label}
           aria-invalid={bad || undefined}
+          aria-describedby={bad && validationMessage ? hintId : undefined}
           inputMode={inputMode}
           align={align}
           value={draft}
@@ -116,6 +122,11 @@ export const InlineEdit = forwardRef<HTMLButtonElement, InlineEditProps>(
           className={cn("w-24 px-1.5", inputClassName)}
         />
         {suffix != null && <span className="text-xs text-fg-3">{suffix}</span>}
+        {bad && validationMessage && (
+          <span id={hintId} role="alert" className="basis-full text-xs text-danger">
+            {validationMessage}
+          </span>
+        )}
       </span>
     );
   },
