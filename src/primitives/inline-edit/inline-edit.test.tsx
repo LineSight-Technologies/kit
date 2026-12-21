@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
+import { Dialog, DialogContent, DialogTitle } from "../dialog/dialog";
+import { Sheet, SheetContent, SheetTitle } from "../sheet/sheet";
 import { InlineEdit } from "./inline-edit";
 
 function Price(props: Partial<React.ComponentProps<typeof InlineEdit>>) {
@@ -98,5 +100,38 @@ describe("InlineEdit", () => {
     render(<Price ref={ref} className="font-medium" />);
     expect(ref.current).toBe(screen.getByRole("button"));
     expect(ref.current).toHaveClass("font-medium");
+  });
+
+  it.each([
+    ["pop-up", "with a validation message", "Use a positive price"],
+    ["pop-up", "without one", undefined],
+    ["side panel", "with a validation message", "Use a positive price"],
+  ])("inside a %s, Esc cancels the edit and leaves it open (%s)", async (where, _m, validationMessage) => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const field = <Price validate={(t) => Number(t) > 0} validationMessage={validationMessage} />;
+    render(
+      where === "pop-up" ? (
+        <Dialog open onOpenChange={onOpenChange}>
+          <DialogContent>
+            <DialogTitle>Edit coil</DialogTitle>
+            {field}
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <Sheet open onOpenChange={onOpenChange}>
+          <SheetContent>
+            <SheetTitle>Unscheduled work orders</SheetTitle>
+            {field}
+          </SheetContent>
+        </Sheet>
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "Price per cwt" }));
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

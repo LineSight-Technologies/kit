@@ -43,7 +43,7 @@ export const inlineEditEntry: KitEntry = {
     { name: "label", type: "string", description: "Accessible name of the value and the box." },
     { name: "prefix / suffix", type: "ReactNode", description: "Before and after the box while editing (\"$\", \"/cwt\")." },
     { name: "validate", type: "(text) => boolean", description: "Only valid drafts commit. Without a validation message, Enter or leaving the field restores the saved value." },
-    { name: "validationMessage", type: "string", description: "Keep the rejected draft visible for correction. Escape cancels." },
+    { name: "validationMessage", type: "string", description: "Keep the rejected draft visible for correction. Escape cancels the edit; a pop-up around it stays open." },
     { name: "align", type: "'left' | 'right'", default: "'right'", description: "Numbers sit right." },
   ],
 };

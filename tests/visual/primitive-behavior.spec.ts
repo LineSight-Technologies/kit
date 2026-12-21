@@ -4,10 +4,10 @@ test("the order link, label and hover tokens resolve across theme boundaries", a
   await page.goto("/#data-table?bare");
   const order = page.getByRole("link", { name: "SO 10234" }).first();
   const label = page.locator("th").filter({ hasText: "Customer" }).first();
-  await expect(order).toHaveCSS("color", "rgb(183, 75, 22)");
+  await expect(order).toHaveCSS("color", "rgb(182, 71, 2)");
   await expect(label).toHaveCSS("color", "rgb(104, 104, 104)");
   const hover = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ls-link-hover").trim());
-  expect(await hover()).toBe("#C4511C");
+  expect(await hover()).toBe("#9B3B00");
   await page.evaluate(() => document.documentElement.classList.add("dark"));
   await expect(order).toHaveCSS("color", "rgb(229, 112, 58)");
   await expect(label).toHaveCSS("color", "rgb(158, 151, 143)");
@@ -24,4 +24,12 @@ test("reduced motion releases the page after closing the unsaved changes prompt"
   await expect(prompt).toHaveCount(0);
   await page.getByRole("button", { name: "Edit coil", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Edit coil M410074" })).toBeVisible();
+});
+
+test("a text link goes a step darker on hover in the light theme", async ({ page }) => {
+  await page.goto("/#link?bare");
+  const link = page.getByRole("link", { name: "View all invoices" }).first();
+  await expect(link).toHaveCSS("color", "rgb(182, 71, 2)");
+  await link.hover();
+  await expect(link).toHaveCSS("color", "rgb(155, 59, 0)");
 });

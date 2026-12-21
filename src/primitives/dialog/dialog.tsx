@@ -19,6 +19,14 @@ const DialogPortal = DialogPrimitive.Portal;
 export const overlayClass =
   "fixed inset-0 bg-ember/40 backdrop-blur-[4px] data-[state=open]:animate-ls-fade-in motion-safe:data-[state=closed]:animate-ls-fade-out";
 
+/**
+ * True when Escape was typed in a box that handles Escape itself (`InlineEdit` cancels its edit). Radix hears
+ * Escape on the whole document before the box does, so the pop-up or side panel around it must step aside.
+ */
+export function escapeHandledInside(e: KeyboardEvent): boolean {
+  return e.target instanceof Element && e.target.closest("[data-ls-own-escape]") != null;
+}
+
 export type DialogOverlayProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>;
 
 const DialogOverlay = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Overlay>, DialogOverlayProps>(
@@ -160,6 +168,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
             }}
             onEscapeKeyDown={(e) => {
               onEscapeKeyDown?.(e);
+              if (!e.defaultPrevented && escapeHandledInside(e)) e.preventDefault();
               if (!e.defaultPrevented && holdClose()) e.preventDefault();
             }}
             {...props}

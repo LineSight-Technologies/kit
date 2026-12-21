@@ -66,7 +66,7 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
   it. Second lines under values are used sparingly. No eyebrows, kickers or decorative counts. Required fields
   get a red star, a red outline when empty after a Save try, and `StillNeeded` beside Save.
 - **Inline corrections:** Pass `validate` and `validationMessage` to `InlineEdit` to keep an invalid draft
-  visible after Enter or a click outside the field. Escape cancels. Without a message, rejection restores the saved value.
+  visible after Enter or a click outside the field. Escape cancels the edit and leaves a pop-up around it open. Without a message, rejection restores the saved value.
 - **Buttons:** one black `Button` per screen; every other action is `outline`; `ghost` for quiet ones; `danger`
   and `warn` only as the yes button of a confirm. Heights sm 32 · md 36 · lg 44 · floor 56. Busy is a spinner
   with "Saving…". Disabled fades to 40%.

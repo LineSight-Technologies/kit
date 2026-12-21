@@ -97,14 +97,15 @@ export const InlineEdit = forwardRef<HTMLButtonElement, InlineEditProps>(
         commit();
       }
       if (e.key === "Escape") {
+        // Escape only cancels this edit. The pop-up around it leaves the key alone (`data-ls-own-escape`).
         e.preventDefault();
-        if (validationMessage) e.stopPropagation();
+        e.stopPropagation();
         setDraft(null);
       }
     };
 
     return (
-      <span className="inline-flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+      <span className="inline-flex flex-wrap items-center gap-1" data-ls-own-escape="" onClick={(e) => e.stopPropagation()}>
         {prefix}
         <Input
           autoFocus

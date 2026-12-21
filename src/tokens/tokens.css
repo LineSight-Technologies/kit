@@ -24,8 +24,8 @@
   --ls-ink-4-rgb: 115 115 115;
   --ls-readable-label: #686868;
   --ls-readable-label-rgb: 104 104 104;
-  --ls-readable-orange: #B74B16;
-  --ls-readable-orange-rgb: 183 75 22;
+  --ls-readable-orange: #B64702; /* LineSight orange's hue, darkened until small text reads on beige and on a chosen row */
+  --ls-readable-orange-rgb: 182 71 2;
   --ls-ink-5: #737373;
   --ls-ink-5-rgb: 115 115 115;
   --ls-ink-6: #909090;
@@ -76,8 +76,8 @@
   --ls-box-line-hover-rgb: 198 198 198;
   --ls-chosen-soft: #F1EEED; /* a chosen row or item: ink at 6% (dark 8%) */
   --ls-chosen-soft-rgb: 241 238 237;
-  --ls-link-hover: #C4511C;
-  --ls-link-hover-rgb: 196 81 28;
+  --ls-link-hover: #9B3B00; /* a step darker than the link (dark mode: a step lighter) */
+  --ls-link-hover-rgb: 155 59 0;
   --ls-success: #3F7A4B; /* green: a passed check or a match, nothing else */
   --ls-success-rgb: 63 122 75;
   --ls-success-solid: #3F7A4B;
@@ -374,8 +374,8 @@
     --ls-ink-4-rgb: 115 115 115;
     --ls-readable-label: #686868;
     --ls-readable-label-rgb: 104 104 104;
-    --ls-readable-orange: #B74B16;
-    --ls-readable-orange-rgb: 183 75 22;
+    --ls-readable-orange: #B64702;
+    --ls-readable-orange-rgb: 182 71 2;
     --ls-ink-5: #737373;
     --ls-ink-5-rgb: 115 115 115;
     --ls-ink-6: #909090;
@@ -426,8 +426,8 @@
     --ls-box-line-hover-rgb: 198 198 198;
     --ls-chosen-soft: #F1EEED;
     --ls-chosen-soft-rgb: 241 238 237;
-    --ls-link-hover: #C4511C;
-    --ls-link-hover-rgb: 196 81 28;
+    --ls-link-hover: #9B3B00;
+    --ls-link-hover-rgb: 155 59 0;
     --ls-success: #3F7A4B;
     --ls-success-rgb: 63 122 75;
     --ls-success-solid: #3F7A4B;

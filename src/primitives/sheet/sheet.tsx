@@ -5,7 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { overlayClass } from "../dialog/dialog";
+import { escapeHandledInside, overlayClass } from "../dialog/dialog";
 
 /**
  * Use Sheet for temporary scheduling panels. Lincoln lives in ChatColumn. A record number
@@ -58,7 +58,7 @@ export interface SheetContentProps
     VariantProps<typeof sheetContentVariants> {}
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, SheetContentProps>(
-  ({ className, side, size, children, ...props }, ref) => (
+  ({ className, side, size, children, onEscapeKeyDown, ...props }, ref) => (
     <SheetPortal>
       <SheetOverlay />
       <DialogPrimitive.Content
@@ -66,6 +66,10 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Co
         aria-describedby={undefined}
         data-side={side ?? "right"}
         className={cn(sheetContentVariants({ side, size }), className)}
+        onEscapeKeyDown={(e) => {
+          onEscapeKeyDown?.(e);
+          if (!e.defaultPrevented && escapeHandledInside(e)) e.preventDefault();
+        }}
         {...props}
       >
         {children}
