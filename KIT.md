@@ -35,7 +35,8 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 | A compact list (recents, results, related) | `List` of `ListRow` (thin lines between rows, no box) |
 | Nothing to show / something failed | `EmptyState` (plain gray words) / `ErrorState` (red words + Try again) |
 | Row or overflow actions | `ActionMenu` (three dots: `variant="record"` and `variant="line"`) |
-| Lincoln chat or the scheduling screens | `ChatColumn` / `Sheet` (the only side panels) |
+| Lincoln chat | `ChatColumn` inside `AppShell` |
+| Temporary scheduling panels | `Sheet` |
 | App-wide navigation and actions | `CommandMenu` (⌘K), mounted once in `AppShell` |
 | The frame around everything | `AppShell` (208px menu folding to 56px, `TopBar` with one search box, bell, profile); one per app |
 | A floor or scanner screen | The same pieces with `size="floor"` (48px, 16px text, 20px icons) or `floor-lg` (56px) |
@@ -64,13 +65,17 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 - **Text around controls:** a gray 12px `hint` under a field is allowed when needed; a red 12px `error` replaces
   it. Second lines under values are used sparingly. No eyebrows, kickers or decorative counts. Required fields
   get a red star, a red outline when empty after a Save try, and `StillNeeded` beside Save.
+- **Inline corrections:** Pass `validate` and `validationMessage` to `InlineEdit` to keep an invalid draft
+  visible after Enter or a click outside the field. Escape cancels. Without a message, rejection restores the saved value.
 - **Buttons:** one black `Button` per screen; every other action is `outline`; `ghost` for quiet ones; `danger`
   and `warn` only as the yes button of a confirm. Heights sm 32 · md 36 · lg 44 · floor 56. Busy is a spinner
   with "Saving…". Disabled fades to 40%.
 - **Overlays:** `Dialog` sizes sm 448 · md 512 · lg 768 · xl 1024; title and buttons stay, the middle scrolls;
-  Cancel then the main button, bottom right. A record number opens `RecordDialog`. `Sheet` only for Lincoln chat
-  and scheduling. `Popover` is compact (13px). `Tooltip` is a small white bubble and never the only home for
-  something essential. Toasts are for errors only (`notify.error`).
+  Cancel then the main button, bottom right. A record number opens `RecordDialog`. Closing returns focus to
+  the opener. If a menu item disappears on open, pass `returnFocus` with a ref to the menu button.
+  Use `ChatColumn` in `AppShell` for Lincoln and `Sheet` for temporary scheduling panels.
+  `Popover` is compact (13px). `Tooltip` is a small white bubble and never the only home for something
+  essential. Toasts are for errors only (`notify.error`).
 - **Containers:** a card is `rounded-lg border border-line bg-surface-card shadow-ls-1`, never nested. A warning
   card turns pale amber as a whole (`tone="warn"`). A section without a card has a thin line above it.
 - **Icons:** lucide only, default stroke; `size-3.5` beside small text, `size-4` standard, `size-5` floor,
@@ -165,7 +170,7 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | DropdownMenu & ActionMenu | Menus: 13px lines with 16px gray icons on a white card; ActionMenu is three dots, gray with no box on each line and white bordered beside the record's buttons; a locked line shows a lock and the reason; floor size has 48px lines. | Three dots on the record and on every line. Delete, Void and Cancel go last, drawn like the other lines (the confirm step warns). A line your role can't use stays, with `locked` and the reason. |
 | Dialog | The pop-up: page dimmed and blurred behind, four widths (448 / 512 / 768 / 1024px), heading-font title, X in the corner, title and buttons stay while the middle scrolls, Cancel and the main button bottom right; asks "Save your changes?" before typed work is lost. | Create and edit forms, and every focused task. sm for a short question, md for an ordinary form, lg for a wide form, xl for a table inside. Pass `dirty` once anything is typed. A click on the dimmed page never closes it. Record numbers open RecordDialog. |
 | ConfirmDialog | "Are you sure?" as an ordinary 448px pop-up (blurred page, X in the corner) whose yes button is coloured by its job: red to delete, void or cancel, amber to go past a warning, black otherwise. | Before anything that cannot be undone, and before going past a warning. The title names the thing ("Void INV-3?"), one sentence names the consequence, the yes button names the action, and says "Voiding…" while it works. |
-| Sheet | Side panel (right by default) with a pop-up style title and X, a scrolling body and a footer; sizes sm/md/lg/xl. | Only Lincoln chat and the scheduling screens. A record number opens RecordDialog; create and edit forms are a Dialog. |
+| Sheet | Side panel (right by default) with a pop-up style title and X, a scrolling body and a footer; sizes sm/md/lg/xl. | Use for temporary scheduling panels. Lincoln uses AppShell and ChatColumn. A record number opens RecordDialog; create and edit forms are a Dialog. |
 | Tabs | The underline row: 14px gray words, the chosen tab semibold and black with a 2px line under it; counts in brackets ("Open (12)"), an orange number only on a tab whose records wait for you. | Sections of one record or one page. Not for navigation between pages. Views inside a card use Segmented (the old pill tabs now draw that strip). |
 | Separator | The thin beige line, horizontal or vertical, optional centered label; strong is the 2px near-black line above totals. | Between groups in menus and toolbars. Strong only where a printed form has a heavy line (above totals). Use gap or a PageSection before reaching for it. |
 | Skeleton | Light beige bars with a soft shimmer, and prebuilt shapes (text lines, row, tile). | The one way to show that content is loading: lists, tables, record pages, the scanner. Match the shape of the content that will appear. Never a spinner or a Loading line for content. |

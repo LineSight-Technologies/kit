@@ -8,7 +8,7 @@ import { cn } from "../../lib/cn";
 import { overlayClass } from "../dialog/dialog";
 
 /**
- * Side panel. Dec 20 rule: side panels only for Lincoln chat and the scheduling screens. A record number
+ * Use Sheet for temporary scheduling panels. Lincoln lives in ChatColumn. A record number
  * opens a pop-up (`RecordDialog`) instead, and create / edit forms open as ordinary pop-ups (`Dialog`).
  */
 const Sheet = DialogPrimitive.Root;

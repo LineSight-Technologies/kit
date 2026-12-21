@@ -88,6 +88,7 @@ export const recordDialogEntry: KitEntry = {
     { name: "href / onOpenFullPage", type: "string / (e) => void", description: "\"Open full page\" (orange) plus the new-tab icon. Prevent default in onOpenFullPage to route." },
     { name: "actions", type: "ReactNode", description: "The record's three-dot menu: <ActionMenu variant=\"record\" />." },
     { name: "onBack", type: "() => void", description: "Shows Back when opened from another record's pop-up." },
+    { name: "returnFocus", type: "React.RefObject<HTMLElement | null>", description: "Focus this control on close. Defaults to the opener." },
     { name: "footer", type: "ReactNode", description: "Buttons at the bottom right, if any." },
     { name: "RecordDialogFacts.facts", type: "{ label, value }[]", description: "Four across; labels 11px gray, values 14px." },
   ],

@@ -56,6 +56,40 @@ describe("InlineEdit", () => {
     await user.type(box, "-3");
     expect(box).toHaveAttribute("aria-invalid", "true");
     await user.keyboard("{Enter}");
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("button")).toHaveTextContent("$42.50");
+    expect(onCommit).not.toHaveBeenCalled();
+  });
+
+  it("retains invalid input with an explanation until corrected", async () => {
+    const user = userEvent.setup();
+    const onCommit = vi.fn();
+    render(<Price onCommit={onCommit} validate={(t) => Number(t) > 0} validationMessage="Use a positive price" />);
+    await user.click(screen.getByRole("button"));
+    const box = screen.getByRole("textbox");
+    await user.clear(box);
+    await user.type(box, "0{Enter}");
+    expect(box).toHaveAccessibleDescription("Use a positive price");
+    expect(box).toHaveValue("0");
+    expect(onCommit).not.toHaveBeenCalled();
+    await user.clear(box);
+    await user.type(box, "45{Enter}");
+    expect(onCommit).toHaveBeenCalledExactlyOnceWith("45");
+  });
+
+  it("keeps an invalid draft on blur when a message is supplied and cancels it on Escape", async () => {
+    const user = userEvent.setup();
+    const onCommit = vi.fn();
+    render(<Price onCommit={onCommit} validate={(t) => Number(t) > 0} validationMessage="Use a positive price" />);
+    await user.click(screen.getByRole("button"));
+    const box = screen.getByRole("textbox");
+    await user.clear(box);
+    await user.tab();
+    expect(box).toHaveAccessibleDescription("Use a positive price");
+    await user.click(box);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button")).toHaveTextContent("$42.50");
     expect(onCommit).not.toHaveBeenCalled();
   });
 

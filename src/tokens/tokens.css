@@ -22,6 +22,10 @@
   --ls-ink-3-rgb: 85 85 85;
   --ls-ink-4: #737373;
   --ls-ink-4-rgb: 115 115 115;
+  --ls-readable-label: #686868;
+  --ls-readable-label-rgb: 104 104 104;
+  --ls-readable-orange: #B74B16;
+  --ls-readable-orange-rgb: 183 75 22;
   --ls-ink-5: #737373;
   --ls-ink-5-rgb: 115 115 115;
   --ls-ink-6: #909090;
@@ -225,6 +229,10 @@
     --ls-ink-3-rgb: 185 179 172;
     --ls-ink-4: #9E978F;
     --ls-ink-4-rgb: 158 151 143;
+    --ls-readable-label: var(--ls-ink-4);
+    --ls-readable-label-rgb: var(--ls-ink-4-rgb);
+    --ls-readable-orange: var(--ls-flame);
+    --ls-readable-orange-rgb: var(--ls-flame-rgb);
     --ls-ink-5: #9E978F;
     --ls-ink-5-rgb: 158 151 143;
     --ls-ink-6: #78726C;
@@ -364,6 +372,10 @@
     --ls-ink-3-rgb: 85 85 85;
     --ls-ink-4: #737373;
     --ls-ink-4-rgb: 115 115 115;
+    --ls-readable-label: #686868;
+    --ls-readable-label-rgb: 104 104 104;
+    --ls-readable-orange: #B74B16;
+    --ls-readable-orange-rgb: 183 75 22;
     --ls-ink-5: #737373;
     --ls-ink-5-rgb: 115 115 115;
     --ls-ink-6: #909090;
@@ -519,8 +531,8 @@ html.dark, .dark, [data-theme="dark"],
   --ls-fg-rgb: var(--ls-ink-rgb);
   --ls-fg-2: var(--ls-ink-3); /* darker gray: words you still read (line under a title, statuses) */
   --ls-fg-2-rgb: var(--ls-ink-3-rgb);
-  --ls-fg-3: var(--ls-ink-4); /* medium gray: labels, column headings, hints, times, the empty dash */
-  --ls-fg-3-rgb: var(--ls-ink-4-rgb);
+  --ls-fg-3: var(--ls-readable-label); /* medium gray: labels, column headings, hints, times, the empty dash */
+  --ls-fg-3-rgb: var(--ls-readable-label-rgb);
   --ls-fg-disabled: var(--ls-ink-6);
   --ls-fg-disabled-rgb: var(--ls-ink-6-rgb);
   --ls-fg-inverse: var(--ls-on-night); /* words on surface-inverse */
@@ -533,10 +545,8 @@ html.dark, .dark, [data-theme="dark"],
   --ls-accent-fg-rgb: var(--ls-paper-rgb);
   --ls-accent-soft: var(--ls-chosen-soft); /* a chosen row or item, softly */
   --ls-accent-soft-rgb: var(--ls-chosen-soft-rgb);
-  --ls-link: var(--ls-flame); /* orange: record links and text links */
-  --ls-link-rgb: var(--ls-flame-rgb);
-  --ls-link-hover: var(--ls-link-hover);
-  --ls-link-hover-rgb: var(--ls-link-hover-rgb);
+  --ls-link: var(--ls-readable-orange); /* orange: record links and text links */
+  --ls-link-rgb: var(--ls-readable-orange-rgb);
   --ls-focus: var(--ls-flame); /* orange: the box you are typing in */
   --ls-focus-rgb: var(--ls-flame-rgb);
   --ls-attention: var(--ls-flame); /* orange: counts that wait for you (the bell, To approve) */

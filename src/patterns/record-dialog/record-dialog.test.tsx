@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RecordDialog, RecordDialogFacts } from "./record-dialog";
 
@@ -68,5 +68,37 @@ describe("RecordDialog", () => {
   it("renders the actions slot in the header", () => {
     render(<Demo actions={<button type="button">Actions</button>} />);
     expect(screen.getByRole("button", { name: "Actions" })).toBeInTheDocument();
+  });
+
+  it("returns keyboard focus to the opening control after Escape", async () => {
+    function LinkedInvoice() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>View invoice</button>
+          <RecordDialog open={open} onOpenChange={setOpen} kind="Invoice" number="INV-3" />
+        </>
+      );
+    }
+    const user = userEvent.setup();
+    render(<LinkedInvoice />);
+    const opener = screen.getByRole("button", { name: "View invoice" });
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("INV-3");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
+
+  it("returns to an explicit target when the original menu item is gone", async () => {
+    const target = React.createRef<HTMLButtonElement>();
+    render(
+      <>
+        <button ref={target}>Invoice menu</button>
+        <Demo returnFocus={target} />
+      </>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(target.current).toHaveFocus());
   });
 });
