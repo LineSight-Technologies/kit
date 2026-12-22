@@ -43,10 +43,20 @@ function moneyFormat(digits: number): Intl.NumberFormat {
   return f;
 }
 
+/**
+ * Format without a lone minus: negative zero, or a negative too small to show at these digits (a balance of
+ * -0.0001), prints as zero ("$0.00", not "-$0.00"). Done on the text, not with `signDisplay: "negative"`,
+ * which older tablet browsers reject with a RangeError.
+ */
+function formatSigned(f: Intl.NumberFormat, n: number): string {
+  const s = f.format(n);
+  return s.startsWith("-") && s.slice(1) === f.format(0) ? s.slice(1) : s;
+}
+
 /** `12,345`, or `1,234.5` with `digits: 1`. No value: EMPTY. */
 export function formatNumber(n: Num, digits = 0): string {
   if (missing(n)) return EMPTY;
-  return numberFormat(digits).format(n);
+  return formatSigned(numberFormat(digits), n);
 }
 
 export interface MoneyOptions {
@@ -57,19 +67,19 @@ export interface MoneyOptions {
 /** `$1,234.56` on records; `$1,235` with `{ whole: true }` on dashboards and stat tiles. No value: EMPTY. */
 export function formatMoney(n: Num, { whole = false }: MoneyOptions = {}): string {
   if (missing(n)) return EMPTY;
-  return moneyFormat(whole ? 0 : 2).format(n);
+  return formatSigned(moneyFormat(whole ? 0 : 2), n);
 }
 
 /** A price per unit: `$0.4235/lb` (four decimals) or `$42.35/cwt` (two). No value: EMPTY. */
 export function formatUnitPrice(n: Num, unit: "lb" | "cwt"): string {
   if (missing(n)) return EMPTY;
-  return `${moneyFormat(unit === "lb" ? 4 : 2).format(n)}/${unit}`;
+  return `${formatSigned(moneyFormat(unit === "lb" ? 4 : 2), n)}/${unit}`;
 }
 
 /** `12.5%`. Takes the percent itself (12.5), not a fraction (0.125). One decimal. No value: EMPTY. */
 export function formatPercent(n: Num, digits = 1): string {
   if (missing(n)) return EMPTY;
-  return `${numberFormat(digits).format(n)}%`;
+  return `${formatSigned(numberFormat(digits), n)}%`;
 }
 
 /** `12,345 lbs`. Always "lbs", whole pounds. No value: EMPTY. */
