@@ -4,6 +4,7 @@ import * as React from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { iconButtonVariants } from "../icon-button/icon-button";
+import { useKitLabels } from "../../lib/labels";
 
 export interface CopyButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "value" | "onCopy"> {
@@ -23,7 +24,9 @@ export interface CopyButtonProps
  * order line (a different job, a different icon).
  */
 export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
-  ({ value, label = "Copy", size = "md", onCopy, onClick, className, type, ...props }, ref) => {
+  ({ value, label: labelProp, size = "md", onCopy, onClick, className, type, ...props }, ref) => {
+    const labels = useKitLabels();
+    const label = labelProp ?? labels.copy;
     const [copied, setCopied] = React.useState(false);
     const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -47,7 +50,7 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
       <button
         ref={ref}
         type={type ?? "button"}
-        aria-label={copied ? "Copied" : label}
+        aria-label={copied ? labels.copied : label}
         data-copied={copied ? "" : undefined}
         onClick={(e) => void copy(e)}
         className={cn(
@@ -59,7 +62,7 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
       >
         {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         <span aria-live="polite" className="sr-only">
-          {copied ? "Copied" : ""}
+          {copied ? labels.copied : ""}
         </span>
       </button>
     );

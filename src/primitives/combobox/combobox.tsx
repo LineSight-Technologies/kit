@@ -19,6 +19,7 @@ import { cn } from "../../lib/cn";
 import { useFieldControl } from "../field/field";
 import { controlIconClasses, controlVariants, useControlSize, type ControlSize } from "../input/input";
 import { Spinner } from "../spinner/spinner";
+import { useKitLabels } from "../../lib/labels";
 
 export interface ComboboxOption {
   value: string;
@@ -154,9 +155,9 @@ function Tick({ on }: { on: boolean }) {
 export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>((props, ref) => {
   const {
     options,
-    placeholder = "Choose…",
-    searchPlaceholder = "Search…",
-    emptyText = "Nothing matches",
+    placeholder: placeholderProp,
+    searchPlaceholder: searchPlaceholderProp,
+    emptyText: emptyTextProp,
     searchAfter = 7,
     loading = false,
     onSearch,
@@ -176,12 +177,17 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>((props, ref) =
     ...rest
   } = props as LooseProps;
 
+  const labels = useKitLabels();
+  const placeholder = placeholderProp ?? labels.choose;
+  const searchPlaceholder = searchPlaceholderProp ?? labels.searchPlaceholder;
+  const emptyText = emptyTextProp ?? labels.nothingMatches;
   const aria = useFieldControl(props);
   const size = useControlSize(sizeProp);
   const floor = size === "floor" || size === "floor-lg";
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const listRoot = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const showSearch = Boolean(onSearch) || Boolean(onCreate) || options.length > searchAfter;
 
   const selected = useMemo<string[]>(() => {
@@ -332,7 +338,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>((props, ref) =
                     <button
                       type="button"
                       tabIndex={-1}
-                      aria-label={`Remove ${byValue.get(v)?.label ?? v}`}
+                      aria-label={labels.removeNamed(byValue.get(v)?.label ?? v)}
                       onClick={(e) => remove(v, e)}
                       onPointerDown={(e) => e.stopPropagation()}
                       className="inline-flex size-4 items-center justify-center rounded-sm text-fg-3 transition-colors duration-150 hover:bg-surface-2 hover:text-fg [&_svg]:size-3"
@@ -350,7 +356,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>((props, ref) =
             <button
               type="button"
               tabIndex={-1}
-              aria-label="Clear"
+              aria-label={labels.clear}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -377,10 +383,13 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>((props, ref) =
           align="start"
           sideOffset={4}
           onOpenAutoFocus={(e) => {
-            // The search line takes focus itself (autoFocus). Without one, the list root takes it so
-            // Up / Down / Enter still work.
+            // Focus the search line here, not with autoFocus. autoFocus runs while React mounts the list,
+            // before this popover registers as the top focus layer; inside a Dialog, the Dialog's focus trap
+            // saw focus leave it and pulled it back to the trigger, so typing never reached the search line.
+            // By the time this runs the popover is the top layer. Without a search line, the list root takes
+            // focus so Up / Down / Enter still work.
             e.preventDefault();
-            if (!showSearch) listRoot.current?.focus();
+            (showSearch ? searchRef.current : listRoot.current)?.focus();
           }}
           className={cn(
             "z-dropdown w-[var(--radix-popover-trigger-width)] min-w-[280px] overflow-hidden rounded-lg border border-line bg-surface-card p-0 text-fg shadow-ls-2",
@@ -399,7 +408,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>((props, ref) =
               <div className={cn("flex items-center gap-2 border-b border-line px-3", floor ? "[&_svg]:size-5" : "[&_svg]:size-4")}>
                 <Search className="shrink-0 text-fg-3" />
                 <CommandPrimitive.Input
-                  autoFocus
+                  ref={searchRef}
                   value={query}
                   onValueChange={setQuery}
                   placeholder={searchPlaceholder}
@@ -414,7 +423,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>((props, ref) =
               {loading && (
                 // Not cmdk's Loading: it renders role="progressbar", which LineSight bans.
                 <div className="flex items-center justify-center py-6 text-fg-3">
-                  <Spinner size="md" label="Loading" />
+                  <Spinner size="md" label={labels.loading} />
                 </div>
               )}
               {!loading && !showCreate && (
@@ -445,7 +454,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>((props, ref) =
                   className={cn(itemClasses, "items-center", floor && floorItemClasses)}
                 >
                   <Plus className="size-3.5 shrink-0 text-fg-3" />
-                  <span className="min-w-0 flex-1 truncate">Create &ldquo;{trimmed}&rdquo;</span>
+                  <span className="min-w-0 flex-1 truncate">{labels.create(trimmed)}</span>
                 </CommandPrimitive.Item>
               )}
               {!loading && addOption && (

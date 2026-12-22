@@ -10,6 +10,7 @@ import { entries as ea } from "./entries.erp-actions";
 import { entries as efi } from "./entries.erp-fields";
 import { entries as es } from "./entries.erp-status";
 import { entries as ep } from "./entries.erp-page";
+import { entries as epc } from "./entries.erp-pieces";
 
 /** Explicit list (no import.meta.glob — Carbon is Next, not Vite). Catalog sorts by manifest order. */
-export const ENTRIES: KitEntry[] = [...foundations, ...a1, ...a2, ...b, ...c, ...d, ...ef, ...ea, ...efi, ...es, ...ep];
+export const ENTRIES: KitEntry[] = [...foundations, ...a1, ...a2, ...b, ...c, ...d, ...ef, ...ea, ...efi, ...es, ...ep, ...epc];

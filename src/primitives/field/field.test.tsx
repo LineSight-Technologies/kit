@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import userEvent from "@testing-library/user-event";
-import { Field, FieldError, FieldHint, FieldNote, Label, StillNeeded, useFieldContext } from "./field";
+import { Field, FieldError, FieldHint, FieldNote, Label, StillNeeded, useFieldContext, useSaveTry } from "./field";
 import { Input } from "../input/input";
 
 function Probe() {
@@ -188,5 +188,52 @@ describe("FieldHint, FieldNote, StillNeeded", () => {
     expect(line).toHaveClass("text-xs", "font-medium", "text-danger");
     rerender(<StillNeeded items={[]} />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("useSaveTry", () => {
+  function Form({ initiallyTried, onSave }: { initiallyTried?: boolean; onSave: () => void }) {
+    const [name, setName] = useState("");
+    const save = useSaveTry(initiallyTried);
+    const missing = name ? [] : ["Name"];
+    return (
+      <>
+        <Field label="Name" required missing={save.tried && !name}>
+          <Input value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        {save.tried && <StillNeeded items={missing} />}
+        <button type="button" onClick={save.reset}>
+          Cancel
+        </button>
+        <button type="button" onClick={() => save.attempt(missing, onSave)} disabled={save.blocked(missing)}>
+          Save
+        </button>
+      </>
+    );
+  }
+
+  it("marks nothing until Save is pressed with something missing; then Save waits until nothing is", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<Form onSave={onSave} />);
+    expect(screen.queryByText(/Still needed/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByText(/Still needed/)).toHaveTextContent("Still needed: Name");
+    expect(screen.getByRole("textbox")).toHaveAttribute("data-missing", "true");
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    await user.type(screen.getByRole("textbox"), "Coil 7");
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts tried when asked; reset clears the marks", async () => {
+    const user = userEvent.setup();
+    render(<Form initiallyTried onSave={() => {}} />);
+    expect(screen.getByText(/Still needed/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText(/Still needed/)).not.toBeInTheDocument();
   });
 });

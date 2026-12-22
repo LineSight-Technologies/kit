@@ -6,6 +6,7 @@ import { Check, ChevronRight, Circle, Lock, MoreHorizontal } from "lucide-react"
 import { cn } from "../../lib/cn";
 import { IconButton } from "../icon-button/icon-button";
 import { Kbd } from "../kbd/kbd";
+import { useKitLabels } from "../../lib/labels";
 
 const DropdownMenu = MenuPrimitive.Root;
 const DropdownMenuTrigger = MenuPrimitive.Trigger;
@@ -239,6 +240,18 @@ export interface ActionMenuAction {
   /** The role cannot use it: a lock replaces the icon. A string is the reason shown with it. */
   locked?: boolean | string;
   onSelect: () => void;
+  /**
+   * `data-*` attributes land on the menu line itself, e.g. `"data-action": "cancel-order"` so a page search
+   * or a test can find the line.
+   */
+  [data: `data-${string}`]: string | number | boolean | undefined;
+}
+
+/** The `data-*` keys of an action, to spread onto its line. */
+function dataAttributes(action: ActionMenuAction): Record<string, string | number | boolean | undefined> {
+  const out: Record<string, string | number | boolean | undefined> = {};
+  for (const [key, value] of Object.entries(action)) if (key.startsWith("data-")) out[key] = value as string | number | boolean | undefined;
+  return out;
 }
 export interface ActionMenuSeparator {
   separator: true;
@@ -271,18 +284,19 @@ function ActionMenu({
   size = "md",
   trigger,
   align = "end",
-  label = "Actions",
+  label,
   open,
   onOpenChange,
   className,
 }: ActionMenuProps) {
+  const labels = useKitLabels();
   const floor = size === "floor";
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         {trigger ?? (
           <IconButton
-            label={label}
+            label={label ?? labels.actions}
             tooltip={false}
             variant={variant === "record" ? "outline" : "ghost"}
             size={floor ? "floor" : variant === "record" ? "md" : "sm"}
@@ -299,6 +313,7 @@ function ActionMenu({
           ) : (
             <DropdownMenuItem
               key={item.label}
+              {...dataAttributes(item)}
               icon={item.icon}
               shortcut={item.shortcut}
               destructive={item.destructive}

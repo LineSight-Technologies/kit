@@ -4,6 +4,7 @@ import * as React from "react";
 import { Toaster as SonnerToaster, toast, type ToasterProps as SonnerToasterProps } from "sonner";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useKitLabels } from "../../lib/labels";
 
 export type ToasterProps = SonnerToasterProps;
 
@@ -31,6 +32,7 @@ function usePhone() {
  */
 function Toaster({ toastOptions, className, style, position, ...props }: ToasterProps) {
   const phone = usePhone();
+  const labels = useKitLabels();
   return (
     <SonnerToaster
       position={position ?? (phone ? "top-center" : "bottom-right")}
@@ -42,9 +44,11 @@ function Toaster({ toastOptions, className, style, position, ...props }: Toaster
       className={cn("font-sans", className)}
       style={{ zIndex: "var(--ls-z-toast)", ...style } as React.CSSProperties}
       icons={{ close: <X className="size-4" aria-hidden="true" /> }}
+      containerAriaLabel={labels.notifications}
       toastOptions={{
         duration: 6000,
         unstyled: true,
+        closeButtonAriaLabel: labels.close,
         ...toastOptions,
         classNames: {
           toast: "relative flex w-[420px] max-w-[calc(100vw-2rem)] items-center gap-3 rounded-md p-6 pr-8 text-sm shadow-ls-3",

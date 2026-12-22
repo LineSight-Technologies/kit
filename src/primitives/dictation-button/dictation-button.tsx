@@ -5,6 +5,7 @@ import { Mic, Square } from "lucide-react";
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 import { Spinner } from "../spinner/spinner";
+import { useKitLabels } from "../../lib/labels";
 
 /**
  * Speaking into a field (ERP picks, Dec 20): a small round mic button beside a notes box that turns
@@ -42,14 +43,15 @@ export interface DictationButtonProps
 }
 
 export const DictationButton = forwardRef<HTMLButtonElement, DictationButtonProps>(
-  ({ className, state, size, label, stopLabel = "Stop dictation", onMouseDown, disabled, ...props }, ref) => {
+  ({ className, state, size, label, stopLabel, onMouseDown, disabled, ...props }, ref) => {
+    const labels = useKitLabels();
     const recording = state === "recording";
     const working = state === "working";
     return (
       <button
         ref={ref}
         type="button"
-        aria-label={recording ? stopLabel : label}
+        aria-label={recording ? (stopLabel ?? labels.stopDictation) : label}
         aria-pressed={recording}
         disabled={disabled || working}
         // Keep focus (and the caret) in the text box.
@@ -63,7 +65,7 @@ export const DictationButton = forwardRef<HTMLButtonElement, DictationButtonProp
         {recording ? (
           <Square fill="currentColor" />
         ) : working ? (
-          <Spinner size="sm" label="Working" />
+          <Spinner size="sm" label={labels.working} />
         ) : (
           <Mic />
         )}

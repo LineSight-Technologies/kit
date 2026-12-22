@@ -5,6 +5,7 @@ import { Minus, Plus } from "lucide-react";
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { useFieldContext, useFieldControl } from "../field/field";
+import { useKitLabels } from "../../lib/labels";
 
 /**
  * Plus/minus stepper (ERP picks, Dec 20): a light beige pill, 36px tall, with minus and plus buttons
@@ -72,12 +73,15 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
       canIncrement = true,
       disabled = false,
       format = (n) => `× ${n}`,
-      decrementLabel = "Decrease",
-      incrementLabel = "Increase",
+      decrementLabel: decrementLabelProp,
+      incrementLabel: incrementLabelProp,
       ...props
     },
     ref,
   ) => {
+    const labels = useKitLabels();
+    const decrementLabel = decrementLabelProp ?? labels.decrease;
+    const incrementLabel = incrementLabelProp ?? labels.increase;
     const aria = useFieldControl(props);
     const field = useFieldContext();
     const size: StepperSize = sizeProp ?? (field?.size === "floor" ? "floor" : "md");

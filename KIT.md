@@ -75,7 +75,9 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
   the opener. If a menu item disappears on open, pass `returnFocus` with a ref to the menu button.
   Use `ChatColumn` in `AppShell` for Lincoln and `Sheet` for temporary scheduling panels.
   `Popover` is compact (13px). `Tooltip` is a small white bubble and never the only home for something
-  essential. Toasts are for errors only (`notify.error`).
+  essential. Toasts are for errors only (`notify.error`). Layers, bottom to top: sticky bars, side panels,
+  pop-ups, then anything that floats out of a control (menus, dropdown lists, pickers, popovers), so one
+  opened inside a pop-up is above it; error messages above those, tooltips on top.
 - **Containers:** a card is `rounded-lg border border-line bg-surface-card shadow-ls-1`, never nested. A warning
   card turns pale amber as a whole (`tone="warn"`). A section without a card has a thin line above it.
 - **Icons:** lucide only, default stroke; `size-3.5` beside small text, `size-4` standard, `size-5` floor,
@@ -83,6 +85,11 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 - **Motion:** 150–200 ms feedback, 320 ms entrances, `ease-ls-out`. Nothing animates on page load.
 - **Copy:** buttons name the action ("Delete coil", not "OK"). Errors name the problem and the fix. The way back
   always reads "← Back".
+- **Words in another language:** every word the kit draws by itself (Back, Try again, Export to Excel, "3
+  selected", the names a screen reader hears) comes from `useKitLabels()`. Wrap the app once in
+  `<KitLabelsProvider labels={…}>`; anything left out stays English. A word next to a number is a function
+  (`selected: (n) => …`) so the number goes where the language puts it. A prop that takes words still wins.
+  New kit words go in `src/lib/labels.tsx`, never as a string in a component.
 - **States:** every list, table and panel ships loading (`Skeleton`), empty and error states. Every control has
   hover, focus-visible, disabled and invalid.
 - **Dark mode:** every piece works in it, through the tokens only.
@@ -129,7 +136,7 @@ commit, so a local-only edit cannot ship.
 | Control heights | `h-control-sm` 32 · `h-control` 36 · `h-control-lg` 40 · `h-control-floor` 48 · `h-control-floor-lg` 56 |
 | Widths | `max-w-page` 1680 (lists) · `max-w-record` 1024 (records and forms) · `w-sidebar` 208 · `w-rail` 56 |
 | Motion | `animate-ls-fade-in|scale-in|slide-in-right|slide-in-up`, `duration-150|200|300`, `ease-ls-out` |
-| Layers | `z-sticky` · `z-dropdown` · `z-sheet` · `z-dialog` · `z-toast` · `z-tooltip` |
+| Layers | `z-sticky` 10 · `z-sheet` 50 · `z-dialog` 60 · `z-dropdown` 70 (menus, dropdowns, pickers: above a pop-up) · `z-toast` 80 · `z-tooltip` 90 |
 
 Raw values live in `src/tokens/tokens.css`. Tailwind v3 apps use `src/tokens/tailwind.preset.ts`; Tailwind v4
 apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
@@ -148,6 +155,7 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | Motion | Two easings, three durations, named keyframes. | Motion conveys state change only. 150–200ms for feedback, 320ms for entrances. Never orchestrate page loads. |
 | Spacing & layout | Control heights from 32px (in tables) to 56px (floor), the 1680px page and the 1024px record column, z-index layers. | Desk controls are h-control (36px); every control has a floor size (48px, 16px text, 20px icons) and big floor step buttons are 56px. Lists run the full page width; record and form pages sit in the centered max-w-record column. |
 | Formats | How money, numbers, percents, weights, dates and steel specs are written, and the empty dash. | Always through lib/format: cents on records, whole dollars on dashboards; "Dec 22, 2026" with the year, "Dec 22, 6:02 AM" without; 0.0598 × 48" HDG. A missing value is the gray dash (EmptyValue). |
+| Words | Every word the kit draws by itself (Back, Try again, Export to Excel, "3 selected", the names a screen reader hears), in English unless a KitLabelsProvider gives another language. | Wrap the app once in KitLabelsProvider with its words in the person's language; anything left out stays English. A word next to a number is a function, so the number goes where the language puts it. A prop that takes words still wins. |
 
 ### Primitives
 
@@ -156,6 +164,7 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | Button | Black main button, white bordered button for everything else, no-box ghost, and red and amber yes buttons; semibold words; four heights: 32 / 36 / 44px on the desk and 56px on floor screens and the scanner; a spinner and "Saving…" while working; 40% when it cannot be pressed. | One black button per screen (Save, New sales order); every other action is outline (Cancel, Print, Export, "+ Add line" at sm). 36px on pages and pop-ups, 32px in tables and cards, 44px in builder footers. Red only as the yes button that deletes, voids or cancels; amber only to go past a warning; before the confirm those actions are outline or a menu line. Words that go somewhere are a TextLink, not a button. |
 | IconButton | A 16px gray icon in a 32px square with no border (beige when pointed at); outline beside a record's buttons; `remove` is the trash can that turns red only when pointed at; 44px square on floor screens. | Tools on a line or a bar, the trash can on a line (variant="remove"), the X. Always pass `label`. Copying text is CopyButton; a menu is ActionMenu. |
 | Input | The white text box with a thin gray outline and an orange outline while typing; three heights (32px in table rows, 36px on pages, 48px on floor screens); numbers right-aligned in rows; the search box is an Input with a magnifier. | Inside a Field. size="sm" in table rows, the default on pages and pop-ups, size="floor" on floor screens. Dates use type="date". Toolbars use SearchInput (built on Input). Multi-line: Textarea. |
+| PasswordInput | The white text box for a password, with a gray eye at its right end that shows or hides what was typed. | Every password, PIN and secret key a person types. The eye is skipped by Tab. Where someone sets a new one, pass autoComplete="new-password". |
 | Textarea | The notes box: same white box as Input, 80px tall and growing; 160px for an e-mail message; an optional character count that appears near the limit. | Notes, instructions, messages. Inside a Field. Pair with DictationButton where people speak their notes. |
 | Select | A dropdown for a short fixed list: white box with a chevron; the open list puts a check at the left of the chosen line; floor size opens 48px lines. | Up to about 7 known options (item form, unit, terms). More than 7, or a list of records: Combobox. |
 | Combobox | The search picker: opens a list with a search line once there are more than 7 choices, a gray second line per option (address, item), group headings (areas), an "+ Add …" last line; multi-select shows tick boxes. | Customers, vendors, parts, grades, racks, carriers, ship-tos. Search ignores punctuation ("rm" finds R.M.). Steel pickers are ERP compositions on top of this; the kit holds no steel data. |
@@ -189,6 +198,7 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | SuggestedValue | A suggested value under a box, in gray words, with an orange Use. | Under a price or other box when LineSight has a value to offer (contract price, last order). Never a pill. |
 | Segmented | A one-line strip of 2–4 short choices in a bordered white box; the chosen one is solid black. | Two to four short, mutually exclusive choices that change what the form asks next (rate per load / per 100 lbs / per pound). Floor screens use size="floor" (48px) in place of switches and quick chips. |
 | Stepper | The beige pill with minus, a count ("× 4") and plus. | A small whole count changed one at a time: cuts of a width, copies, labels. Typed amounts use Input. |
+| DayStepper | Stepping through days: a back arrow, the date box, a forward arrow and Today, all white; 48px tall on floor screens. | Every report or schedule that moves a day at a time (a truck schedule, production by day). Pass the plant's today, not the browser's. A date in a form is an Input type="date". |
 | Slider | A thin beige track with an orange knob, the same on every device. | Rarely: a value picked by feel within a range (target margin). Show the number beside it. Exact amounts use Input. |
 | InlineEdit | A saved value with a dotted underline; a click turns it into a small box; Enter keeps, Esc puts it back. | Correcting one saved figure where it is shown (a price on an invoice line, a weight). Whole groups are edited in place with the group's Edit button instead. |
 | FileButton | The white "Upload a file" button that opens the file picker. | Attaching paperwork (bills, certs, packing lists). Beside it the ERP puts the black Scan paperwork button and a gray line naming the scanner. |
@@ -212,8 +222,10 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | EntityCard | White card for a record where the image or avatar matters; 16px title, gray line, badges, actions. | Grids of people, companies, or anything visual. If the grid has no imagery, use DataTable. |
 | EmptyState & ErrorState | Empty: plain gray words (centered in a list, one line in a section). Did not load: red words and Try again; the technical text is not shown. | Every list, table and panel has both. A list that did not load is a hard stop, so it is red; an empty one is gray. |
 | RecordDialog | A record opened from its number: a 768px pop-up with the kind in small gray, the number as the title, its status, "Open full page" with a new-tab icon, the three-dot menu, one gray line, then the key facts four across. | The only way a record number opens (Dec 4 rule): from a table cell, a page, Lincoln or another pop-up (with Back). Replaces the record side panel. The full page stays one click away. |
+| RecordChain | The records one record belongs to, in order, with arrows between: order → shipment → invoice → reject → credit memo; small boxes with a gray name over the number, the one you are on in black, a dashed gray box for a step with no record yet. | Near the top of a record that sits in a chain (a reject, a vendor reject, a credit memo). Each step that exists is a link to its record. Not a progress bar and not a stepper for a form. |
 | Heading | The four heading sizes: page title 24px, section 18px, card 16px, and the 13px gray semibold group name that is also the small label above a block (no capitals). | Every heading outside PageHeader, PageSection and RecordFields, which draw their own. A full-screen message uses the section size, a pop-up's heading the card size. |
 | FoldSection | A white card whose header folds it: an arrow, the 18px title and a gray summary; buttons at the right while open. | Long record pages where some cards are read less often (lines, shipments). The summary says what is inside while folded. |
+| FoldRow | One small fold inside a card or a pop-up: a gray arrow at the left that turns down when open, 14px words and gray words that stay while folded; a white outlined box, the row alone, or the amber box. | A block inside a card that most people skip (a customer's spec, material details, a forecast). A whole card that folds is a FoldSection. Closed, its fields stay in the form, and find-in-page opens it. |
 | ShowMore | Long text cut to three lines with small orange "Show more" words under it, shown only when the text is longer. | Notes, terms and other free text on a record or in a card. |
 | SplitPane | Two lists side by side with a grip between them: drag to give one more room, double-click for half each, arrow keys too; remembers the split. | Two lists worked together on one screen (Plan Runs). Stacks below 768px. |
 

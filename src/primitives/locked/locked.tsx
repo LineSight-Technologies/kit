@@ -4,10 +4,14 @@ import * as React from "react";
 import { Lock } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Tooltip } from "../tooltip/tooltip";
+import { defaultKitLabels, useKitLabels } from "../../lib/labels";
 
-/** The sentence a locked control gives: "You don't have access to: approve bills". */
+/**
+ * The sentence a locked control gives, in English: "You don't have access to: approve bills". Inside a
+ * component, `useKitLabels().noAccess(action)` gives it in the app's language.
+ */
 export function lockedReason(action: string): string {
-  return `You don't have access to: ${action}`;
+  return defaultKitLabels.noAccess(action);
 }
 
 export interface LockedProps {
@@ -36,8 +40,9 @@ export interface LockedProps {
  */
 export const Locked = React.forwardRef<HTMLElement, LockedProps>(
   ({ action, locked = true, size = "default", block = false, className, children }, ref) => {
+    const labels = useKitLabels();
     if (!locked) return <>{children}</>;
-    const reason = lockedReason(action);
+    const reason = labels.noAccess(action);
 
     if (size === "floor") {
       return (

@@ -6,6 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Building2, User } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { type Tone } from "../../lib/tone";
+import { useKitLabels } from "../../lib/labels";
 
 export const avatarVariants = cva(
   "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden bg-surface-3 align-middle font-medium leading-none text-fg-2",
@@ -124,6 +125,7 @@ export interface AvatarStackProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const AvatarStack = React.forwardRef<HTMLDivElement, AvatarStackProps>(
   ({ className, children, max = 4, size = "md", ...props }, ref) => {
+    const labels = useKitLabels();
     const items = React.Children.toArray(children).filter(Boolean);
     const visible = items.slice(0, Math.max(0, max));
     const overflow = items.length - visible.length;
@@ -139,7 +141,7 @@ export const AvatarStack = React.forwardRef<HTMLDivElement, AvatarStackProps>(
                 avatarVariants({ size, shape: "circle" }),
                 "-ml-2 bg-surface-3 text-fg-2 ring-2 ring-surface first:ml-0",
               )}
-              aria-label={`${overflow} more`}
+              aria-label={labels.moreCount(overflow)}
             >
               +{overflow}
             </span>

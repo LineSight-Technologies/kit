@@ -188,7 +188,7 @@ export const dropdownMenuEntry: KitEntry = {
     { name: "DropdownMenuItem.locked", type: "boolean | string", default: "false", description: "A lock replaces the icon and the line fades; the string is the reason, shown on hover and on a tap." },
     { name: "DropdownMenuContent.size", type: "'md' | 'floor'", default: "'md'", description: "floor: 48px rows, 16px words, 20px icons." },
     { name: "ActionMenu.variant", type: "'line' | 'record'", default: "'line'", description: "line: gray dots in a 32px square with no border. record: a 36px white bordered square beside the record's buttons." },
-    { name: "ActionMenu.items", type: "({ label, icon?, shortcut?, destructive?, disabled?, locked?, onSelect } | { separator: true })[]", description: "Menu as data." },
+    { name: "ActionMenu.items", type: "({ label, icon?, shortcut?, destructive?, disabled?, locked?, onSelect, \"data-*\"? } | { separator: true })[]", description: "Menu as data. data-* keys land on the line itself (\"data-action\": \"cancel-order\")." },
     { name: "ActionMenu.size", type: "'md' | 'floor'", default: "'md'", description: "floor: 44px trigger and 48px rows." },
     { name: "ActionMenu.label", type: "string", default: "'Actions'", description: "Accessible name of the three-dot trigger." },
     { name: "ActionMenu.trigger", type: "ReactNode", description: "Replaces the three-dot trigger." },

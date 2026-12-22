@@ -20,6 +20,26 @@ describe("Notice", () => {
     expect(container.firstElementChild).toHaveClass(cls);
   });
 
+  it("has no icon unless given one; an icon sits before the words, hidden from screen readers", () => {
+    const { container, rerender } = render(<Notice>Words only.</Notice>);
+    expect(container.querySelector("svg")).toBeNull();
+    rerender(
+      <Notice tone="danger" icon={<svg data-testid="lock" />}>
+        Only a supervisor can release this hold.
+      </Notice>,
+    );
+    const slot = container.querySelector("[data-notice-icon]")!;
+    expect(slot).toHaveAttribute("aria-hidden", "true");
+    expect(slot).toHaveClass("[&>svg]:size-4");
+    expect(slot.nextElementSibling).toHaveTextContent("Only a supervisor can release this hold.");
+    rerender(
+      <Notice size="floor" icon={<svg />}>
+        Floor
+      </Notice>,
+    );
+    expect(container.querySelector("[data-notice-icon]")).toHaveClass("[&>svg]:size-5");
+  });
+
   it("floor size writes 16px words, and an action sits at the right", () => {
     const ref = React.createRef<HTMLDivElement>();
     render(

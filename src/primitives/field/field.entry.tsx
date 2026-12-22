@@ -5,32 +5,33 @@ import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
 import { Button } from "../button/button";
 import { Input } from "../input/input";
-import { Field, FieldNote, Label, StillNeeded } from "./field";
+import { Field, FieldNote, Label, StillNeeded, useSaveTry } from "./field";
 
 const meta = MANIFEST.find((m) => m.id === "field")!;
 
 function RequiredForm() {
   const [customer, setCustomer] = useState("");
   const [shipBy, setShipBy] = useState("");
-  const [tried, setTried] = useState(true);
+  // Starts tried, so the example shows the marks.
+  const save = useSaveTry(true);
   const missing = [!customer && "Customer PO", !shipBy && "Ship by"].filter(Boolean) as string[];
   return (
     <div className="flex w-96 flex-col gap-4">
-      <Field label="Customer PO" required missing={tried && !customer}>
+      <Field label="Customer PO" required missing={save.tried && !customer}>
         <Input value={customer} onChange={(e) => setCustomer(e.target.value)} />
       </Field>
-      <Field label="Ship by" required missing={tried && !shipBy}>
+      <Field label="Ship by" required missing={save.tried && !shipBy}>
         <Input type="date" value={shipBy} onChange={(e) => setShipBy(e.target.value)} />
       </Field>
       <Field label="Notes">
         <Input />
       </Field>
       <div className="flex items-center justify-end gap-3">
-        {tried && <StillNeeded items={missing} />}
-        <Button variant="outline" onClick={() => setTried(false)}>
+        {save.tried && <StillNeeded items={missing} />}
+        <Button variant="outline" onClick={save.reset}>
           Cancel
         </Button>
-        <Button onClick={() => setTried(true)} disabled={tried && missing.length > 0}>
+        <Button onClick={() => save.attempt(missing, () => {})} disabled={save.blocked(missing)}>
           Save
         </Button>
       </div>
@@ -55,7 +56,7 @@ export const fieldEntry: KitEntry = {
     {
       title: "Required: red star, red box while empty, Still needed beside Save",
       render: () => <RequiredForm />,
-      code: `<Field label="Customer PO" required missing={tried && po === ""}>\n  <Input … />\n</Field>\n…\n<StillNeeded items={missingLabels} />\n<Button disabled={missingLabels.length > 0}>Save</Button>`,
+      code: `const save = useSaveTry();\n<Field label="Customer PO" required missing={save.tried && po === ""}>\n  <Input … />\n</Field>\n…\n{save.tried && <StillNeeded items={missingLabels} />}\n<Button onClick={() => save.attempt(missingLabels, submit)} disabled={save.blocked(missingLabels)}>Save</Button>`,
       wide: true,
     },
     {
@@ -114,5 +115,6 @@ export const fieldEntry: KitEntry = {
     { name: "orientation", type: "'vertical' | 'horizontal'", default: "'vertical'", description: "Horizontal puts the label in a 10rem column." },
     { name: "StillNeeded items", type: "ReactNode[]", description: "\"Still needed: Customer PO · Ship by\" in 12px red; renders nothing when empty." },
     { name: "FieldNote action", type: "ReactNode", description: "The one small button that puts the value right." },
+    { name: "useSaveTry(initiallyTried?)", type: "() => { tried, attempt, blocked, reset }", description: "The required-field rule as state: red marks and StillNeeded only after Save was pressed with something missing; Save waits from then until nothing is." },
   ],
 };

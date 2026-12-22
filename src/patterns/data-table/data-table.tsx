@@ -77,6 +77,7 @@ import {
   type ColumnFilterValue,
   type ColumnFilters,
 } from "./filters";
+import { useKitLabels, type KitLabels } from "../../lib/labels";
 
 export type { ColumnDef, Row, RowSelectionState, SortingState, VisibilityState, ColumnSizingState };
 export { createColumnHelper };
@@ -383,8 +384,8 @@ export const col = {
   actions<T>(items: (row: T) => ActionMenuItem[]): DataTableColumn<T> {
     return {
       id: ACTIONS_ID,
-      header: () => <span className="sr-only">Actions</span>,
-      cell: ({ row }) => <ActionMenu items={items(row.original)} label="Row actions" />,
+      header: () => <KitWord word="actions" className="sr-only" />,
+      cell: ({ row }) => <RowActionMenu items={items(row.original)} />,
       size: 48,
       enableSorting: false,
       enableHiding: false,
@@ -406,8 +407,8 @@ export const col = {
         const all = rows.length > 0 && rows.every((r) => r.getIsSelected());
         const some = rows.some((r) => r.getIsSelected());
         return (
-          <Checkbox
-            aria-label="Select all rows"
+          <LabelledCheckbox
+            word="selectAllRows"
             checked={all}
             indeterminate={some && !all}
             disabled={rows.length === 0}
@@ -426,8 +427,8 @@ export const col = {
         const m = tableMeta(table);
         const reason = m?.blockedReason?.(row.original);
         const box = (
-          <Checkbox
-            aria-label="Select row"
+          <LabelledCheckbox
+            word="selectRow"
             checked={row.getIsSelected()}
             disabled={!row.getCanSelect()}
             onClick={(e) => {
@@ -467,25 +468,48 @@ function tableMeta<T>(table: TanstackTable<T>): DataTableMetaInternal<T> | undef
   return table.options.meta as DataTableMetaInternal<T> | undefined;
 }
 
+type KitWordKey = { [K in keyof KitLabels]: KitLabels[K] extends string ? K : never }[keyof KitLabels];
+
+/** One kit word in a span. Column headers and cells are plain functions, so the word is read in here. */
+function KitWord({ word, className }: { word: KitWordKey; className?: string }) {
+  const labels = useKitLabels();
+  return <span className={className}>{labels[word]}</span>;
+}
+
+function LabelledCheckbox({ word, ...props }: { word: KitWordKey } & React.ComponentProps<typeof Checkbox>) {
+  const labels = useKitLabels();
+  return <Checkbox aria-label={labels[word]} {...props} />;
+}
+
+function RowActionMenu({ items }: { items: ActionMenuItem[] }) {
+  const labels = useKitLabels();
+  return <ActionMenu items={items} label={labels.rowActions} />;
+}
+
+function ExpandButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+  const labels = useKitLabels();
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-label={open ? labels.hideDetails : labels.showDetails}
+      onClick={onClick}
+      className="inline-flex size-5 items-center justify-center rounded-sm text-fg-3 outline-none transition-colors duration-150 hover:bg-surface-3 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus"
+    >
+      <ChevronRight aria-hidden="true" className={cn("size-4 transition-transform duration-150", open && "rotate-90")} />
+    </button>
+  );
+}
+
 function expandColumn<T>(): DataTableColumn<T> {
   return {
     id: EXPAND_ID,
-    header: () => <span className="sr-only">Details</span>,
+    header: () => <KitWord word="details" className="sr-only" />,
     cell: ({ row, table }) => {
       const m = tableMeta(table);
       if (m?.canExpand && !m.canExpand(row.original)) return null;
       const open = !!m?.expanded?.[row.id];
-      return (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-label={open ? "Hide details" : "Show details"}
-          onClick={() => m?.toggleExpanded?.(row.id)}
-          className="inline-flex size-5 items-center justify-center rounded-sm text-fg-3 outline-none transition-colors duration-150 hover:bg-surface-3 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus"
-        >
-          <ChevronRight aria-hidden="true" className={cn("size-4 transition-transform duration-150", open && "rotate-90")} />
-        </button>
-      );
+      return <ExpandButton open={open} onClick={() => m?.toggleExpanded?.(row.id)} />;
     },
     size: 36,
     enableSorting: false,
@@ -800,7 +824,7 @@ function DataTableInner<T>(
     onSortingChange,
     manualSorting = false,
     searchable = false,
-    searchPlaceholder = "Search",
+    searchPlaceholder: searchPlaceholderProp,
     searchValue: searchProp,
     defaultSearchValue = "",
     onSearchChange,
@@ -859,6 +883,8 @@ function DataTableInner<T>(
   }: DataTableProps<T>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
+  const labels = useKitLabels();
+  const searchPlaceholder = searchPlaceholderProp ?? labels.search;
   const isList = variant === "list";
   const floor = size === "floor";
 
@@ -1141,12 +1167,12 @@ function DataTableInner<T>(
   /* ---- body pieces ---- */
   const emptyBody = empty ?? (
     <EmptyState
-      title={anyNarrowing && data.length > 0 ? "No rows match" : "No results"}
+      title={anyNarrowing && data.length > 0 ? labels.noRowsMatch : labels.noResults}
       size="sm"
       action={
         anyNarrowing && data.length > 0 ? (
           <Button variant="outline" size="sm" onClick={clearAll}>
-            Clear filters
+            {labels.clearFilters}
           </Button>
         ) : undefined
       }
@@ -1599,7 +1625,7 @@ function DataTableCard<T>({ row, interactive, onRowClick, rowHref, selectable, b
       <div className="flex items-start gap-3">
         {selectable ? (
           <span title={reason ?? undefined} className="mt-1 inline-flex" onClick={(e) => e.stopPropagation()}>
-            <Checkbox aria-label="Select row" checked={row.getIsSelected()} disabled={!row.getCanSelect()} onCheckedChange={(v) => row.toggleSelected(v === true)} />
+            <LabelledCheckbox word="selectRow" checked={row.getIsSelected()} disabled={!row.getCanSelect()} onCheckedChange={(v) => row.toggleSelected(v === true)} />
           </span>
         ) : null}
         <div className="min-w-0 flex-1">
@@ -1675,10 +1701,11 @@ export function ColumnsMenu<T>({
   columnOrder,
   onColumnOrderChange,
   onReset,
-  label = "Columns",
+  label,
   size = "sm",
   className,
 }: ColumnsMenuProps<T>) {
+  const labels = useKitLabels();
   const [needle, setNeedle] = React.useState("");
   const options = columns
     .filter((c) => c.enableHiding !== false)
@@ -1713,14 +1740,14 @@ export function ColumnsMenu<T>({
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" size={size} leadingIcon={<Settings2 />} className={className}>
-          {label}
+          {label ?? labels.columns}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-2">
-        <p className="px-1.5 pb-1.5 pt-1 text-xs font-semibold text-fg-3">Customize columns</p>
+        <p className="px-1.5 pb-1.5 pt-1 text-xs font-semibold text-fg-3">{labels.customizeColumns}</p>
         {options.length > 10 ? (
           <div className="px-1 pb-1.5">
-            <Input size="sm" aria-label="Find a column" placeholder="Find a column…" value={needle} onChange={(e) => setNeedle(e.target.value)} />
+            <Input size="sm" aria-label={labels.findColumn} placeholder={labels.findColumnPlaceholder} value={needle} onChange={(e) => setNeedle(e.target.value)} />
           </div>
         ) : null}
         <ul className="flex max-h-80 flex-col overflow-y-auto">
@@ -1734,10 +1761,10 @@ export function ColumnsMenu<T>({
               <span className="min-w-0 flex-1 truncate text-label">{o.label}</span>
               {onColumnOrderChange && !q ? (
                 <span className="flex items-center opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/item:opacity-100">
-                  <button type="button" aria-label={`Move ${o.label} up`} className={moveButton} disabled={i === 0} onClick={() => move(o.id, -1)}>
+                  <button type="button" aria-label={labels.moveColumnUp(o.label)} className={moveButton} disabled={i === 0} onClick={() => move(o.id, -1)}>
                     <ChevronUp aria-hidden="true" />
                   </button>
-                  <button type="button" aria-label={`Move ${o.label} down`} className={moveButton} disabled={i === shown.length - 1} onClick={() => move(o.id, 1)}>
+                  <button type="button" aria-label={labels.moveColumnDown(o.label)} className={moveButton} disabled={i === shown.length - 1} onClick={() => move(o.id, 1)}>
                     <ChevronDown aria-hidden="true" />
                   </button>
                 </span>
@@ -1749,7 +1776,7 @@ export function ColumnsMenu<T>({
           <>
             <div aria-hidden="true" className="my-1 h-px bg-line" />
             <Button variant="ghost" size="sm" leadingIcon={<RotateCcw />} className="h-7 w-full justify-start px-1.5 text-xs font-normal text-fg-3" onClick={onReset}>
-              Reset table to defaults
+              {labels.resetTable}
             </Button>
           </>
         ) : null}
@@ -1773,7 +1800,7 @@ export interface ColumnVisibilityMenuProps<T> {
  * Ticks only, for a toolbar you build yourself. DataTable's own toolbar has the full ColumnsMenu.
  * @deprecated Prefer `ColumnsMenu` (or DataTable's built-in Columns button), which also moves columns.
  */
-export function ColumnVisibilityMenu<T>({ columns, columnVisibility, onColumnVisibilityChange, label = "Columns", className }: ColumnVisibilityMenuProps<T>) {
+export function ColumnVisibilityMenu<T>({ columns, columnVisibility, onColumnVisibilityChange, label, className }: ColumnVisibilityMenuProps<T>) {
   return <ColumnsMenu columns={columns} columnVisibility={columnVisibility} onColumnVisibilityChange={onColumnVisibilityChange} label={label} className={className} />;
 }
 ColumnVisibilityMenu.displayName = "ColumnVisibilityMenu";

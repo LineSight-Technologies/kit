@@ -36,7 +36,7 @@ export const entries = [buttonEntry];
   Type sizes `text-2xs|xs|label|sm|base|lg|2xl|3xl|title-wide` only; weights `font-normal|medium|semibold` (never bold).
   Motion `animate-ls-*`, `duration-150|200|300` (v4 has no duration theme, so numeric only), `ease-ls-out|inout`.
   Heights `h-control-sm|control|control-lg|control-floor|control-floor-lg` (32 · 36 · 40 · 48 · 56).
-  Z `z-dropdown|sheet|dialog|toast|tooltip`. Never stock hues, never hex, never `white`/`black`, never `dark:`
+  Z `z-sticky|sheet|dialog|dropdown|toast|tooltip`, bottom to top. Never stock hues, never hex, never `white`/`black`, never `dark:`
   (dark mode comes from the tokens under `html.dark` / `.dark`).
 - Focus: `outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface`.
 - Disabled: fades to 40% (`disabled:pointer-events-none disabled:opacity-40`, or `data-[disabled]:` for Radix).
@@ -51,6 +51,9 @@ export const entries = [buttonEntry];
 - Type: body, rows, record values and form labels `text-sm`; column headings and a record's fact labels
   `text-label text-fg-3`; notes and dates `text-xs`; floor screens `text-base`; page titles are the only `font-display`.
 - Numbers, money, weights, dates and steel specs go through `src/lib/format.ts`; an empty value is `<EmptyValue/>`.
+- A word the kit draws by itself (a button's default words, an `aria-label`, the gray words around a count) is a
+  key in `src/lib/labels.tsx`, read with `useKitLabels()` inside the component, never a string in the component.
+  A word next to a number is a function of the number. A prop that takes words wins over the key.
 - Statuses are plain words (`StatusBadge`, `StatusText`), never pills. The only chips are `HotTag`, `TollTag`
   and `DeltaChip`; a removable filter is the gray `Badge` pill. No progress bars.
 - A gray 12px hint under a field is allowed when it is needed; second lines under values are used sparingly.

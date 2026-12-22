@@ -5,6 +5,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Spinner } from "../spinner/spinner";
+import { useKitLabels } from "../../lib/labels";
 
 /**
  * Shared by Button, IconButton and CopyButton so all stay identical in colour and state handling.
@@ -121,6 +122,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
+    const labels = useKitLabels();
     const iconSize = buttonIconSizeClassName[size ?? "md"];
     // Working is not "cannot be pressed": the busy button keeps its full colour (Dec 20 pick).
     const classes = cn(buttonVariants({ variant, size, fullWidth }), iconSize, loading && "disabled:opacity-100", className);
@@ -146,7 +148,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading ? (
-          <Spinner size={floor ? "floor" : "md"} label="Working" />
+          <Spinner size={floor ? "floor" : "md"} label={labels.working} />
         ) : leadingIcon != null ? (
           <span aria-hidden="true" className={iconSlotClassName}>
             {leadingIcon}
