@@ -13,7 +13,7 @@ or Carbon → Design.
 3. Fill it with the real data. Change only props, `className`, and slot content.
 4. If a prop or variant you need does not exist, **extend the kit** (see below). Never fork a component into
    the app, never hand-roll a table, card, modal, header or badge, never add a one-off colour.
-5. Run the app's lint. It warns on raw `<table>`, hand-rolled overlays, hex colours and stock hues.
+5. Run the [new UI check](#checking-new-ui) and the app's lint. Use the suggested component or its supported options before proposing an extension.
 
 ## Decision table
 
@@ -100,7 +100,26 @@ Import from `@linesight/kit/option-review`, `@linesight/kit/document-review`, `@
   from optional content and actions. Preserve each workflow. Show how the existing pages map
   to the shared layout and register it in `src/catalog/manifest.ts` and `src/catalog/entries.layouts.ts` under Layouts.
 
-## Rules (the lint enforces most of these)
+## Checking new UI
+
+Run `node packages/kit/scripts/check-new-ui.mjs src` from the consumer root with TypeScript installed.
+Replace `src` with the app's source directories. The local default checks tracked changes and new
+untracked files against HEAD. Use `--base <commit> --head <commit>` to reproduce a reviewed range.
+In GitHub Actions the check compares the tested merge to its target commit, or a push to its previous tip.
+
+The check looks for added JSX controls, tables, page titles, dialog layers, literal off-palette classes
+and uses of frozen UI imports. It points to the file, line and kit option. An existing screen can gain
+new UI. Editing a label, handler or layout around existing controls leaves those controls alone.
+Tests, stories, generated files and vendored kit sources are excluded. In the kit, the check runs on
+layouts, the catalog and the playground. Primitive implementations can use native elements.
+
+Use the existing component's options first. For example, put a table command in `toolbarActions`,
+use `rowActions` or `col.actions` for each row, and pass line content through `renderExpanded`.
+If an option is missing, compare the other screens that need it and discuss any new primitive before
+building it. Check custom wrappers, dynamically computed classes and workflow differences in review.
+The automated check cannot infer the right layout from arbitrary code.
+
+## Rules
 
 - **Status:** a status is plain words, never a pill. Gray by default; amber (`warn`) when someone may approve or
   go past it; red (`danger`) for a hard stop; green (`success`) only for a passed check or a match. Register
