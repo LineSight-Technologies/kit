@@ -109,7 +109,7 @@ class ExampleBoundary extends Component<BoundaryProps, BoundaryState> {
 
 function Stage({ example, entry }: { example: KitExample; entry: KitEntry }) {
   return (
-    <div data-stage={example.title} className={entry.group === "Layouts" ? `${STAGE} max-md:border-0 max-md:p-0` : example.wide ? `${STAGE} overflow-x-auto` : STAGE}>
+    <div data-stage={example.title} className={entry.group === "Layouts" ? `${STAGE} max-md:border-0 max-md:p-0 md:max-xl:has-[.rfq-workspace]:px-3` : example.wide ? `${STAGE} overflow-x-auto` : STAGE}>
       <ExampleBoundary resetKey={`${entry.id}:${example.title}`}>{example.render()}</ExampleBoundary>
     </div>
   );

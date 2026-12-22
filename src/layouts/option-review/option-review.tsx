@@ -23,9 +23,14 @@ export function ReviewPage({ heading, feedback, children }: {
   );
 }
 
-export function ReviewBody({ children, source }: { children: ReactNode; source?: ReactNode }) {
+export function ReviewBody({ children, source, sourceLayout }: {
+  children: ReactNode;
+  source?: ReactNode;
+  /** Keep the email next to a sales order when the workspace also has a decision list. */
+  sourceLayout?: "order";
+}) {
   return (
-    <div className="task-decision-grid" style={source == null ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>
+    <div className="task-decision-grid" data-source-layout={source != null ? sourceLayout : undefined} style={source == null ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>
       <div className="ls-review-body">{children}</div>
       {source}
     </div>

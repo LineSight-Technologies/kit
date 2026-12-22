@@ -131,3 +131,30 @@
   .rfq-side[data-collapsed] :is(.decision-access,.decision-expand) { display: flex; }
   .decision-expand { margin-inline-start: auto; }
 }
+
+/* Measure the page, not the already narrowed owner. Inactive examples can
+   remain mounted but must not change the width of the active review. */
+@container ls-review (min-width: 45rem) {
+  .rfq-workspace:has([data-source-layout="order"]:not([hidden] *)):has(> .rfq-side:not([data-collapsed])) {
+    grid-template-columns: minmax(0, 1fr) clamp(12.5rem, 22%, 18rem);
+    column-gap: clamp(.75rem, 1.4cqi, 1.25rem);
+  }
+  .ls-review-page .rfq-workspace:has([data-dependencies]) .task-decision-grid[data-source-layout="order"] {
+    grid-template-columns: minmax(0, 1.4fr) minmax(13.5rem, 1fr);
+    gap: clamp(.75rem, 1.7cqi, 1.125rem);
+  }
+  .rfq-workspace [data-source-layout="order"] > .ls-review-body {
+    container: order-fields / inline-size;
+  }
+}
+@container order-fields (max-width: 30rem) {
+  .ls-review-section:has(> [data-document-review="order"]) { padding: 1rem; }
+  .ls-document-facts { gap: .75rem; }
+  .ls-document-buttons { margin-inline-start: 0; justify-content: start; }
+}
+@container order-fields (min-width: 25rem) {
+  .ls-review-body .order-summary .ls-document-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container order-fields (width < 25rem) {
+  .ls-review-body .order-summary .ls-document-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

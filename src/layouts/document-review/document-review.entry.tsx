@@ -40,7 +40,7 @@ export function SalesDocument({ linked = false }: { linked?: boolean }) {
     </ReviewSection>
   );
   return (
-    <ReviewBody source={linked ? undefined : source}>
+    <ReviewBody sourceLayout="order" source={source}>
       <DocumentReview
         variant="order"
         title="Order details"
@@ -78,7 +78,6 @@ export function SalesDocument({ linked = false }: { linked?: boolean }) {
           </DocumentActions>
         }
       />
-      {linked && source}
     </ReviewBody>
   );
 }
@@ -127,7 +126,7 @@ export const documentReviewEntry: KitEntry = {
   ...MANIFEST.find(entry => entry.id === "document-review")!,
   examples: [
     { title: "Sales order", render: () => <ReviewPage heading={<h3 className="mb-5 font-display text-2xl">Review sales order from North Shore Fabrication</h3>}><SalesDocument /></ReviewPage>,
-      code: `<ReviewBody source={thread}>
+      code: `<ReviewBody sourceLayout="order" source={thread}>
   <DocumentReview variant="order" title="Order details"
     facts={<DocumentFacts items={facts} />} issues={checks}
     linesTitle={heading} lines={lines} footer={actions} />

@@ -15,6 +15,7 @@
     "./tailwind.preset": "./src/tokens/tailwind.preset.ts",
     "./option-review": "./src/layouts/option-review/option-review.tsx",
     "./document-review": "./src/layouts/document-review/document-review.tsx",
+    "./plan-review": "./src/layouts/plan-review/plan-review.tsx",
     "./related-decisions": "./src/layouts/related-decisions/related-decisions.tsx",
     "./catalog": "./src/catalog/index.ts"
   },

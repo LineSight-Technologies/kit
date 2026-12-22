@@ -12,8 +12,9 @@ import { entries as es } from "./entries.erp-status";
 import { entries as ep } from "./entries.erp-page";
 
 import { documentReviewEntry } from "../layouts/document-review/document-review.entry";
+import { planReviewEntry } from "../layouts/plan-review/plan-review.entry";
 import { relatedDecisionsEntry } from "../layouts/related-decisions/related-decisions.entry";
 import { optionReviewEntry } from "../layouts/option-review/option-review.entry";
 
 /** Explicit list (no import.meta.glob — Carbon is Next, not Vite). Catalog sorts by manifest order. */
-export const ENTRIES: KitEntry[] = [...foundations, ...a1, ...a2, ...b, ...c, ...d, ...ef, ...ea, ...efi, ...es, ...ep, optionReviewEntry, documentReviewEntry, relatedDecisionsEntry];
+export const ENTRIES: KitEntry[] = [...foundations, ...a1, ...a2, ...b, ...c, ...d, ...ef, ...ea, ...efi, ...es, ...ep, optionReviewEntry, documentReviewEntry, planReviewEntry, relatedDecisionsEntry];

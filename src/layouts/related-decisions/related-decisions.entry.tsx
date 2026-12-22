@@ -106,6 +106,7 @@ export const relatedDecisionsEntry: KitEntry = {
   ],
   props: [
     { name: "DecisionWorkspace", type: "enabled, children", description: "Place inside a ReviewPage. Keep owners mounted to preserve unsaved changes when the reviewer switches records." },
+    { name: "ReviewBody", type: 'sourceLayout="order", source', description: "Keep the order, source and decision list side by side while there is room. On phones, open the list above the order." },
     { name: "RelatedDecisionRail", type: "items, current, active, highlight, toggle, overview", description: "Show decisions to the right or in a disclosure above the review on small screens. The owner decides which records are eligible." },
     { name: "Supporting content", type: "back, changes, explain, evidence", description: "Supply return navigation, changes, explanation or evidence as needed. With no items or evidence the sidebar is absent." },
   ],

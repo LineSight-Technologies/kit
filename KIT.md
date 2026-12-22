@@ -44,13 +44,19 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 ## Layouts
 
 Choose the layout by the decision the reviewer needs to make. Open the live examples in Layouts.
-Import from `@linesight/kit/option-review`, `@linesight/kit/document-review` or `@linesight/kit/related-decisions`.
+Import from `@linesight/kit/option-review`, `@linesight/kit/document-review`, `@linesight/kit/plan-review` or `@linesight/kit/related-decisions`.
 
 - For orders and bills, start at **Document review**. Use `DocumentReview` with `order` for facts,
   checks and editable lines, or `bill` for coding, comparison, actions and a persistent original.
   Use `DocumentActions` for commands and an optional total. Pass formatted values and mismatch
   flags into `DocumentComparison`. Leave calculations, validation and permissions with the owner.
+- For **Plan review**, use `PlanReview` with `schedule` for timing, a constraint, the board,
+  change feedback and one action area. Supply dates and machine lines to `ScheduleBoard`.
+  Use `ScheduleRun` to mark proposed, moved, late or protected placements. The owner keeps
+  scheduling, drag handling and approval. Use `production` to repeat the same `PlanToolbar`
+  above and below `ProductionDetails`. Pass the actual material and setup views to `ProductionRun`.
 - For linked reviews use **Related Decisions**. Put a single `DecisionWorkspace` inside `ReviewPage`.
+  For an order with correspondence pass `sourceLayout="order"` and `source` to `ReviewBody`.
   Supply mounted owners, `RelatedDecisionRail` and the existing return action. On narrow screens
   place a return control above the active review. Omit the rail when there are no items or evidence.
   The host controls eligibility, focus when switching owners, pending work and navigation.
@@ -250,6 +256,7 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 |---|---|---|
 | Option review | Review requirements and choose among offers. Supports selection, managed lots and a table with row actions. | Use for a choice between options, such as supplier offers or freight rates. Keep the requirements, alternatives and next action together. These examples use sample records and make no changes. |
 | Document review | Check an order against the customer’s email or compare a proposed bill with the original invoice. | Use for a record with editable details, line items and a source. The examples use sample data. Edits stay on this page. |
+| Plan review | Check a production plan or see how a scheduling change affects other work orders. | Use when a reviewer checks a proposed plan before saving it. Try a rush order or open the work order confirmation. The samples make no changes to production. |
 | Related Decisions | Open a linked review without losing the selected lot or edits to the order. | Use one sidebar for the active review. Try a different lot, open Sales order, then return to the purchase. This example uses sample data. |
 
 <!-- catalog:end -->

@@ -77,6 +77,7 @@ export const MANIFEST: readonly KitMeta[] = [
   // ---- Layouts ----
   { id: "option-review", name: "Option review", group: "Layouts", summary: "Review requirements and choose among offers. Supports selection, managed lots and a table with row actions.", when: "Use for a choice between options, such as supplier offers or freight rates. Keep the requirements, alternatives and next action together. These examples use sample records and make no changes." },
   { id: "document-review", name: "Document review", group: "Layouts", summary: "Check an order against the customer’s email or compare a proposed bill with the original invoice.", when: "Use for a record with editable details, line items and a source. The examples use sample data. Edits stay on this page." },
+  { id: "plan-review", name: "Plan review", group: "Layouts", summary: "Check a production plan or see how a scheduling change affects other work orders.", when: "Use when a reviewer checks a proposed plan before saving it. Try a rush order or open the work order confirmation. The samples make no changes to production." },
   { id: "related-decisions", name: "Related Decisions", group: "Layouts", summary: "Open a linked review without losing the selected lot or edits to the order.", when: "Use one sidebar for the active review. Try a different lot, open Sales order, then return to the purchase. This example uses sample data." },
 ];
 

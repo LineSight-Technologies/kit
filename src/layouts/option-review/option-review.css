@@ -1,5 +1,6 @@
 .ls-review-page {
   container-type: inline-size;
+  container-name: ls-review;
   margin-inline: auto;
   width: 100%;
   max-width: 1600px;
