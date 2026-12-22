@@ -31,7 +31,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . && node scripts/lint-classes.mjs && npm run check:ui",
     "check:ui": "node scripts/check-new-ui.mjs src/layouts src/catalog playground",
-    "pretest": "node --test scripts/check-new-ui.test.mjs",
+    "pretest": "node --test scripts/check-new-ui.test.mjs scripts/lint-classes.test.mjs",
     "test": "vitest run",
     "test:visual": "playwright test",
     "docs": "tsx scripts/gen-kit-md.ts",

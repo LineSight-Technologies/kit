@@ -27,6 +27,7 @@ import { PageSection } from "../../patterns/page/page";
 import { RecordDialog } from "../../patterns/record-dialog/record-dialog";
 import { StatRow, StatTile } from "../../patterns/stat/stat";
 import { RecordList } from "../record-list/record-list";
+import { recordSummaryClassName } from "../record-summary";
 import { RecordDetail } from "./record-detail";
 
 const customer = "Lakeport Metals";
@@ -147,6 +148,7 @@ function CustomerExample() {
   return (
     <RecordDetail
       insetByHost
+      className="[container-type:inline-size]"
       header={{
         title: customer,
         area: "sales",
@@ -184,7 +186,7 @@ function CustomerExample() {
         )
       }
       summary={
-        <StatRow className="max-sm:grid max-sm:grid-cols-2 max-sm:gap-3 max-sm:overflow-visible max-sm:[&>*]:min-w-0 max-sm:[&>*]:pl-2 max-sm:[&_[data-numeric]]:text-lg max-sm:[&>*_span]:whitespace-normal">
+        <StatRow className={recordSummaryClassName}>
           <StatTile label="Lifetime shipped" value="128.5 tons" />
           <StatTile label="Lifetime revenue" value="$268,100" />
           <StatTile label="Open AR" value="$13,560.50" />
@@ -253,7 +255,10 @@ function CustomerExample() {
         </>
       }
     >
-      <RecordFields title="Profile" className="max-sm:p-4">
+      <RecordFields
+        title="Profile"
+        className="max-sm:p-4 [@container(max-width:36rem)]:[&_section]:grid-cols-1"
+      >
         <PropertyGroup
           className="max-sm:[&_dl]:grid-cols-1"
           title="Contact"
@@ -266,6 +271,7 @@ function CustomerExample() {
           ]}
         />
         <PropertyGroup
+          className="[@container(max-width:46rem)]:[&_dl]:grid-cols-2"
           title="Billing"
           items={[
             { label: "Terms", value: payment },

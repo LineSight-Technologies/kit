@@ -31,3 +31,36 @@ for (const width of [320, 390, 1024, 1440]) {
     }
   });
 }
+
+for (const id of ["record-list", "record-detail"]) {
+  test(`${id} keeps all four totals readable inside a narrow desktop pane`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 940 });
+    await page.goto(`/#${id}?bare`);
+    const record = page.locator(`[data-${id}]`).first();
+    const summary = record.locator(":scope > [data-columns]");
+    await expect(summary.locator("[data-numeric]")).toHaveCount(4);
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const [width, columns] of [[494, 2], [670, 2], [736, 2], [737, 4], [910, 4]] as const) {
+      await record.evaluate((el, pixels) => {
+        el.style.maxWidth = pixels + "px";
+      }, width);
+      const result = await summary.evaluate((row) => {
+        const cells = [...row.children];
+        const top = row.getBoundingClientRect().top;
+        const columns = cells.filter((cell) => cell.getBoundingClientRect().top === top).length;
+        const clipped = [...row.querySelectorAll("span")].filter((span) =>
+          span.scrollWidth > span.clientWidth + 1 ||
+          span.getBoundingClientRect().right > row.getBoundingClientRect().right + 1,
+        );
+        return { columns, clipped: clipped.map((span) => span.textContent) };
+      });
+      expect(result, `${width}px pane`).toEqual({ columns, clipped: [] });
+      if (id === "record-detail") {
+        const credit = record.locator('dd [aria-live="polite"]');
+        await expect(credit).toHaveText("$80,000");
+        expect(await credit.evaluate((el) => el.getClientRects().length)).toBe(1);
+      }
+    }
+  });
+}

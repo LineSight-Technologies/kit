@@ -22,7 +22,8 @@ export const RULES = [
   { re: /(?<![\w-])ring(?![\w-])/g, msg: "bare `ring` width differs (3px v3, 1px v4) — use ring-1|2 with an explicit colour" },
   { re: /(?<![\w-])(?:blur|drop-shadow|backdrop-blur)(?:-(?:sm|md|lg|xl|2xl|3xl))?(?![\w-])/g, msg: "blur/drop-shadow scale renamed in v4 — use an arbitrary value, e.g. blur-[4px]" },
   { re: /(?<![\w-])(?:inset-shadow|text-shadow|inset-ring)-/g, msg: "v4-only utility" },
-  { re: /(?<![\w-])container(?![\w-])/g, msg: "`container` differs — use max-w-page mx-auto" },
+  // [@container(...)] is a CSS query in both versions, unlike the container utility.
+  { re: /(?<![\w-])(?<!\[@)container(?![\w-])/g, msg: "`container` differs — use max-w-page mx-auto" },
   { re: /(?<![\w-])!(?=[a-z])/g, msg: "important modifier position changed in v4 — restructure instead" },
   { re: /(?<![\w-])\*\*?:/g, msg: "`*:`/`**:` variants are v4-only" },
   { re: /(?<![\w-])(?:first|last|odd|even):(?:[a-z-]+):/g, msg: "stacked variants apply in the opposite order in v4" },

@@ -15,6 +15,7 @@ import { EmptyState } from "../../patterns/empty-state/empty-state";
 import { RecordDialog } from "../../patterns/record-dialog/record-dialog";
 import { StatRow, StatTile } from "../../patterns/stat/stat";
 import { BulkBar } from "../../patterns/toolbar/toolbar";
+import { recordSummaryClassName } from "../record-summary";
 import { RecordList } from "./record-list";
 
 const vendors = [
@@ -188,6 +189,7 @@ function OrdersExample() {
   return (
     <RecordList
       insetByHost
+      className="[container-type:inline-size]"
       header={{
         area: "materials",
         title: "Purchase Orders",
@@ -198,7 +200,7 @@ function OrdersExample() {
         ),
       }}
       summary={
-        <StatRow className="max-sm:grid max-sm:grid-cols-2 max-sm:gap-3 max-sm:overflow-visible max-sm:[&>*]:min-w-0 max-sm:[&>*]:pl-2 max-sm:[&_[data-numeric]]:text-lg max-sm:[&>*_span]:whitespace-normal">
+        <StatRow className={recordSummaryClassName}>
           <StatTile label="Open POs" value="3" />
           <StatTile className="[&_[data-numeric]]:basis-full" label="On order" value="67.5 tons" unit="$84,000 open value" />
           <StatTile label="Overdue" value="0" />
