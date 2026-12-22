@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 
 const UPSTREAM = "https://github.com/LineSight-Technologies/kit.git";
 /** Paths (relative to the kit root) that are vendored. Everything else in the kit repo stays upstream. */
-const VENDORED = ["src", "scripts/sync.mjs", "scripts/lint-classes.mjs", "docs/CONVENTIONS.md", "KIT.md", "package.json", ".claude/skills/design-kit"];
+const VENDORED = ["src", "scripts/sync.mjs", "scripts/lint-classes.mjs", "scripts/check-new-ui.mjs", "docs/CONVENTIONS.md", "KIT.md", "package.json", ".claude/skills/design-kit"];
 const VERSION_FILE = "KIT_VERSION";
 
 const here = dirname(fileURLToPath(import.meta.url));

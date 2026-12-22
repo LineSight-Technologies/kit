@@ -11,16 +11,19 @@ design; you do not invent one per screen.
 ## Do this, in order
 
 1. Read `packages/kit/KIT.md` (short). Find the screen in its decision table.
-2. Open the catalog entries for those components (`packages/kit/src/**/<id>.entry.tsx`, or run
+2. Check Layouts for RecordList, RecordDetail, RecordForm and the agent reviews.
+   Open the catalog entries for the matching components (`packages/kit/src/**/<id>.entry.tsx`, or run
    `npm run dev` in `packages/kit` and open the catalog) and start from the composition example.
-3. Build the screen with kit components only. Change props, `className`, slot content.
-4. Missing something? Extend the kit **in `packages/kit/src`**, in this order: variant → slot/prop →
-   composed pattern → new component. Ship the change with its test and catalog entry, keep
+3. Build with kit components. Use the existing variants and slots, including `toolbarActions` and `rowActions` on DataTable.
+   Preserve existing permissions, actions and recovery.
+4. Compare similar screens and try a shared variant, prop or slot before a composed pattern.
+   Discuss any new primitive before building it. Ship changes in `packages/kit/src` with tests and a catalog entry, keep
    `node packages/kit/scripts/lint-classes.mjs` clean, then `node packages/kit/scripts/sync.mjs push`.
    Never copy a kit file into the app and edit it there.
-5. Before claiming done: no raw `<table>`, no `fixed inset-0` overlays, no hex or stock hues in
-   classes, no eyebrows/subtitles/hint text/footers, no progress bars; loading, empty and error states
-   exist; every control has hover/focus/disabled/invalid.
+5. Run the new UI check described in KIT.md on the affected app. Apply the kit standards to new UI.
+   Avoid raw `<table>`, `fixed inset-0` overlays, hex or stock hues in
+   classes, loose labels, eyebrows, hint text, footers and progress bars. Make sure loading, empty and error states
+   exist. Check hover, focus, disabled and invalid states.
 
 ## Red flags that you are about to re-invent
 
