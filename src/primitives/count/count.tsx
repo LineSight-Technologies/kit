@@ -1,5 +1,8 @@
+"use client";
+
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useKitLabels } from "../../lib/labels";
 
 /*
  * Counts (Dec 20 picks): how many reads in brackets in the label's own words, "Open (12)",
@@ -69,19 +72,22 @@ export interface ShowAllButtonProps extends Omit<React.ButtonHTMLAttributes<HTML
  * Small gray words; replaces "+2", "+3 more" and "and 3 more — view all".
  */
 export const ShowAllButton = React.forwardRef<HTMLButtonElement, ShowAllButtonProps>(
-  ({ total, expanded = false, className, type, ...props }, ref) => (
-    <button
-      ref={ref}
-      type={type ?? "button"}
-      aria-expanded={expanded}
-      className={cn(
-        "inline-flex items-center rounded-sm text-xs font-medium text-fg-2 outline-none transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50",
-        className,
-      )}
-      {...props}
-    >
-      {expanded ? "Show fewer" : `Show all ${total}`}
-    </button>
-  ),
+  ({ total, expanded = false, className, type, ...props }, ref) => {
+    const labels = useKitLabels();
+    return (
+      <button
+        ref={ref}
+        type={type ?? "button"}
+        aria-expanded={expanded}
+        className={cn(
+          "inline-flex items-center rounded-sm text-xs font-medium text-fg-2 outline-none transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50",
+          className,
+        )}
+        {...props}
+      >
+        {expanded ? labels.showFewer : labels.showAll(total)}
+      </button>
+    );
+  },
 );
 ShowAllButton.displayName = "ShowAllButton";

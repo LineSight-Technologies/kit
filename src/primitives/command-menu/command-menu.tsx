@@ -7,6 +7,7 @@ import { Search, X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Kbd } from "../kbd/kbd";
 import { Spinner } from "../spinner/spinner";
+import { useKitLabels } from "../../lib/labels";
 
 /** Dec 20 pick: the search window opens near the top over a lightly dimmed page (not the pop-up blur). */
 export const commandOverlayClass =
@@ -156,12 +157,13 @@ function CommandMenu({
   groups,
   recentIds,
   loading = false,
-  emptyText = "No results",
-  placeholder = "Search or jump to…",
+  emptyText,
+  placeholder,
   onQueryChange,
   shouldFilter = true,
   className,
 }: CommandMenuProps) {
+  const labels = useKitLabels();
   const [query, setQuery] = React.useState("");
 
   React.useEffect(() => {
@@ -219,24 +221,24 @@ function CommandMenu({
               className,
             )}
           >
-            <DialogPrimitive.Title className="sr-only">Command menu</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="sr-only">{labels.commandMenu}</DialogPrimitive.Title>
             <DialogPrimitive.Close
-              aria-label="Close"
+              aria-label={labels.close}
               className="absolute right-3 top-3 z-sticky inline-flex size-8 items-center justify-center rounded-md text-fg-3 outline-none transition-colors duration-150 hover:bg-surface-2 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               <X className="size-4" aria-hidden="true" />
             </DialogPrimitive.Close>
-            <Command loop shouldFilter={shouldFilter} label="Command menu">
-              <CommandInput value={query} onValueChange={handleQuery} placeholder={placeholder} autoFocus className="pr-10" />
+            <Command loop shouldFilter={shouldFilter} label={labels.commandMenu}>
+              <CommandInput value={query} onValueChange={handleQuery} placeholder={placeholder ?? labels.searchOrJump} autoFocus className="pr-10" />
               {loading ? (
                 <div className="flex items-center gap-2 border-b border-line px-3 py-2 text-xs text-fg-3">
-                  <Spinner size="sm" label="Searching" />
-                  Searching…
+                  <Spinner size="sm" label={labels.searching} />
+                  <span aria-hidden="true">{labels.searching}</span>
                 </div>
               ) : null}
               <CommandList>
-                <CommandEmpty>{emptyText}</CommandEmpty>
-                {recents.length ? <CommandGroup heading="Recent">{recents.map(renderItem)}</CommandGroup> : null}
+                <CommandEmpty>{emptyText ?? labels.noResults}</CommandEmpty>
+                {recents.length ? <CommandGroup heading={labels.recent}>{recents.map(renderItem)}</CommandGroup> : null}
                 {groups.map((group) => {
                   const items = recentSet.size ? group.items.filter((it) => !recentSet.has(it.id)) : group.items;
                   if (!items.length) return null;

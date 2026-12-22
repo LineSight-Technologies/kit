@@ -4,6 +4,8 @@ import type { KitEntry } from "../../catalog/types";
 import { Button } from "../button/button";
 import { Field, StillNeeded } from "../field/field";
 import { Input } from "../input/input";
+import { SimpleSelect } from "../select/select";
+import { Combobox } from "../combobox/combobox";
 import {
   Dialog,
   DialogBody,
@@ -167,6 +169,54 @@ function UnsavedDemo() {
   );
 }
 
+// More than seven, so the picker opens with its search line.
+const CARRIERS = [
+  { value: "prairie", label: "Prairie Line Freight", hint: "Flatbed · step deck" },
+  { value: "two-rivers", label: "Two Rivers Trucking", hint: "Flatbed" },
+  { value: "hillcrest", label: "Hillcrest Transport", hint: "Van" },
+  { value: "cedar", label: "Cedar Run Logistics", hint: "Flatbed" },
+  { value: "ironwood", label: "Ironwood Haulers", hint: "Step deck" },
+  { value: "bluestem", label: "Bluestem Carriers", hint: "Van" },
+  { value: "north-fork", label: "North Fork Freight", hint: "Flatbed" },
+  { value: "redbank", label: "Redbank Transport", hint: "Flatbed · van" },
+];
+const TRAILERS = [
+  { value: "flatbed", label: "Flatbed" },
+  { value: "step-deck", label: "Step deck" },
+  { value: "van", label: "Van" },
+];
+
+/** A dropdown or a picker opened inside a pop-up opens above it (the layer order: pop-up, then menus). */
+function PickersInDialog() {
+  const [carrier, setCarrier] = React.useState<string | null>(null);
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Book a carrier</Button>
+      </DialogTrigger>
+      <DialogContent size="sm">
+        <DialogHeader>
+          <DialogTitle>Book a carrier</DialogTitle>
+        </DialogHeader>
+        <DialogBody className="flex flex-col gap-4">
+          <Field label="Carrier">
+            <Combobox options={CARRIERS} value={carrier} onChange={setCarrier} />
+          </Field>
+          <Field label="Trailer">
+            <SimpleSelect options={TRAILERS} placeholder="Choose…" />
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Cancel</Button>
+          </DialogClose>
+          <Button>Book</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export const dialogEntry: KitEntry = {
   ...meta,
   examples: [
@@ -208,6 +258,14 @@ export const dialogEntry: KitEntry = {
       title: "Floor screens",
       render: () => <FloorDemo />,
       code: `<DialogContent size="sm" floor>… <Button size="floor">Complete</Button></DialogContent>`,
+    },
+    {
+      title: "Pickers inside a pop-up open above it",
+      render: () => <PickersInDialog />,
+      code: `<DialogContent size="sm">
+  <Field label="Carrier"><Combobox options={carriers} … /></Field>
+  <Field label="Trailer"><SimpleSelect options={trailers} /></Field>   // the list opens above the pop-up
+</DialogContent>`,
     },
     {
       title: "Save your changes? on its own (leaving a page)",

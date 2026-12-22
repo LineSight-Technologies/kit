@@ -260,7 +260,8 @@ export function Catalog({ entries: extraEntries, entryId, onNavigate, bare: bare
   const visible = useMemo(
     () =>
       needle
-        ? MANIFEST.filter((m) => `${m.name} ${m.id} ${m.summary} ${m.group}`.toLowerCase().includes(needle))
+        ? MANIFEST.filter((m) => [m.name, m.id, m.summary, m.group, ...(m.keywords ?? [])]
+            .join(" ").toLowerCase().includes(needle))
         : [...MANIFEST],
     [needle],
   );

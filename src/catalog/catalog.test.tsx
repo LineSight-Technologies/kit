@@ -55,6 +55,21 @@ describe("Catalog", () => {
     expect(within(nav).queryByText("Foundations")).not.toBeInTheDocument();
   });
 
+  it("finds the agent layouts as a group and by workflow", async () => {
+    const user = userEvent.setup();
+    render(<Catalog />);
+    const search = screen.getByRole("searchbox", { name: "Search components" });
+    const nav = within(screen.getByRole("navigation", { name: "Catalog" }));
+    await user.type(search, "agent layouts");
+    expect(nav.getByText("Layouts")).toBeVisible();
+    expect(nav.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "#option-review", "#document-review", "#plan-review", "#related-decisions",
+    ]);
+    await user.clear(search);
+    await user.type(search, "RFQ");
+    expect(nav.getByRole("link", { name: "Document review" })).toHaveAttribute("href", "#document-review");
+  });
+
   it("selects the entry named in the hash and follows hash changes", async () => {
     window.location.hash = "#input";
     render(<Catalog />);

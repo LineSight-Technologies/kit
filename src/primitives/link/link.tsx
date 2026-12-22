@@ -4,6 +4,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { ExternalLink as ExternalLinkIcon } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useKitLabels } from "../../lib/labels";
 
 const focusRing =
   "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
@@ -79,6 +80,7 @@ export interface ExternalLinkProps extends Omit<React.AnchorHTMLAttributes<HTMLA
  */
 export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProps>(
   ({ hideIcon = false, className, children, href, rel, ...props }, ref) => {
+    const labels = useKitLabels();
     const inPlace = typeof href === "string" && /^(mailto|tel):/i.test(href);
     return (
       <a
@@ -91,7 +93,7 @@ export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProp
       >
         {children}
         {hideIcon || inPlace ? null : <ExternalLinkIcon aria-hidden="true" className="size-3.5 shrink-0" />}
-        {inPlace ? null : <span className="sr-only"> (opens in a new tab)</span>}
+        {inPlace ? null : <span className="sr-only"> {labels.opensInNewTab}</span>}
       </a>
     );
   },

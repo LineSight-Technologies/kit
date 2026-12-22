@@ -1,6 +1,9 @@
+"use client";
+
 import * as React from "react";
 import { cn } from "../../lib/cn";
 import { EMPTY } from "../../lib/format";
+import { useKitLabels } from "../../lib/labels";
 
 export type EmptyValueProps = Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> & {
   /** What a screen reader says instead of the dash. Default "No value". */
@@ -13,12 +16,15 @@ export type EmptyValueProps = Omit<React.HTMLAttributes<HTMLSpanElement>, "child
  * around it.
  */
 export const EmptyValue = React.forwardRef<HTMLSpanElement, EmptyValueProps>(
-  ({ className, label = "No value", ...props }, ref) => (
-    <span ref={ref} className={cn("text-fg-3", className)} {...props}>
-      <span aria-hidden="true">{EMPTY}</span>
-      <span className="sr-only">{label}</span>
-    </span>
-  ),
+  ({ className, label, ...props }, ref) => {
+    const labels = useKitLabels();
+    return (
+      <span ref={ref} className={cn("text-fg-3", className)} {...props}>
+        <span aria-hidden="true">{EMPTY}</span>
+        <span className="sr-only">{label ?? labels.noValue}</span>
+      </span>
+    );
+  },
 );
 EmptyValue.displayName = "EmptyValue";
 

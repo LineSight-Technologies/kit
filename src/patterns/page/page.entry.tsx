@@ -2,7 +2,7 @@ import { Copy, Printer, Trash2 } from "lucide-react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
 import { Button } from "../../primitives/button/button";
-import { StatusText } from "../../primitives/badge/badge";
+import { StatusText } from "../../primitives/badge/status";
 import { Count } from "../../primitives/count/count";
 import { ActionMenu } from "../../primitives/dropdown-menu/dropdown-menu";
 import { PropertyGroup, PropertyList, RecordFields } from "../detail-panel/detail-panel";

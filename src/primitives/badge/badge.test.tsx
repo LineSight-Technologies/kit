@@ -1,17 +1,8 @@
 import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  Badge,
-  StatusBadge,
-  StatusText,
-  getStatus,
-  normaliseStatus,
-  registerStatus,
-  sentenceCaseStatus,
-  statusWordTone,
-  titleCaseStatus,
-} from "./badge";
+import { Badge } from "./badge";
+import { StatusBadge, StatusText, getStatus, normaliseStatus, registerStatus, sentenceCaseStatus, statusWordTone, titleCaseStatus } from "./status";
 
 describe("Badge", () => {
   it("renders the gray pill by default: beige fill, beige hairline, gray words", () => {

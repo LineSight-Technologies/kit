@@ -34,11 +34,25 @@ export type NoticeTone = NonNullable<VariantProps<typeof noticeVariants>["tone"]
 export interface NoticeProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof noticeVariants> {
   /** One button or link at the right ("Approve", "Open WO-07006"). */
   action?: React.ReactNode;
+  /**
+   * An icon before the words, in their color. A Notice has none by default (words only); pass one only when
+   * it says something the words do not, like the lock on a step the person's role cannot take.
+   */
+  icon?: React.ReactNode;
 }
 
 /** A message on a page: "This invoice is void. It no longer counts toward the balance." */
-export const Notice = React.forwardRef<HTMLDivElement, NoticeProps>(({ tone, size, action, className, children, ...props }, ref) => (
+export const Notice = React.forwardRef<HTMLDivElement, NoticeProps>(({ tone, size, action, icon, className, children, ...props }, ref) => (
   <div ref={ref} data-tone={tone ?? "neutral"} className={cn(noticeVariants({ tone, size }), className)} {...props}>
+    {icon != null ? (
+      <span
+        aria-hidden="true"
+        data-notice-icon=""
+        className={cn("flex shrink-0", size === "floor" ? "mt-px [&>svg]:size-5" : "mt-0.5 [&>svg]:size-4")}
+      >
+        {icon}
+      </span>
+    ) : null}
     <div className="min-w-0 flex-1">{children}</div>
     {action != null ? <div className="-my-1 flex shrink-0 items-center gap-2">{action}</div> : null}
   </div>

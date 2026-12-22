@@ -8,6 +8,8 @@ export interface KitMeta {
   id: string;
   name: string;
   group: KitGroup;
+  /** Search terms for the workflows that use this entry. */
+  keywords?: readonly string[];
   /** One line. Goes into KIT.md's catalog table. */
   summary: string;
   /** When to use it and when not to, plain language, 1–3 sentences. */

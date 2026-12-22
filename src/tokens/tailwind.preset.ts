@@ -36,7 +36,15 @@ const toneBg = (name: string) => ({ DEFAULT: c(`${name}-solid`), soft: c(`${name
 /** One of the eight type sizes, with its line height. */
 const size = (name: string) => [v(`text-${name}`), { lineHeight: v(`text-${name}-lh`) }];
 
+/**
+ * Variants Tailwind v3 does not have but v4 does, which kit classes use. v3 builds in only aria-busy, checked,
+ * disabled, expanded, hidden, pressed, readonly, required and selected; without this, `aria-invalid:border-danger`
+ * on Input, Checkbox and Combobox generated nothing in a v3 app and an invalid box showed no red outline.
+ */
+export const kitAria = { invalid: 'invalid="true"' } as const;
+
 export const kitTheme = {
+  aria: kitAria,
   fontFamily: {
     sans: [v("font-sans")],
     display: [v("font-display")],

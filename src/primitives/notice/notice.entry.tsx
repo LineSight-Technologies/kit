@@ -1,5 +1,6 @@
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
+import { Lock } from "lucide-react";
 import { Button } from "../button/button";
 import { Notice, NoticeLine, ResultLine } from "./notice";
 
@@ -46,6 +47,19 @@ export const noticeEntry: KitEntry = {
       wide: true,
     },
     {
+      title: "With an icon, only when it says something the words do not",
+      render: () => (
+        <div className="flex w-full max-w-xl flex-col gap-2.5">
+          <Notice icon={<Lock />}>This run has started on SL-62. Its cuts are locked.</Notice>
+          <Notice tone="danger" size="floor" icon={<Lock />}>
+            Only a supervisor can release this hold.
+          </Notice>
+        </div>
+      ),
+      code: `<Notice icon={<Lock />}>This run has started on SL-62. Its cuts are locked.</Notice>`,
+      wide: true,
+    },
+    {
       title: "Notice line: amber, with a triangle",
       render: () => <NoticeLine>Coil M410074 is 200 lbs short of the order.</NoticeLine>,
       code: `<NoticeLine>Coil M410074 is 200 lbs short of the order.</NoticeLine>`,
@@ -73,6 +87,7 @@ export const noticeEntry: KitEntry = {
     { name: "Notice.tone", type: "'neutral' | 'warn' | 'danger' | 'success'", default: "'neutral'", description: "Red: hard stop. Amber: may go past. Gray: information. Green: a passed check only." },
     { name: "Notice.size / NoticeLine.size / ResultLine.size", type: "'md' | 'floor'", default: "'md'", description: "floor writes 16px words." },
     { name: "Notice.action", type: "ReactNode", description: "One small button or link at the right." },
+    { name: "Notice.icon", type: "ReactNode", description: "Optional, none by default: an icon before the words in their color (16px; 20px on the floor). Only when it says something the words do not, like a lock." },
     { name: "ResultLine.failed", type: "boolean", default: "false", description: "Red, no icon, role=alert. Otherwise green with a check, role=status." },
   ],
 };

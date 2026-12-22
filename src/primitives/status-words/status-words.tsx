@@ -1,7 +1,10 @@
+"use client";
+
 import * as React from "react";
 import { AlertTriangle, Ban, Check, Users, X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { toneText } from "../../lib/tone";
+import { useKitLabels } from "../../lib/labels";
 
 /*
  * Status words (Dec 20 picks). His rule, Nov 17: "use chips and badges very sparsely. i hate them".
@@ -92,6 +95,7 @@ export interface ProgressTextProps extends Omit<React.HTMLAttributes<HTMLSpanEle
  * Never a bar. With nothing to count (total 0) the words stay gray.
  */
 export const ProgressText = React.forwardRef<HTMLSpanElement, ProgressTextProps>(({ done, total, unit, className, ...props }, ref) => {
+  const labels = useKitLabels();
   const state = total <= 0 ? "none" : done >= total ? "complete" : "short";
   return (
     <span
@@ -104,7 +108,7 @@ export const ProgressText = React.forwardRef<HTMLSpanElement, ProgressTextProps>
       )}
       {...props}
     >
-      {`${done} of ${total}${unit ? ` ${unit}` : ""}`}
+      {labels.progress(done, total, unit)}
     </span>
   );
 });
@@ -156,13 +160,17 @@ export interface RefMarkerProps extends Omit<React.HTMLAttributes<HTMLSpanElemen
  * Another number for the same thing, as gray words after LineSight's number: `SO 10234 · Ref 533`.
  * Takes the size of the text around it, so it also sits after a page title.
  */
-export const RefMarker = React.forwardRef<HTMLSpanElement, RefMarkerProps>(({ value, label = "Ref", className, ...props }, ref) => (
-  <span ref={ref} className={cn("whitespace-nowrap font-normal text-fg-3", className)} {...props}>
-    {"· "}
-    {label ? `${label} ` : null}
-    {value}
-  </span>
-));
+export const RefMarker = React.forwardRef<HTMLSpanElement, RefMarkerProps>(({ value, label: labelProp, className, ...props }, ref) => {
+  const labels = useKitLabels();
+  const label = labelProp ?? labels.ref;
+  return (
+    <span ref={ref} className={cn("whitespace-nowrap font-normal text-fg-3", className)} {...props}>
+      {"· "}
+      {label ? `${label} ` : null}
+      {value}
+    </span>
+  );
+});
 RefMarker.displayName = "RefMarker";
 
 // ---------------------------------------------------------------------------------------------
@@ -184,15 +192,16 @@ export interface PresenceTextProps extends Omit<React.HTMLAttributes<HTMLSpanEle
  */
 export const PresenceText = React.forwardRef<HTMLSpanElement, PresenceTextProps>(
   ({ name, minutes = 1, mine = false, className, title, ...props }, ref) => {
+    const labels = useKitLabels();
     if (mine) {
       return (
         <span ref={ref} data-presence="mine" className={cn("whitespace-nowrap text-xs font-medium text-fg-3", className)} title={title} {...props}>
-          you
+          {labels.you}
         </span>
       );
     }
-    const time = `${Math.max(1, Math.floor(minutes))} min`;
-    const words = `${name ?? "Someone"} has this open`;
+    const time = labels.minutes(Math.max(1, Math.floor(minutes)));
+    const words = labels.hasThisOpen(name ?? labels.someone);
     return (
       <span
         ref={ref}

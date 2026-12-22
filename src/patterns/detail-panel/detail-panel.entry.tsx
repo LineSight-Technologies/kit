@@ -2,7 +2,7 @@ import * as React from "react";
 import { Wrench } from "lucide-react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
-import { StatusText } from "../../primitives/badge/badge";
+import { StatusText } from "../../primitives/badge/status";
 import { Count } from "../../primitives/count/count";
 import { TextLink } from "../../primitives/link/link";
 import { DetailPanel, Property, PropertyGroup, PropertyList, RecordFields, Timeline, type TimelineEntry } from "./detail-panel";

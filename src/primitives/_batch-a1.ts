@@ -1,6 +1,7 @@
 // Batch A1 barrel: button, icon-button, badge, avatar, separator, skeleton, spinner, kbd, tooltip.
 export * from "./avatar/avatar";
 export * from "./badge/badge";
+export * from "./badge/status";
 export * from "./button/button";
 export * from "./icon-button/icon-button";
 export * from "./kbd/kbd";

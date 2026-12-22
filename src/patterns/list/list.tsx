@@ -7,6 +7,7 @@ import { cn } from "../../lib/cn";
 import { Button } from "../../primitives/button/button";
 import { SkeletonRow } from "../../primitives/skeleton/skeleton";
 import { EmptyState } from "../empty-state/empty-state";
+import { useKitLabels } from "../../lib/labels";
 
 /* ------------------------------------------------------------------------------------------------ */
 /* List                                                                                              */
@@ -28,6 +29,7 @@ export interface ListProps extends React.HTMLAttributes<HTMLUListElement> {
 export const List = React.forwardRef<HTMLUListElement, ListProps>(
   ({ className, divided = true, loading = false, empty, children, ...props }, ref) => {
     const count = React.Children.toArray(children).filter(Boolean).length;
+    const labels = useKitLabels();
     const isEmpty = !loading && count === 0;
 
     return (
@@ -49,7 +51,7 @@ export const List = React.forwardRef<HTMLUListElement, ListProps>(
             </li>
           ))
         ) : isEmpty ? (
-          <li className="py-6">{empty ?? <EmptyState title="Nothing here yet" size="sm" />}</li>
+          <li className="py-6">{empty ?? <EmptyState title={labels.nothingHere} size="sm" />}</li>
         ) : (
           children
         )}
@@ -183,17 +185,18 @@ export interface RowCountProps extends React.HTMLAttributes<HTMLDivElement> {
  * when there are more, a small white "Load more" at the right. DataTable draws it for you.
  */
 export const RowCount = React.forwardRef<HTMLDivElement, RowCountProps>(
-  ({ shown, total, noun = "row", onLoadMore, loading = false, size = "desk", className, ...props }, ref) => (
-    <div ref={ref} data-row-count="" className={cn("flex min-h-8 items-center justify-between gap-3", className)} {...props}>
-      <span className="text-xs tabular-nums text-fg-3">
-        {shown.toLocaleString("en-US")} of {total.toLocaleString("en-US")} {total === 1 ? noun : `${noun}s`}
-      </span>
-      {onLoadMore && shown < total ? (
-        <Button variant="outline" size={size === "floor" ? "floor" : "sm"} onClick={onLoadMore} loading={loading} loadingText="Loading…">
-          Load more
-        </Button>
-      ) : null}
-    </div>
-  ),
+  ({ shown, total, noun, onLoadMore, loading = false, size = "desk", className, ...props }, ref) => {
+    const labels = useKitLabels();
+    return (
+      <div ref={ref} data-row-count="" className={cn("flex min-h-8 items-center justify-between gap-3", className)} {...props}>
+        <span className="text-xs tabular-nums text-fg-3">{labels.rowCount(shown, total, noun)}</span>
+        {onLoadMore && shown < total ? (
+          <Button variant="outline" size={size === "floor" ? "floor" : "sm"} onClick={onLoadMore} loading={loading} loadingText={labels.loadingMore}>
+            {labels.loadMore}
+          </Button>
+        ) : null}
+      </div>
+    );
+  },
 );
 RowCount.displayName = "RowCount";

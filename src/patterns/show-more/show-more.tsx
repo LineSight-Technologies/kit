@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useKitLabels } from "../../lib/labels";
 
 const clampClassName = { 2: "line-clamp-2", 3: "line-clamp-3", 4: "line-clamp-4", 5: "line-clamp-5", 6: "line-clamp-6" } as const;
 
@@ -18,7 +19,8 @@ export interface ShowMoreProps extends React.HTMLAttributes<HTMLDivElement> {
  * only when the text is longer than the lines it is given. Line breaks in the text are kept.
  */
 export const ShowMore = React.forwardRef<HTMLDivElement, ShowMoreProps>(
-  ({ lines = 3, moreLabel = "Show more", lessLabel = "Show less", className, children, ...props }, ref) => {
+  ({ lines = 3, moreLabel, lessLabel, className, children, ...props }, ref) => {
+    const labels = useKitLabels();
     const textRef = React.useRef<HTMLDivElement>(null);
     const [expanded, setExpanded] = React.useState(false);
     const [overflows, setOverflows] = React.useState(false);
@@ -51,7 +53,7 @@ export const ShowMore = React.forwardRef<HTMLDivElement, ShowMoreProps>(
             onClick={() => setExpanded((v) => !v)}
             className="mt-1 rounded-sm text-xs font-medium text-link outline-none hover:text-link-hover hover:underline focus-visible:ring-2 focus-visible:ring-focus"
           >
-            {expanded ? lessLabel : moreLabel}
+            {expanded ? (lessLabel ?? labels.showLess) : (moreLabel ?? labels.showMore)}
           </button>
         ) : null}
       </div>

@@ -23,11 +23,11 @@ const GAPS = [
 
 const LAYERS = [
   { cls: "z-sticky", value: "10", use: "sticky table headers, form action bars" },
-  { cls: "z-dropdown", value: "40", use: "menus, popovers, selects" },
-  { cls: "z-sheet", value: "50", use: "side sheets" },
-  { cls: "z-dialog", value: "60", use: "dialogs" },
-  { cls: "z-toast", value: "70", use: "toasts" },
-  { cls: "z-tooltip", value: "80", use: "tooltips" },
+  { cls: "z-sheet", value: "50", use: "side sheets, the chat column on a phone" },
+  { cls: "z-dialog", value: "60", use: "dialogs, the search window" },
+  { cls: "z-dropdown", value: "70", use: "menus, popovers, selects, pickers: above a pop-up they open from" },
+  { cls: "z-toast", value: "80", use: "error messages" },
+  { cls: "z-tooltip", value: "90", use: "tooltips" },
 ];
 
 const MONO = "font-mono text-xs"; // lint-classes-ignore

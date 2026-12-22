@@ -56,6 +56,17 @@ describe("numbers and money", () => {
     expect(formatGauge(n)).toBe(EMPTY);
   });
 
+  it("never prints a lone minus: zero is zero however it was reached", () => {
+    expect(formatMoney(-0)).toBe("$0.00");
+    expect(formatMoney(-0.0001)).toBe("$0.00");
+    expect(formatMoney(-0.4, { whole: true })).toBe("$0");
+    expect(formatMoney(-0.01)).toBe("-$0.01");
+    expect(formatUnitPrice(-0.00001, "lb")).toBe("$0.0000/lb");
+    expect(formatNumber(-0.2)).toBe("0");
+    expect(formatPercent(-0.04)).toBe("0.0%");
+    expect(formatPercent(-0.05)).toBe("-0.1%");
+  });
+
   it("EMPTY is the long dash", () => {
     expect(EMPTY).toBe("—");
   });

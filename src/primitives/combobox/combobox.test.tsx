@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, useState } from "react";
 import { Field } from "../field/field";
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from "../dialog/dialog";
 import { Combobox, type ComboboxOption } from "./combobox";
 
 const options: ComboboxOption[] = [
@@ -225,5 +226,34 @@ describe("Combobox", () => {
   it("defaults to the ERP words", () => {
     render(<Combobox options={options} aria-label="c" />);
     expect(screen.getByRole("combobox")).toHaveTextContent("Choose…");
+  });
+});
+
+describe("Combobox inside a pop-up", () => {
+  it("keeps focus in its search line, so typing searches", async () => {
+    const user = userEvent.setup();
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Book a carrier</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <Single />
+          </DialogBody>
+        </DialogContent>
+      </Dialog>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Customer" }));
+    const search = await screen.findByPlaceholderText("Search…");
+    await waitFor(() => expect(search).toHaveFocus());
+    await user.keyboard("blue");
+    expect(search).toHaveValue("blue");
+    expect(screen.getByRole("option", { name: /Blue Ridge Steel/ })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Apex Metals/ })).not.toBeInTheDocument();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("combobox", { name: "Customer" })).toHaveTextContent("Blue Ridge Steel");
+    // The pop-up is still open.
+    expect(screen.getByRole("dialog", { name: "Book a carrier" })).toBeInTheDocument();
   });
 });

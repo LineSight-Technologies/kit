@@ -4,7 +4,7 @@ import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
 import { Checkbox } from "../../primitives/checkbox/checkbox";
 import { ActionMenu } from "../../primitives/dropdown-menu/dropdown-menu";
-import { StatusBadge } from "../../primitives/badge/badge";
+import { StatusBadge } from "../../primitives/badge/status";
 import { List, ListRow, RowCount } from "./list";
 
 const meta = MANIFEST.find((m) => m.id === "list")!;

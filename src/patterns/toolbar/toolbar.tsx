@@ -9,6 +9,7 @@ import { Input, type InputProps } from "../../primitives/input/input";
 import { IconButton } from "../../primitives/icon-button/icon-button";
 import { Kbd } from "../../primitives/kbd/kbd";
 import { Popover, PopoverContent, PopoverTrigger, type PopoverContentProps } from "../../primitives/popover/popover";
+import { useKitLabels } from "../../lib/labels";
 
 const focusRing =
   "outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
@@ -69,22 +70,25 @@ export interface FiltersButtonProps extends Omit<ButtonProps, "children" | "vari
 
 /** Small white "Filters" button with the sliders icon. Opens and closes the filter panel at the left of the list. */
 export const FiltersButton = React.forwardRef<HTMLButtonElement, FiltersButtonProps>(
-  ({ count = 0, open, size = "sm", children = "Filters", className, ...props }, ref) => (
-    <Button
-      ref={ref}
-      variant="outline"
-      size={size}
-      aria-expanded={open}
-      aria-pressed={open}
-      data-state={open ? "open" : "closed"}
-      leadingIcon={<SlidersHorizontal />}
-      className={cn(open && "bg-surface-2", className)}
-      {...props}
-    >
-      {children}
-      {count > 0 ? <span className="tabular-nums">({count})</span> : null}
-    </Button>
-  ),
+  ({ count = 0, open, size = "sm", children, className, ...props }, ref) => {
+    const labels = useKitLabels();
+    return (
+      <Button
+        ref={ref}
+        variant="outline"
+        size={size}
+        aria-expanded={open}
+        aria-pressed={open}
+        data-state={open ? "open" : "closed"}
+        leadingIcon={<SlidersHorizontal />}
+        className={cn(open && "bg-surface-2", className)}
+        {...props}
+      >
+        {children ?? labels.filters}
+        {count > 0 ? <span className="tabular-nums">({count})</span> : null}
+      </Button>
+    );
+  },
 );
 FiltersButton.displayName = "FiltersButton";
 
@@ -98,7 +102,8 @@ export interface ExportButtonProps extends Omit<ButtonProps, "variant" | "onClic
  * the columns and rows the person sees. The file itself is the app's job (the ERP posts to its xlsx export).
  */
 export const ExportButton = React.forwardRef<HTMLButtonElement, ExportButtonProps>(
-  ({ onExport, size = "sm", children = "Export to Excel", loading, loadingText = "Exporting…", ...props }, ref) => {
+  ({ onExport, size = "sm", children, loading, loadingText, ...props }, ref) => {
+    const labels = useKitLabels();
     const [busy, setBusy] = React.useState(false);
     const alive = React.useRef(true);
     React.useEffect(
@@ -114,7 +119,7 @@ export const ExportButton = React.forwardRef<HTMLButtonElement, ExportButtonProp
         size={size}
         leadingIcon={<Download />}
         loading={loading || busy}
-        loadingText={loadingText}
+        loadingText={loadingText ?? labels.exporting}
         onClick={async () => {
           const result = onExport();
           if (!result || typeof (result as Promise<unknown>).then !== "function") return;
@@ -127,7 +132,7 @@ export const ExportButton = React.forwardRef<HTMLButtonElement, ExportButtonProp
         }}
         {...props}
       >
-        {children}
+        {children ?? labels.exportToExcel}
       </Button>
     );
   },
@@ -169,9 +174,10 @@ export interface SearchInputProps extends Omit<InputProps, "value" | "onChange" 
  */
 export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
   (
-    { value, onChange, onDebouncedChange, debounceMs = 250, shortcut = false, placeholder = "Search", className, onFocus, onBlur, ...props },
+    { value, onChange, onDebouncedChange, debounceMs = 250, shortcut = false, placeholder, className, onFocus, onBlur, ...props },
     ref,
   ) => {
+    const labels = useKitLabels();
     const inputRef = React.useRef<HTMLInputElement>(null);
     const [focused, setFocused] = React.useState(false);
     const mounted = React.useRef(false);
@@ -206,7 +212,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         ref={mergeRefs(ref, inputRef)}
         type="search"
         role="searchbox"
-        placeholder={placeholder}
+        placeholder={placeholder ?? labels.search}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onFocus={(e) => {
@@ -222,7 +228,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           value ? (
             <button
               type="button"
-              aria-label="Clear search"
+              aria-label={labels.clearSearch}
               onClick={() => {
                 onChange("");
                 inputRef.current?.focus();
@@ -289,6 +295,7 @@ export interface FilterChipProps extends Omit<React.ButtonHTMLAttributes<HTMLBut
  */
 export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
   ({ label, value, active, icon, trailing, onRemove, asChild = false, size = "md", className, disabled, children, type, ...props }, ref) => {
+    const labels = useKitLabels();
     const isActive = active ?? value != null;
     const inner = (
       <>
@@ -333,7 +340,7 @@ export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
           </Comp>
           <button
             type="button"
-            aria-label={`Remove ${typeof label === "string" ? label : "filter"}`}
+            aria-label={typeof label === "string" ? labels.removeNamed(label) : labels.removeFilter}
             onClick={onRemove}
             disabled={disabled}
             className={cn(
@@ -439,30 +446,33 @@ export interface ViewToggleProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 }
 
 export const ViewToggle = React.forwardRef<HTMLDivElement, ViewToggleProps>(
-  ({ options, value, onChange, label = "View", className, ...props }, ref) => (
-    <div ref={ref} role="group" aria-label={label} className={cn("inline-flex shrink-0 items-center gap-0.5 rounded-md bg-surface-3 p-0.5", className)} {...props}>
-      {options.map((opt) => {
-        const selected = opt.value === value;
-        return (
-          <IconButton
-            key={opt.value}
-            size="sm"
-            variant="ghost"
-            label={opt.label}
-            aria-pressed={selected}
-            data-state={selected ? "on" : "off"}
-            onClick={() => onChange(opt.value)}
-            className={cn(
-              "rounded-sm focus-visible:ring-offset-surface-3",
-              selected ? "bg-surface-card text-fg shadow-ls-1 hover:bg-surface-card" : "text-fg-2 hover:bg-surface-3 hover:text-fg",
-            )}
-          >
-            {opt.icon}
-          </IconButton>
-        );
-      })}
-    </div>
-  ),
+  ({ options, value, onChange, label, className, ...props }, ref) => {
+    const labels = useKitLabels();
+    return (
+      <div ref={ref} role="group" aria-label={label ?? labels.view} className={cn("inline-flex shrink-0 items-center gap-0.5 rounded-md bg-surface-3 p-0.5", className)} {...props}>
+        {options.map((opt) => {
+          const selected = opt.value === value;
+          return (
+            <IconButton
+              key={opt.value}
+              size="sm"
+              variant="ghost"
+              label={opt.label}
+              aria-pressed={selected}
+              data-state={selected ? "on" : "off"}
+              onClick={() => onChange(opt.value)}
+              className={cn(
+                "rounded-sm focus-visible:ring-offset-surface-3",
+                selected ? "bg-surface-card text-fg shadow-ls-1 hover:bg-surface-card" : "text-fg-2 hover:bg-surface-3 hover:text-fg",
+              )}
+            >
+              {opt.icon}
+            </IconButton>
+          );
+        })}
+      </div>
+    );
+  },
 );
 ViewToggle.displayName = "ViewToggle";
 
@@ -486,12 +496,13 @@ export interface BulkBarProps extends React.HTMLAttributes<HTMLDivElement> {
  * dark bar (the props are unchanged). DataTable draws it under the list through `renderBulkBar`.
  */
 export const BulkBar = React.forwardRef<HTMLDivElement, BulkBarProps>(({ count, label, actions, onClear, className, ...props }, ref) => {
+  const labels = useKitLabels();
   if (count <= 0) return null;
   return (
     <div
       ref={ref}
       role="region"
-      aria-label="Selection"
+      aria-label={labels.selection}
       className={cn(
         "sticky bottom-4 z-sticky flex w-full flex-wrap items-center gap-3 rounded-lg border border-line bg-surface-card px-4 py-2.5 text-sm text-fg shadow-ls-3 animate-ls-slide-in-up",
         className,
@@ -499,10 +510,10 @@ export const BulkBar = React.forwardRef<HTMLDivElement, BulkBarProps>(({ count, 
       {...props}
     >
       <span aria-live="polite" className="min-w-0 flex-1 truncate font-medium tabular-nums">
-        {label ?? `${count.toLocaleString("en-US")} selected`}
+        {label ?? labels.selected(count)}
       </span>
-      <Button variant="ghost" size="sm" leadingIcon={<X />} onClick={onClear} aria-label="Clear selection">
-        Clear
+      <Button variant="ghost" size="sm" leadingIcon={<X />} onClick={onClear} aria-label={labels.clearSelection}>
+        {labels.clear}
       </Button>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

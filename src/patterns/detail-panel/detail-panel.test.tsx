@@ -1,7 +1,7 @@
 import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StatusBadge } from "../../primitives/badge/badge";
+import { StatusBadge } from "../../primitives/badge/status";
 import { DetailPanel, Property, PropertyGroup, PropertyList, RecordFields, Timeline, TimelineItem } from "./detail-panel";
 
 const NOW = new Date("2026-03-10T12:00:00");

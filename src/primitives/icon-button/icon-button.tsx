@@ -7,6 +7,7 @@ import { cn } from "../../lib/cn";
 import { buttonBaseClassName, buttonToneClassNames } from "../button/button";
 import { Spinner } from "../spinner/spinner";
 import { Tooltip, type TooltipProps } from "../tooltip/tooltip";
+import { useKitLabels } from "../../lib/labels";
 
 /**
  * Dec 20 pick: a 16px gray icon in a 32px square with no border; a light beige square shows when pointed
@@ -67,6 +68,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
     },
     ref,
   ) => {
+    const labels = useKitLabels();
     const classes = cn(iconButtonVariants({ variant, size }), loading && "disabled:opacity-100", className);
 
     const control = asChild ? (
@@ -84,7 +86,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         data-loading={loading || undefined}
         {...props}
       >
-        {loading ? <Spinner size={size === "floor" ? "floor" : "md"} label="Working" /> : children}
+        {loading ? <Spinner size={size === "floor" ? "floor" : "md"} label={labels.working} /> : children}
       </button>
     );
 

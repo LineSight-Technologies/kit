@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useKitLabels } from "../../lib/labels";
 
 /** Either side keeps at least this share of the width. */
 const MIN = 20;
@@ -38,6 +39,7 @@ export interface SplitPaneProps extends Omit<React.HTMLAttributes<HTMLDivElement
 export const SplitPane = React.forwardRef<HTMLDivElement, SplitPaneProps>(
   ({ left, right, label, storageKey, defaultSplit = 50, className, style, ...props }, ref) => {
     const box = React.useRef<HTMLDivElement | null>(null);
+    const labels = useKitLabels();
     const [at, setAt] = React.useState(() => clamp(defaultSplit));
     const drag = React.useRef<{ id: number; offset: number; frame: number; start: number } | null>(null);
 
@@ -92,7 +94,7 @@ export const SplitPane = React.forwardRef<HTMLDivElement, SplitPaneProps>(
           aria-valuemin={MIN}
           aria-valuemax={MAX}
           aria-valuenow={Math.round(at)}
-          title="Drag to make one side wider. Double-click for half each."
+          title={labels.resizeHint}
           tabIndex={0}
           className="group relative hidden h-full cursor-col-resize touch-none select-none outline-none md:block"
           onPointerDown={(e) => {
