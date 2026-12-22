@@ -1,8 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { QuoteDocument, type QuoteDocumentProps } from "./quote-document";
 import { ReviewSection } from "../review-section";
 import "./document-review.css";
+
+export { QuoteHeading, QuoteRequest, QuoteSummary, type QuoteLine } from "./quote-document";
+export { ReviewSection };
 
 type Common = {
   action?: ReactNode;
@@ -10,14 +14,15 @@ type Common = {
   footer?: ReactNode;
 };
 
-export type DocumentReviewProps = Common & (
-  | { variant: "order"; title: string; facts: ReactNode; linesTitle: ReactNode; lines: ReactNode }
-  | { variant: "bill"; title: ReactNode; references?: ReactNode; coding: ReactNode; comparison: ReactNode; original: ReactNode; sourceLink: ReactNode }
-);
+export type DocumentReviewProps =
+  | ({ variant: "quote" } & QuoteDocumentProps)
+  | (Common & { variant: "order"; title: string; facts: ReactNode; linesTitle: ReactNode; lines: ReactNode })
+  | (Common & { variant: "bill"; title: ReactNode; references?: ReactNode; coding: ReactNode; comparison: ReactNode; original: ReactNode; sourceLink: ReactNode });
 
 /** Hosts supply live fields, validation and commands. A bill's original is
  * permanent evidence, independent of the optional Related Decisions list. */
 export function DocumentReview(props: DocumentReviewProps) {
+  if (props.variant === "quote") return <QuoteDocument {...props} />;
   const { title, action, issues, footer } = props;
   if (props.variant === "bill") {
     return (

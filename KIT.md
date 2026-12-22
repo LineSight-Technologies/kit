@@ -46,6 +46,11 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 Choose the layout by the decision the reviewer needs to make. Open the live examples in Layouts.
 Import from `@linesight/kit/option-review`, `@linesight/kit/document-review`, `@linesight/kit/plan-review` or `@linesight/kit/related-decisions`.
 
+- For a quote, use `DocumentReview` with `variant="quote"`. Supply `QuoteHeading` with `QuoteRequest`,
+  the column labels and keyed lines. Put the editor, issue and expandable evidence on their line.
+  Pass recipients, the formatted total and permitted actions to `QuoteSummary`. Omit the suggested
+  column for a sent quote. Keep internal cost evidence out of the customer reply.
+  Try **Document review → Quoting** for an example with purchasing, production and scheduling.
 - For orders and bills, start at **Document review**. Use `DocumentReview` with `order` for facts,
   checks and editable lines, or `bill` for coding, comparison, actions and a persistent original.
   Use `DocumentActions` for commands and an optional total. Pass formatted values and mismatch
@@ -259,7 +264,7 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | Component | Use it for | When |
 |---|---|---|
 | Option review | Review requirements and choose among offers. Supports selection, managed lots and a table with row actions. | Use for a choice between options, such as supplier offers or freight rates. Keep the requirements, alternatives and next action together. These examples use sample records and make no changes. |
-| Document review | Check an order against the customer’s email or compare a proposed bill with the original invoice. | Use for a record with editable details, line items and a source. The examples use sample data. Edits stay on this page. |
+| Document review | Price a quote, check a sales order against an email or compare a bill with the original invoice. | Use for a record with editable details, line items and a source. The examples use sample data. Edits stay on this page. |
 | Plan review | Check a production plan or see how a scheduling change affects other work orders. | Use when a reviewer checks a proposed plan before saving it. Try a rush order or open the work order confirmation. The samples make no changes to production. |
 | Related Decisions | Open a linked review without losing the selected lot or edits to the order. | Use one sidebar for the active review. Try a different lot, open Sales order, then return to the purchase. This example uses sample data. |
 

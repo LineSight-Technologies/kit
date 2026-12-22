@@ -41,3 +41,31 @@ describe("Document review", () => {
     expect(container.textContent).toMatch(/Account 2100Source.*Missing—Review creditOriginal credit/);
   });
 });
+
+it("keeps quote details under the correct line as the suggested column changes", async () => {
+  const user = userEvent.setup();
+  const columns = { material: "Material", dimensions: "Size", weight: "Weight", price: "Price", total: "Amount" };
+  const line = { id: "one", number: 1, material: "HDG", dimensions: "12″", weight: "20,000 lbs", price: "$0.55", total: "$11,000" };
+  const second = { ...line, id: "two", number: 2, material: "HRPO", suggested: "$0.4080",
+    issue: "Price below cost", editor: <input aria-label="Line price" />,
+    evidence: { id: "cost-2", content: "Landed cost" } };
+  const view = (editable: boolean) => (
+    <DocumentReview variant="quote" linesLabel="Quote lines" header="Quote QT-00031"
+      columns={editable ? { ...columns, suggested: "Suggested" } : columns}
+      lines={editable ? [line, second] : [line, { ...second, issue: null, editor: null }]}
+      footer="Quote total" />
+  );
+  const { rerender } = render(view(true));
+  const groups = screen.getAllByRole("rowgroup");
+  expect(within(groups[1]!).queryByText("Landed cost")).toBeNull();
+  expect(within(groups[2]!).getByText("Landed cost")).toHaveAttribute("colspan", "6");
+  expect(screen.getByText("Price below cost")).toHaveAttribute("colspan", "6");
+  await user.type(screen.getByRole("textbox"), "0.55");
+  rerender(view(true));
+  expect(screen.getByRole("textbox")).toHaveValue("0.55");
+  rerender(view(false));
+  expect(screen.getAllByRole("columnheader")).toHaveLength(5);
+  expect(screen.getByText("Landed cost")).toHaveAttribute("colspan", "5");
+  expect(screen.queryByText("$0.4080")).toBeNull();
+  expect(screen.queryByRole("textbox")).toBeNull();
+});

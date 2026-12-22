@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { QuoteExample } from "./quote-example";
 import { Pencil } from "lucide-react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
@@ -125,6 +126,11 @@ function Payables() {
 export const documentReviewEntry: KitEntry = {
   ...MANIFEST.find(entry => entry.id === "document-review")!,
   examples: [
+    { title: "Quoting", render: () => <QuoteExample />,
+      code: `<DocumentReview variant="quote" header={requestAndTerms}
+  linesLabel={title} columns={columns} lines={lines}
+  footer={<QuoteSummary recipients={recipients} label={totalLabel}
+    amount={formattedTotal}>{actions}</QuoteSummary>} />` },
     { title: "Sales order", render: () => <ReviewPage heading={<h3 className="mb-5 font-display text-2xl">Review sales order from North Shore Fabrication</h3>}><SalesDocument /></ReviewPage>,
       code: `<ReviewBody sourceLayout="order" source={thread}>
   <DocumentReview variant="order" title="Order details"
@@ -138,7 +144,10 @@ export const documentReviewEntry: KitEntry = {
   footer={actions} sourceLink={jumpToInvoice} original={invoice} />` },
   ],
   props: [
-    { name: "DocumentReview", type: "order | bill", description: "Place details, editable rows, checks and actions in order. A bill keeps the original beside the proposal or below it on narrow screens." },
+    { name: "DocumentReview", type: "order | bill | quote", description: "Place details, editable rows, checks and actions in order. A bill keeps the original beside the proposal or below it on narrow screens." },
+    { name: "QuoteHeading", type: "title, request, children", description: "Pass the customer email in QuoteRequest. Keep delivery, dates and editable terms in the facts." },
+    { name: "QuoteLine", type: "material, dimensions, weight, suggested?, price, total", description: "Supply a stable id and number. Omit the suggested column on a read-only quote. Add issue, editor and evidence to the affected line." },
+    { name: "QuoteSummary", type: "recipients, label, amount, children", description: "Show the actual recipients and total or partial subtotal. The owner supplies the authorized actions." },
     { name: "DocumentLine", type: "number, title, detail, action, facts, children", description: "Use the action for the line editor. Keep related issues and additional fields with their line." },
     { name: "DocumentComparison", type: "columns, rows", description: "The owner supplies all amounts and flags differences. Only the actual and difference cells receive emphasis." },
     { name: "DocumentActions", type: "value, note, children", description: "Include an optional total or note beside the actions the current reviewer can use." },

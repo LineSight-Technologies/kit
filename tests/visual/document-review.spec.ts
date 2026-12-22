@@ -53,3 +53,48 @@ for (const width of [390, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
+
+for (const width of [390, 1024, 1440]) {
+  test(`document-review keeps quote edits and planned lots legible at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/#document-review");
+    const quote = page.locator('[data-stage="Quoting"]');
+    const price = quote.getByLabel("Your price for line 1");
+    const reply = quote.getByRole("button", { name: "Review reply" });
+    await expect(reply).toBeDisabled();
+    await price.fill("0.20");
+    await expect(quote.getByRole("alert")).toContainText("$6,800");
+    await expect(reply).toBeDisabled();
+    await quote.getByRole("button", { name: "Reset" }).click();
+    await expect(price).toHaveValue("0.408");
+    await quote.locator("summary").click();
+    await quote.getByRole("button", { name: "Costs and past sales" }).click();
+    await price.fill("0.55");
+    for (const [key, marker] of [["supplier", ".offer-list"], ["production", "[data-production-coil]"], ["scheduling", ".suggestion-slot"]] as const) {
+      const option = quote.locator(`[data-dependency="${key}"]`);
+      if (!(await option.isVisible())) await quote.locator("[data-rail-toggle]").click();
+      await option.click();
+      await expect(quote.locator(marker)).toBeVisible();
+      if (key === "supplier") {
+        const lots = quote.getByRole("listitem");
+        await expect(lots).toHaveCount(2);
+        const widths = await lots.first().locator(":scope > span:not(.lot-status)").evaluateAll(
+          cells => cells.map(cell => cell.getBoundingClientRect().width)
+        );
+        expect(widths).toHaveLength(5);
+        expect(Math.min(...widths)).toBeGreaterThan(72);
+      }
+      await quote.getByRole("button", { name: "Return to QT-00031" }).click();
+      await expect(price).toHaveValue("0.55");
+      await expect(quote.locator("details")).toHaveAttribute("open", "");
+      await expect(quote.locator(".rfq-evidence")).toContainText("Landed cost");
+      await expect(quote.locator("[data-rfq-total]")).toContainText("$11,000.00");
+    }
+    await reply.click();
+    await expect(page.getByRole("dialog")).toContainText("$11,000.00");
+    await expect(page.getByRole("dialog")).not.toContainText("Landed cost");
+    await page.keyboard.press("Escape");
+    await expect(reply).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
