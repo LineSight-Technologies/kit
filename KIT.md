@@ -22,11 +22,11 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 | You need | Use |
 |---|---|
 | An agent review | Start in [Layouts](#layouts). Use Option review for choices, Document review for records and Plan review for production or scheduling. Add Related Decisions for linked reviews. |
-| A list of records | `Page width="full"` + `PageHeader` (one-row band, `area`) + `Toolbar` + `DataTable` |
-| One record | `Page width="record"` + `PageHeader` (`back`, `path`, `actions`) + `RecordFields` of `PropertyGroup`s (the sales order layout), then cards and `Timeline` |
+| A list of records | `RecordList` with page actions, optional summary and views, and one `DataTable` that owns its toolbar and row actions |
+| One record | `RecordDetail` with header, `RecordFields` of `PropertyGroup`s, optional related facts, lines and activity |
 | A record's own status | `StatusText muted={false}` as the first field of the top group |
 | Peek at a record without leaving the list | `RecordLink` → `RecordDialog` (with "Open full page"). Never a side panel |
-| Create or edit | Create: `Page width="record"` + `FormSection` named groups + `FormActions sticky` with `stillNeeded`. Edit: in place, from the group's Edit. Short forms: `Dialog` |
+| Create or edit | Use `RecordForm` with `FormSection` groups and `FormActions` for a full page. Keep inline edits in their group and short forms in a `Dialog`. |
 | Confirm something destructive or irreversible | `ConfirmDialog` (or `useConfirm()`): the same pop-up, red yes for delete/void/cancel, amber to go past a warning |
 | Show what an action did | `ResultLine` beside the button. Never a success toast |
 | A message on a page or in a pop-up | `Notice` (box) or `NoticeLine` (one line): red stop, amber may go past, gray info, green passed check |
@@ -43,6 +43,17 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 | A floor or scanner screen | The same pieces with `size="floor"` (48px, 16px text, 20px icons) or `floor-lg` (56px) |
 
 ## Layouts
+
+For lists, record details and forms, start with `RecordList`, `RecordDetail` and `RecordForm`.
+Import them from `@linesight/kit/record-list`, `@linesight/kit/record-detail` and `@linesight/kit/record-form`, respectively.
+Pass the title, path and actions in `header`. These layouts use the comfortable `PageHeader` band
+with a 38px display title, 28px vertical padding and 40px to the next group. On phones the
+title is 28px, the padding is 20px and the first group follows after 32px. Actions wrap
+below the title. Leave the space between the header and the next group to the layout.
+
+For space-sensitive work such as a production schedule, use `header={{ title, density: "compact" }}`.
+When the router supplies a header element, use `<PageHeader density="comfortable" … />` for full pages.
+Standalone headers default to compact. Plain headers inside dialogs stay compact.
 
 Choose the layout by the decision the reviewer needs to make. Open the live examples in Layouts.
 Import from `@linesight/kit/option-review`, `@linesight/kit/document-review`, `@linesight/kit/plan-review` or `@linesight/kit/related-decisions`.
@@ -287,5 +298,8 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | Document review | Price a quote, check a sales order against an email or compare a bill with the original invoice. | Use for a record with editable details, line items and a source. The examples use sample data. Edits stay on this page. |
 | Plan review | Check a production plan or see how a scheduling change affects other work orders. | Use when a reviewer checks a proposed plan before saving it. Try a rush order or open the work order confirmation. The samples make no changes to production. |
 | Related Decisions | Open a linked review without losing the selected lot or edits to the order. | Use one sidebar for the active review. Try a different lot, open Sales order, then return to the purchase. This example uses sample data. |
+| Record list | Records, filters and actions from the whole page down to individual lines. | Start with one table. Add measures, tabs and selection where the workflow requires them. Try selecting lines from different vendors. Receiving and export only open sample previews. |
+| Record detail | Record identity, grouped facts, linked lines and history. | Use for one record with its existing actions. Try editing terms or opening a linked order. Changes stay in this example. |
+| Create and edit | A record editor with grouped fields, optional lines and a single save path. | Use for a new or existing record. Enter a name and code. The first save fails on purpose so you can retry with your entries intact. No vendor is created outside the example. |
 
 <!-- catalog:end -->

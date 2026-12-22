@@ -22,3 +22,6 @@ export * from "./layouts/option-review/option-review";
 export * from "./layouts/document-review/document-review";
 export * from "./layouts/plan-review/plan-review";
 export * from "./layouts/related-decisions/related-decisions";
+export * from "./layouts/record-list/record-list";
+export * from "./layouts/record-detail/record-detail";
+export * from "./layouts/record-form/record-form";

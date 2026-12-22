@@ -143,18 +143,18 @@ export const pageEntry: KitEntry = {
 </Page>`,
     },
     {
-      title: "List page: full width, the one-row band",
+      title: "Full-page list with room for actions",
       wide: true,
       render: () => (
         <div className={frame}>
           <Page width="full">
-            <PageHeader title="Sales Orders" area="sales" actions={<Button>New order</Button>} />
+            <PageHeader title="Sales Orders" area="sales" density="comfortable" actions={<Button>New order</Button>} />
             <div className="h-24 rounded-lg border border-line bg-surface-card" />
           </Page>
         </div>
       ),
       code: `<Page width="full">
-  <PageHeader title="Sales Orders" area="sales" actions={<Button>New order</Button>} />
+  <PageHeader title="Sales Orders" area="sales" density="comfortable" actions={<Button>New order</Button>} />
   <Toolbar … />
   <DataTable … />
 </Page>`,
@@ -218,7 +218,13 @@ export const pageEntry: KitEntry = {
   ],
   props: [
     { name: "Page.width", type: "'default' | 'record' | 'full'", default: "'default'", description: "default: up to max-w-page (lists). record: the centered 1024px column for record and form pages. full: edge to edge." },
-    { name: "PageHeader.title", type: "ReactNode", description: "The h1, 24px display font." },
+    { name: "PageHeader.title", type: "ReactNode", description: "The page title and path share a display size." },
+    {
+      name: "PageHeader.density",
+      type: "'compact' | 'comfortable'",
+      default: "'compact'",
+      description: "Comfortable gives full pages a 38px title, a 28px title on phones and more room for actions. The three record layouts use it by default. Plain headers stay compact.",
+    },
     { name: "PageHeader.area", type: "'overview' | 'sales' | 'production' | 'materials' | 'logistics' | 'finance' | 'system'", default: "'overview'", description: "Whose paint tints the band, at 13%." },
     { name: "PageHeader.path", type: "{ label, href? }[]", description: "The list a record belongs to, before the title at the title's size: Sales Orders / SO 10234. Hidden on phones." },
     { name: "PageHeader.back", type: "{ href?, onClick?, label? }", description: "Small gray words above the band reading 'Back'. `label` is only the accessible name." },

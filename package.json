@@ -17,7 +17,12 @@
     "./document-review": "./src/layouts/document-review/document-review.tsx",
     "./plan-review": "./src/layouts/plan-review/plan-review.tsx",
     "./related-decisions": "./src/layouts/related-decisions/related-decisions.tsx",
-    "./catalog": "./src/catalog/index.ts"
+    "./catalog": "./src/catalog/index.ts",
+    "./record-list": "./src/layouts/record-list/record-list.tsx",
+    "./record-detail": "./src/layouts/record-detail/record-detail.tsx",
+    "./record-form": "./src/layouts/record-form/record-form.tsx",
+    "./page": "./src/patterns/page/page.tsx",
+    "./labels": "./src/lib/labels.tsx"
   },
   "scripts": {
     "dev": "vite --config playground/vite.config.ts",
