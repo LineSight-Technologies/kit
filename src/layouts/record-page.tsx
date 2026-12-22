@@ -35,7 +35,7 @@ export function RecordPage({
   return (
     <Page {...page} className={cn("min-w-0", insetByHost ? "p-0" : "max-sm:px-4 max-sm:py-4", className)}>
       {beforeHeader}
-      {header && "title" in header ? <PageHeader {...header} /> : header}
+      {header && "title" in header ? <PageHeader density="comfortable" {...header} /> : header}
       {notice}
       {summary}
       {children}

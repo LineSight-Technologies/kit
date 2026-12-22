@@ -154,7 +154,7 @@ function CustomerExample() {
         path: [
           {
             label: (
-              <Button variant="link" onClick={back}>
+              <Button variant="ghost" className="h-auto px-0 text-fg-3 [font:inherit] max-lg:min-h-0" onClick={back}>
                 Customers
               </Button>
             ),

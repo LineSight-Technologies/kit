@@ -74,6 +74,37 @@ describe("PageHeader", () => {
     expect(screen.getByRole("button", { name: "Ship" })).toBeInTheDocument();
   });
 
+  it("gives full-page titles, paths and actions more room without enlarging compact or plain headers", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const { container, rerender } = render(
+      <PageHeader
+        title="Lakeport Metals"
+        area="materials"
+        density="comfortable"
+        path={[{ label: "Vendors" }]}
+        actions={<button type="button" onClick={onClick}>New PO</button>}
+      />,
+    );
+    const band = () => container.querySelector("[data-band]");
+    expect(band()).toHaveClass("p-5", "sm:px-8", "sm:py-7", "gap-y-4");
+    expect(container.querySelector("header")).toHaveClass("pb-4", "sm:pb-6");
+    for (const label of [screen.getByRole("heading"), screen.getByRole("navigation")]) {
+      expect(label).toHaveClass("text-[length:var(--ls-text-3xl)]", "sm:text-[length:var(--ls-text-title-wide)]", "min-w-0");
+    }
+    const action = screen.getByRole("button", { name: "New PO" });
+    expect(action.parentElement).toHaveClass("w-full", "sm:w-auto", "flex-wrap");
+    await user.click(action);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    rerender(<PageHeader title="Work Orders" />);
+    expect(band()).toHaveClass("py-2.5", "sm:px-5");
+    expect(screen.getByRole("heading")).toHaveClass("text-2xl");
+    expect(container.querySelector("header")).not.toHaveClass("sm:pb-6");
+    rerender(<PageHeader title="Preview" density="comfortable" variant="plain" />);
+    expect(band()).not.toHaveClass("p-5");
+    expect(screen.getByRole("heading")).toHaveClass("text-2xl");
+  });
+
   it("a record's title starts with its list path, hidden on phones", () => {
     render(<PageHeader title="SO 10234" path={[{ label: "Sales Orders", href: "/sales-orders" }]} />);
     const nav = screen.getByRole("navigation", { name: "Page path" });

@@ -102,6 +102,8 @@ export interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>,
   area?: PageArea;
   /** `band`: the tinted one-row band every page opens with. `plain`: the same row without the tint (inside a pop-up). */
   variant?: "band" | "plain";
+  /** Use comfortable for a full record page. Compact keeps the existing toolbar height. */
+  density?: "compact" | "comfortable";
   /** A `TabsList` rendered under the band. */
   tabs?: React.ReactNode;
   /** Sticks to the top of the scroll area; grows a bottom hairline once content scrolls under it. */
@@ -112,14 +114,20 @@ const backClassName =
   "-ml-1 inline-flex min-h-10 w-fit items-center gap-1.5 rounded-md px-1 text-sm font-medium text-fg-2 outline-none transition-colors duration-150 hover:text-fg " +
   "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:min-h-8 sm:text-label";
 
-const titleTextClassName = "font-display text-2xl leading-tight tracking-ls-display";
-
 export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
   (
-    { title, status, badges, meta, actions, back, path, area = "overview", variant = "band", tabs, sticky = false, className, children, ...props },
+    { title, status, badges, meta, actions, back, path, area = "overview", variant = "band", density = "compact", tabs, sticky = false, className, children, ...props },
     ref,
   ) => {
     const labels = useKitLabels();
+    const comfortable = density === "comfortable" && variant === "band";
+    // Use kit title tokens directly. Tailwind 3 hosts can have a different 3xl scale.
+    const titleTextClassName = cn(
+      "font-display tracking-ls-display",
+      comfortable
+        ? "min-w-0 max-w-full [overflow-wrap:anywhere] text-[length:var(--ls-text-3xl)] sm:text-[length:var(--ls-text-title-wide)] leading-[1.1]"
+        : "text-2xl leading-tight",
+    );
     const [stuck, setStuck] = React.useState(false);
     const sentinelRef = React.useRef<HTMLDivElement>(null);
 
@@ -152,11 +160,14 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
 
     const crumbs =
       path && path.length > 0 ? (
-        <nav aria-label={labels.pagePath}
- data-page-path="" className={cn("hidden shrink-0 font-medium sm:block", titleTextClassName)}>
+        <nav
+          aria-label={labels.pagePath}
+          data-page-path=""
+          className={cn("hidden shrink-0 font-medium sm:block", titleTextClassName)}
+        >
           <ol className="flex flex-wrap items-baseline">
             {path.map((c, i) => (
-              <li key={i} className="flex items-baseline">
+              <li key={i} className={cn("flex items-baseline", comfortable && "min-w-0 max-w-full")}>
                 {c.href ? (
                   <a href={c.href} className="text-fg-3 outline-none transition-colors duration-150 hover:text-fg focus-visible:underline">
                     {c.label}
@@ -179,10 +190,13 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
         <header
           ref={ref}
           data-variant={variant}
+          data-density={comfortable ? "comfortable" : "compact"}
           data-area={variant === "band" ? area : undefined}
           data-stuck={stuck || undefined}
           className={cn(
             "flex flex-col gap-1",
+            // Page supplies 16px already. Keep 32px on phones and 40px on wider screens.
+            comfortable && !sticky && "pb-4 sm:pb-6 print:pb-0",
             sticky && "sticky top-0 z-sticky -mx-6 -mt-6 bg-surface px-6 pb-2 pt-6 transition-colors duration-150",
             sticky && stuck && !tabs && "border-b border-line",
             className,
@@ -193,16 +207,24 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
           <div
             data-band=""
             className={cn(
-              "flex flex-wrap items-center gap-x-4 gap-y-2",
-              variant === "band" && cn("rounded-lg px-4 py-2.5 sm:px-5", areaBandClassName[area]),
+              "flex flex-wrap items-center",
+              comfortable ? "gap-x-8 gap-y-4" : "gap-x-4 gap-y-2",
+              variant === "band" && cn(
+                "rounded-lg",
+                comfortable ? "p-5 sm:px-8 sm:py-7" : "px-4 py-2.5 sm:px-5",
+                areaBandClassName[area],
+              ),
             )}
           >
-            <div className="flex min-w-0 flex-col gap-0.5">
+            <div className={cn("flex min-w-0 flex-col", comfortable ? "max-w-full gap-2" : "gap-0.5")}>
               <div className="flex min-w-0 flex-wrap items-baseline">
                 {crumbs}
                 <h1 className={cn("min-w-0 font-semibold text-fg", titleTextClassName)}>{title}</h1>
                 {status || badges ? (
-                  <span data-page-status="" className="ml-3 flex items-center gap-2 self-center text-sm">
+                  <span
+                    data-page-status=""
+                    className={cn("flex items-center gap-2 self-center text-sm", comfortable ? "ms-3 min-w-0 flex-wrap" : "ml-3")}
+                  >
                     {status ? <StatusBadge status={status} /> : null}
                     {badges}
                   </span>
@@ -210,7 +232,16 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
               </div>
               {meta ? <div className="text-sm text-fg-2">{meta}</div> : null}
             </div>
-            {actions ? <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div> : null}
+            {actions ? (
+              <div
+                className={cn(
+                  "flex flex-wrap items-center gap-2",
+                  comfortable ? "w-full min-w-0 max-w-full sm:ms-auto sm:w-auto" : "ml-auto",
+                )}
+              >
+                {actions}
+              </div>
+            ) : null}
           </div>
           {children}
           {tabs ? <div className="pt-3">{tabs}</div> : null}

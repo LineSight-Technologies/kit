@@ -21,6 +21,13 @@ describe("Record layouts", () => {
     expect(screen.getByText("SK-1").parentElement).toBe(page);
   });
 
+  it.each([RecordList, RecordDetail, RecordForm])("uses comfortable headers by default and accepts compact headers", (Layout) => {
+    const { container, rerender } = render(<Layout header={{ title: "Record" }}>Body</Layout>);
+    expect(container.querySelector("header")).toHaveAttribute("data-density", "comfortable");
+    rerender(<Layout header={{ title: "Record", density: "compact" }}>Body</Layout>);
+    expect(container.querySelector("header")).toHaveAttribute("data-density", "compact");
+  });
+
   it("keeps a custom header, specialist grid and nested controls under the owner", async () => {
     const user = userEvent.setup();
     const clear = vi.fn();

@@ -44,6 +44,16 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 
 ## Layouts
 
+For lists, record details and forms, start with `RecordList`, `RecordDetail` and `RecordForm`.
+Pass the title, path and actions in `header`. These layouts use the comfortable `PageHeader` band
+with a 38px display title, 28px vertical padding and 40px to the next group. On phones the
+title is 28px, the padding is 20px and the first group follows after 32px. Actions wrap
+below the title. Leave the space between the header and the next group to the layout.
+
+For space-sensitive work such as a production schedule, use `header={{ title, density: "compact" }}`.
+When the router supplies a header element, use `<PageHeader density="comfortable" … />` for full pages.
+Standalone headers default to compact. Plain headers inside dialogs stay compact.
+
 Choose the layout by the decision the reviewer needs to make. Open the live examples in Layouts.
 Import from `@linesight/kit/option-review`, `@linesight/kit/document-review`, `@linesight/kit/plan-review` or `@linesight/kit/related-decisions`.
 

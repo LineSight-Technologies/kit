@@ -68,7 +68,7 @@ function VendorExample() {
   };
   const newVendor = <Button onClick={begin}>New vendor</Button>;
   const vendors = (
-    <Button size="sm" variant="ghost" onClick={() => setState("list")}>
+    <Button variant="ghost" className="h-auto px-0 text-fg-3 [font:inherit] max-lg:min-h-0" onClick={() => setState("list")}>
       Vendors
     </Button>
   );
