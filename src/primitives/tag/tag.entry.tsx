@@ -1,6 +1,6 @@
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
-import { StatusText } from "../badge/badge";
+import { StatusText } from "../badge/status";
 import { DeltaChip, HotTag, TollTag } from "./tag";
 
 const meta = MANIFEST.find((m) => m.id === "tag")!;
