@@ -149,3 +149,68 @@ test("scheduled and manual full suites do not scan old UI without an explicit ra
   }
   assert.equal(run(["--base", base], { GITHUB_ACTIONS: "true", GITHUB_EVENT_NAME: "schedule" }).status, 1);
 });
+
+test("keep the old large card when an identical opening is inserted above it", (t) => {
+  const { write, run, base, commit } = repo(t);
+  const file = "src/Two cards.tsx";
+  const card = (title) => '  <div className="bg-red-500">\n    <h2>' + title + '</h2>\n    ' + "x".repeat(1050) + '\n  </div>\n';
+  const top = "export function Screen(){return <>\n";
+  const bottom = "</>}";
+  write(file, top + "<hr/>\n" + card("Old") + bottom);
+  const first = commit();
+  assert.notEqual(first, base);
+  write(file, top + card("New") + "<hr/>\n" + card("Old") + bottom);
+  const result = run(["--base", first]);
+  assert.equal(result.status, 1, result.log);
+  assert.match(result.log, /Two cards\.tsx:2:3 New <div>/);
+  assert.match(result.log, /found 1 new use /);
+});
+
+test("retain unchanged openings through a function split and flag only the added action", (t) => {
+  const { write, commit, run } = repo(t);
+  const file = "src/Viewer.tsx";
+  const middle = '    <button\n      type="button"\n';
+  const end = '    </button>\n  </>\n}';
+  write(file, 'const oldValue = 1;\nexport function Old(){\n  return <>\n' +
+    middle + '      disabled>\n      Previous name\n' + end);
+  const first = commit();
+  write(file, 'export function Old(){return <Viewer/>}\n\nfunction Viewer(){\n  return <>\n' +
+    middle + '      onClick={edit}>\n      Edit name\n' + end);
+  const edited = commit();
+  assert.equal(run(["--base", first, "--head", edited]).status, 0);
+  write(file, 'export function Old(){return <Viewer/>}\n\nfunction Viewer(){\n  return <>\n' +
+    '    <button>New action</button>\n' + middle + '      onClick={edit}>\n      Edit name\n' + end);
+  const result = run(["--base", first, "--head", commit()]);
+  assert.equal(result.status, 1, result.log);
+  assert.match(result.log, /Viewer\.tsx:5:5 New <button>/);
+  assert.match(result.log, /found 1 new use /);
+});
+
+test("deleting lines before old controls does not hide a new control on a changed line", (t) => {
+  const { write, run, commit } = repo(t);
+  const file = "src/InputGroup.tsx";
+  write(file, 'function Group(){\n// gone\n// gone too\nreturn <>\n  <button/><input/>\n  <label/>\n</>}');
+  const first = commit();
+  write(file, 'function Group(){\nreturn <>\n  <button/><input/>\n  <label/><button/>\n</>}');
+  const result = run(["--base", first]);
+  assert.equal(result.status, 1, result.log);
+  assert.match(result.log, /InputGroup\.tsx:4:11 New <button>/);
+  assert.match(result.log, /found 1 new use /);
+});
+
+test("an old heading converted to a button introduces one new control", (t) => {
+  const { write, run, commit, git } = repo(t);
+  const file = "src/Old list.tsx";
+  const firstName = 'export function TestName(){return (\n  <h1 onClick={edit}>Rename</h1>\n)}';
+  write(file, firstName);
+  const first = commit();
+  const replacement = 'export function TestName(){return (\n  <button onClick={edit}>Rename</button>\n)}';
+  write(file, replacement);
+  const result = run(["--base", first]);
+  assert.equal(result.status, 1, result.log);
+  assert.match(result.log, /Old list\.tsx:2:3 New <button>/);
+  assert.match(result.log, /found 1 new use /);
+  git("mv", file, "src/Renamed.tsx");
+  write("src/Renamed.tsx", replacement.replaceAll("button", "Button"));
+  assert.equal(run(["--base", first]).status, 0);
+});
