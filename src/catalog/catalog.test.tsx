@@ -55,6 +55,21 @@ describe("Catalog", () => {
     expect(within(nav).queryByText("Foundations")).not.toBeInTheDocument();
   });
 
+  it("finds all three record layouts and their examples", async () => {
+    const user = userEvent.setup();
+    render(<Catalog />);
+    const search = screen.getByRole("searchbox", { name: "Search components" });
+    const nav = within(screen.getByRole("navigation", { name: "Catalog" }));
+    await user.type(search, "record layouts");
+    expect(nav.getByText("Layouts")).toBeVisible();
+    expect(nav.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "#record-list", "#record-detail", "#record-form",
+    ]);
+    await user.clear(search);
+    await user.type(search, "vendor");
+    expect(nav.getByRole("link", { name: "Create and edit" })).toHaveAttribute("href", "#record-form");
+  });
+
   it("finds the agent layouts as a group and by workflow", async () => {
     const user = userEvent.setup();
     render(<Catalog />);

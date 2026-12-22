@@ -287,5 +287,8 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | Document review | Price a quote, check a sales order against an email or compare a bill with the original invoice. | Use for a record with editable details, line items and a source. The examples use sample data. Edits stay on this page. |
 | Plan review | Check a production plan or see how a scheduling change affects other work orders. | Use when a reviewer checks a proposed plan before saving it. Try a rush order or open the work order confirmation. The samples make no changes to production. |
 | Related Decisions | Open a linked review without losing the selected lot or edits to the order. | Use one sidebar for the active review. Try a different lot, open Sales order, then return to the purchase. This example uses sample data. |
+| Record list | Records, filters and actions from the whole page down to individual lines. | Start with one table. Add measures, tabs and selection where the workflow requires them. Try selecting lines from different vendors. Receiving and export only open sample previews. |
+| Record detail | Record identity, grouped facts, linked lines and history. | Use for one record with its existing actions. Try editing terms or opening a linked order. Changes stay in this example. |
+| Create and edit | A record editor with grouped fields, optional lines and a single save path. | Use for a new or existing record. Enter a name and code. The first save fails on purpose so you can retry with your entries intact. No vendor is created outside the example. |
 
 <!-- catalog:end -->
