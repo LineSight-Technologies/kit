@@ -26,3 +26,9 @@
 
 [data-review-issue] { font-weight: 600; }
 [data-review-issue]:not([data-inline]) { display: block; margin-bottom: .25rem; }
+
+/* Leave room for the line specification and weight together on small plans. */
+@container ls-review (max-width: 30rem) {
+  [data-plan-review] [data-review-issue][data-inline] { display: block; }
+  [data-plan-review] [data-review-issue][data-inline] > [aria-hidden] { display: none; }
+}
