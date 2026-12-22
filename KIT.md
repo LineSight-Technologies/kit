@@ -22,11 +22,11 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 | You need | Use |
 |---|---|
 | An agent review | Start in [Layouts](#layouts). Use Option review for choices, Document review for records and Plan review for production or scheduling. Add Related Decisions for linked reviews. |
-| A list of records | `Page width="full"` + `PageHeader` (one-row band, `area`) + `Toolbar` + `DataTable` |
-| One record | `Page width="record"` + `PageHeader` (`back`, `path`, `actions`) + `RecordFields` of `PropertyGroup`s (the sales order layout), then cards and `Timeline` |
+| A list of records | `RecordList` with page actions, optional summary and views, and one `DataTable` that owns its toolbar and row actions |
+| One record | `RecordDetail` with header, `RecordFields` of `PropertyGroup`s, optional related facts, lines and activity |
 | A record's own status | `StatusText muted={false}` as the first field of the top group |
 | Peek at a record without leaving the list | `RecordLink` → `RecordDialog` (with "Open full page"). Never a side panel |
-| Create or edit | Create: `Page width="record"` + `FormSection` named groups + `FormActions sticky` with `stillNeeded`. Edit: in place, from the group's Edit. Short forms: `Dialog` |
+| Create or edit | Use `RecordForm` with `FormSection` groups and `FormActions` for a full page. Keep inline edits in their group and short forms in a `Dialog`. |
 | Confirm something destructive or irreversible | `ConfirmDialog` (or `useConfirm()`): the same pop-up, red yes for delete/void/cancel, amber to go past a warning |
 | Show what an action did | `ResultLine` beside the button. Never a success toast |
 | A message on a page or in a pop-up | `Notice` (box) or `NoticeLine` (one line): red stop, amber may go past, gray info, green passed check |
@@ -45,6 +45,7 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 ## Layouts
 
 For lists, record details and forms, start with `RecordList`, `RecordDetail` and `RecordForm`.
+Import them from `@linesight/kit/record-list`, `@linesight/kit/record-detail` and `@linesight/kit/record-form`, respectively.
 Pass the title, path and actions in `header`. These layouts use the comfortable `PageHeader` band
 with a 38px display title, 28px vertical padding and 40px to the next group. On phones the
 title is 28px, the padding is 20px and the first group follows after 32px. Actions wrap
