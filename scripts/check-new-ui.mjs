@@ -111,12 +111,44 @@ function inspect(file, text) {
   return elements;
 }
 
-// Match each old occurrence once. Match unchanged controls before matching
-// by component and kind, so inserting a duplicate reports the added one.
-export function additions(file, before, after) {
+// A zero-length side of a Git hunk points to the preceding line. Keep
+// exact line correspondences outside hunks, including after pure deletions.
+function retainedLines(patch, after) {
+  const lines = new Map();
+  if (!patch) return lines;
+  let previous = 1;
+  let current = 1;
+  function keepThrough(last) {
+    while (current <= last) lines.set(current++, previous++);
+  }
+  const headers = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm;
+  for (const [, from, removed = "1", to, added = "1"] of patch.matchAll(headers)) {
+    keepThrough(Number(to) - (added === "0" ? 0 : 1));
+    previous = Number(from) + Math.max(1, Number(removed));
+    current = Number(to) + Math.max(1, Number(added));
+  }
+  keepThrough(after.split("\n").length);
+  return lines;
+}
+
+// Reserve existing JSX locations before matching edits and moves. A new card
+// can have the same opening as an old sibling, and old controls can stay in
+// place while their owner changes. Each occurrence may be matched only once.
+export function additions(file, before, after, patch = "") {
   const old = inspect(file, before);
   const next = inspect(file, after);
   const used = new Set();
+  if (patch) {
+    const retained = retainedLines(patch, after);
+    const positions = new Map(old.map((e) => [e.line + ":" + e.column, e]));
+    for (const e of next) {
+      const original = positions.get(retained.get(e.line) + ":" + e.column);
+      if (original && original.kind === e.kind) {
+        used.add(original);
+        used.add(e);
+      }
+    }
+  }
   for (const key of [
     (e) => [e.owner, e.kind, e.whole ?? e.opening],
     (e) => [e.owner, e.kind, e.opening],
@@ -236,7 +268,11 @@ function main() {
     const after = head ? git("show", head + ":" + file) : readFileSync(file, "utf8");
     if (before === after) continue;
     scanned++;
-    for (const { line, column, tag, use } of additions(file, before, after)) {
+    const patch = before && after
+      ? git("--literal-pathspecs", "diff", "--no-ext-diff", "--no-textconv", "--no-color", "--find-renames",
+        "--unified=0", "--inter-hunk-context=0", base, ...(head ? [head] : []), "--", ...new Set([old, file]))
+      : "";
+    for (const { line, column, tag, use } of additions(file, before, after, patch)) {
       const message = "New <" + tag + ">. Use " + use + ". See the design kit catalog and KIT.md.";
       if (process.env.GITHUB_ACTIONS === "true") {
         const path = escapeMessage(file).replaceAll(":", "%3A").replaceAll(",", "%2C");
