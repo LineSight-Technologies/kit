@@ -20,31 +20,6 @@
 }
 /* ReviewPage provides the inline-size container. The kit owns the responsive
    review body, including the native table and fieldset versions of the same grid. */
-.ls-option-section, .ls-option-compact {
-  position: relative;
-  min-width: 0;
-  background: var(--ls-surface-card, hsl(var(--card)));
-  border: 1px solid rgb(var(--ls-ink-rgb, var(--c-ink)) / 8%);
-  border-radius: 10px;
-  padding: 20px;
-}
-.ls-option-compact {
-  padding-block: 16px;
-  border-color: rgb(var(--ls-ink-rgb, var(--c-ink)) / 7%);
-}
-@media (min-width: 640px) {
-  .ls-option-section { padding: 24px; }
-  .ls-option-compact { padding-inline: 24px; }
-}
-.ls-option-heading, .ls-option-overview {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.ls-option-heading { margin-bottom: 16px; }
-.ls-option-heading h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
 .ls-option-overview { row-gap: 4px; }
 .ls-option-note { margin-top: 4px; font-size: 14px; color: var(--ls-ink-3); }
 dl.ls-option-facts {

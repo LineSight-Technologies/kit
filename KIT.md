@@ -43,8 +43,18 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 
 ## Layouts
 
-For an agent comparing options, start with **Option review** in the catalog. Import from
-`@linesight/kit/option-review` when the host only consumes this layout.
+Choose the layout by the decision the reviewer needs to make. Open the live examples in Layouts.
+Import from `@linesight/kit/option-review`, `@linesight/kit/document-review` or `@linesight/kit/related-decisions`.
+
+- For orders and bills, start at **Document review**. Use `DocumentReview` with `order` for facts,
+  checks and editable lines, or `bill` for coding, comparison, actions and a persistent original.
+  Use `DocumentActions` for commands and an optional total. Pass formatted values and mismatch
+  flags into `DocumentComparison`. Leave calculations, validation and permissions with the owner.
+- For linked reviews use **Related Decisions**. Put a single `DecisionWorkspace` inside `ReviewPage`.
+  Supply mounted owners, `RelatedDecisionRail` and the existing return action. On narrow screens
+  place a return control above the active review. Omit the rail when there are no items or evidence.
+  The host controls eligibility, focus when switching owners, pending work and navigation.
+- For a choice between supplier offers or carrier quotes, start at **Option review**.
 
 - Put `ReviewPage` around the host heading and feedback once. A direct route and a related
   decision share the same `ReviewBody` and owner editor. The host mounts its existing sidebar.
@@ -239,5 +249,7 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | Component | Use it for | When |
 |---|---|---|
 | Option review | Review requirements and choose among offers. Supports selection, managed lots and a table with row actions. | Use for a choice between options, such as supplier offers or freight rates. Keep the requirements, alternatives and next action together. These examples use sample records and make no changes. |
+| Document review | Check an order against the customer’s email or compare a proposed bill with the original invoice. | Use for a record with editable details, line items and a source. The examples use sample data. Edits stay on this page. |
+| Related Decisions | Open a linked review without losing the selected lot or edits to the order. | Use one sidebar for the active review. Try a different lot, open Sales order, then return to the purchase. This example uses sample data. |
 
 <!-- catalog:end -->

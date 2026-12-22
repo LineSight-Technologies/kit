@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { ReviewSection } from "../review-section";
 import "./option-review.css";
 
 /** One page envelope, including the existing host's header and feedback area.
@@ -67,18 +68,6 @@ type SummaryProps = {
   | { variant: "compact"; disclosure?: ReactNode; note?: ReactNode }
 );
 
-function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="ls-option-section">
-      <div className="ls-option-heading">
-        <h2>{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 export function OptionSummary(props: SummaryProps) {
   if (props.variant === "compact") {
     return (
@@ -100,7 +89,7 @@ export function OptionSummary(props: SummaryProps) {
     );
   }
   return (
-    <Section title={props.title}>
+    <ReviewSection className="ls-option-section" title={props.title}>
       <div className="purchase-need">
         {props.facts.map(({ label, value, detail, warning }) => (
           <div key={label}>
@@ -111,7 +100,7 @@ export function OptionSummary(props: SummaryProps) {
         ))}
       </div>
       {props.children}
-    </Section>
+    </ReviewSection>
   );
 }
 
@@ -206,7 +195,7 @@ function ChoicesBody(props: Choices) {
  * group. A native table retains its own column semantics and row controls. */
 export function OptionList(props: Choices | Table) {
   return (
-    <Section title={props.title} action={props.action}>
+    <ReviewSection className="ls-option-section" title={props.title} action={props.action}>
       {props.mode !== "table" ? <ChoicesBody {...props} /> : props.empty || (
         <table id={props.id} aria-label={props.title} className="offer-list ls-option-table">
           <thead className={props.showHeadings ? undefined : "ls-option-visually-hidden"}>
@@ -220,7 +209,7 @@ export function OptionList(props: Choices | Table) {
         </table>
       )}
       {props.footer}
-    </Section>
+    </ReviewSection>
   );
 }
 

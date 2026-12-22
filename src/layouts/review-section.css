@@ -1,0 +1,25 @@
+.ls-review-section, .ls-option-compact {
+  position: relative;
+  min-width: 0;
+  background: var(--ls-surface-card, hsl(var(--card)));
+  border: 1px solid rgb(var(--ls-ink-rgb, var(--c-ink)) / 8%);
+  border-radius: 10px;
+  padding: 20px;
+}
+.ls-option-compact {
+  padding-block: 16px;
+  border-color: rgb(var(--ls-ink-rgb, var(--c-ink)) / 7%);
+}
+@media (min-width: 640px) {
+  .ls-review-section { padding: 24px; }
+  .ls-option-compact { padding-inline: 24px; }
+}
+.ls-review-heading, .ls-option-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ls-review-heading { margin-bottom: 16px; }
+.ls-review-heading h2 { font-size: 16px; line-height: 24px; font-weight: 600; }

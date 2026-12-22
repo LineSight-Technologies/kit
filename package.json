@@ -14,6 +14,8 @@
     "./theme.v4.css": "./src/tokens/theme.v4.css",
     "./tailwind.preset": "./src/tokens/tailwind.preset.ts",
     "./option-review": "./src/layouts/option-review/option-review.tsx",
+    "./document-review": "./src/layouts/document-review/document-review.tsx",
+    "./related-decisions": "./src/layouts/related-decisions/related-decisions.tsx",
     "./catalog": "./src/catalog/index.ts"
   },
   "scripts": {

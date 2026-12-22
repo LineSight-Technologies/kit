@@ -76,6 +76,8 @@ export const MANIFEST: readonly KitMeta[] = [
   { id: "split-pane", name: "SplitPane", group: "Patterns", summary: "Two lists side by side with a grip between them: drag to give one more room, double-click for half each, arrow keys too; remembers the split.", when: "Two lists worked together on one screen (Plan Runs). Stacks below 768px." },
   // ---- Layouts ----
   { id: "option-review", name: "Option review", group: "Layouts", summary: "Review requirements and choose among offers. Supports selection, managed lots and a table with row actions.", when: "Use for a choice between options, such as supplier offers or freight rates. Keep the requirements, alternatives and next action together. These examples use sample records and make no changes." },
+  { id: "document-review", name: "Document review", group: "Layouts", summary: "Check an order against the customer’s email or compare a proposed bill with the original invoice.", when: "Use for a record with editable details, line items and a source. The examples use sample data. Edits stay on this page." },
+  { id: "related-decisions", name: "Related Decisions", group: "Layouts", summary: "Open a linked review without losing the selected lot or edits to the order.", when: "Use one sidebar for the active review. Try a different lot, open Sales order, then return to the purchase. This example uses sample data." },
 ];
 
 export const MANIFEST_IDS = MANIFEST.map((m) => m.id);
