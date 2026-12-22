@@ -107,10 +107,10 @@ class ExampleBoundary extends Component<BoundaryProps, BoundaryState> {
   }
 }
 
-function Stage({ example, entryId }: { example: KitExample; entryId: string }) {
+function Stage({ example, entry }: { example: KitExample; entry: KitEntry }) {
   return (
-    <div data-stage={example.title} className={example.wide ? `${STAGE} overflow-x-auto` : STAGE}>
-      <ExampleBoundary resetKey={`${entryId}:${example.title}`}>{example.render()}</ExampleBoundary>
+    <div data-stage={example.title} className={entry.group === "Layouts" ? `${STAGE} max-md:border-0 max-md:p-0 md:max-xl:has-[.rfq-workspace]:px-3` : example.wide ? `${STAGE} overflow-x-auto` : STAGE}>
+      <ExampleBoundary resetKey={`${entry.id}:${example.title}`}>{example.render()}</ExampleBoundary>
     </div>
   );
 }
@@ -204,7 +204,7 @@ function EntryView({ meta, entry }: { meta: KitMeta; entry: KitEntry | undefined
         entry.examples.map((ex) => (
           <section key={ex.title} aria-label={ex.title} className="flex flex-col gap-3">
             <h2 className="text-sm font-medium">{ex.title}</h2>
-            <Stage example={ex} entryId={entry.id} />
+            <Stage example={ex} entry={entry} />
             {ex.code ? <CodeBlock code={ex.code} /> : null}
           </section>
         ))
@@ -219,7 +219,7 @@ function EntryView({ meta, entry }: { meta: KitMeta; entry: KitEntry | undefined
 function BareView({ meta, entry }: { meta: KitMeta; entry: KitEntry | undefined }) {
   return (
     <div data-bare={meta.id} className="flex flex-col gap-6 bg-surface p-6 text-fg">
-      {entry ? entry.examples.map((ex) => <Stage key={ex.title} example={ex} entryId={entry.id} />) : <NotBuilt />}
+      {entry ? entry.examples.map((ex) => <Stage key={ex.title} example={ex} entry={entry} />) : <NotBuilt />}
     </div>
   );
 }
@@ -260,7 +260,8 @@ export function Catalog({ entries: extraEntries, entryId, onNavigate, bare: bare
   const visible = useMemo(
     () =>
       needle
-        ? MANIFEST.filter((m) => `${m.name} ${m.id} ${m.summary}`.toLowerCase().includes(needle))
+        ? MANIFEST.filter((m) => [m.name, m.id, m.summary, m.group, ...(m.keywords ?? [])]
+            .join(" ").toLowerCase().includes(needle))
         : [...MANIFEST],
     [needle],
   );
@@ -277,8 +278,8 @@ export function Catalog({ entries: extraEntries, entryId, onNavigate, bare: bare
   };
 
   return (
-    <div className={["flex min-h-screen bg-surface text-fg", className].filter(Boolean).join(" ")}>
-      <aside className="sticky top-0 flex max-h-screen w-sidebar shrink-0 flex-col self-start overflow-y-auto border-r border-line bg-surface-2">
+    <div className={["flex min-h-screen bg-surface text-fg max-md:flex-col", className].filter(Boolean).join(" ")}>
+      <aside className="sticky top-0 flex max-h-screen w-sidebar shrink-0 flex-col self-start overflow-y-auto border-r border-line bg-surface-2 max-md:static max-md:max-h-44 max-md:w-full max-md:border-b max-md:border-r-0">
         <div className="p-3">
           <label className="relative block">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-fg-3" aria-hidden="true" />
@@ -331,7 +332,7 @@ export function Catalog({ entries: extraEntries, entryId, onNavigate, bare: bare
         </nav>
       </aside>
       <main className="min-w-0 flex-1">
-        <div className="max-w-page px-8 py-6">
+        <div className="max-w-page px-8 py-6 max-md:px-4">
           <EntryView key={meta.id} meta={meta} entry={entry} />
         </div>
       </main>

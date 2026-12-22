@@ -1,0 +1,160 @@
+/* Shared selectors keep existing quote fields and embedded reviews linked. */
+.rfq-workspace {
+  --rule: 1px solid rgb(var(--ls-ink-rgb, var(--c-ink)) / 10%);
+  --muted: var(--ls-ink-2);
+  display: grid;
+  align-items: start;
+  gap: 1.375rem;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 9rem;
+}
+.rfq-workspace .rfq-main { container-type: inline-size; }
+.rfq-workspace svg { flex-shrink: 0; }
+.rfq-workspace :is(button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ls-ink);
+  outline-offset: 2px;
+}
+.rfq-workspace :is(button, summary) { touch-action: manipulation; scroll-margin-block: 5rem; }
+.rfq-workspace [data-kind] { --accent: 98 65 125; }
+.rfq-workspace [data-kind="supplier"] { --accent: 0 98 82; }
+.rfq-workspace [data-kind="production"] { --accent: 135 68 5; }
+.rfq-workspace [data-kind="scheduling"] { --accent: 39 78 144; }
+.rfq-workspace [data-kind="pricing"] { --accent: 32 79 153; }
+.rfq-workspace [data-kind="verification"] { --accent: 132 49 78; }
+.rfq-workspace [data-dependencies] {
+  min-width: 0;
+  padding: .25rem .25rem .5rem;
+  font-size: .875rem;
+  scroll-margin-block: 5rem;
+}
+.rfq-count { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .375rem; }
+.rfq-workspace [data-dependencies] h2 { font-size: 1.0625rem; font-weight: 550; line-height: 1.4; }
+.rfq-count h2 { flex: 1 1 6rem; min-width: 0; text-wrap: balance; }
+.rfq-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-block: 1rem; }
+.rfq-list button {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 1rem;
+  text-align: start;
+  border-radius: .625rem;
+  background: rgb(var(--accent) / 6%);
+  border: 1px solid rgb(var(--accent) / 28%);
+}
+.rfq-list button:is([data-emphasis],[aria-current],:enabled:active) {
+  border-color: rgb(var(--accent));
+  background: rgb(var(--accent) / 12%);
+}
+.rfq-list button[aria-current='page'] {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: -2px;
+  opacity: 1;
+}
+.rfq-list button:disabled { cursor: default; }
+.rfq-decision-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: .5rem;
+  color: rgb(var(--accent));
+  font-weight: 550;
+  font-size: .9375rem;
+  line-height: 1.4;
+}
+.rfq-decision-heading > span { margin-inline-start: auto; max-width: 100%; font-size: .875rem; overflow-wrap: anywhere; }
+.rfq-decision-heading strong { font-size: 1rem; font-weight: 600; margin-inline-end: auto; }
+.rfq-proposal { display: block; overflow-wrap: anywhere; margin-top: .25rem; line-height: 1.45; text-wrap: pretty; }
+.rfq-mobile-back { display: var(--rfq-mobile-back, none); grid-column: 1/-1; margin-bottom: .5rem; }
+@container (width < 45rem) {
+  .rfq-workspace { --rfq-mobile-back: flex; }
+  .rfq-workspace [data-dependencies] > .rfq-back { display: none; }
+}
+.rfq-workspace [data-dependencies] > .rfq-back { margin-block: -.5rem .625rem; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .rfq-list button {
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
+  }
+}
+@container (width < 45rem) {
+  .rfq-workspace [data-dependencies] { scroll-margin-bottom: 8rem; }
+}
+@container (min-width: 45rem) {
+  .rfq-workspace:has([data-dependencies]) { grid-template-columns: minmax(0, 1fr) clamp(15.25rem, 30%, 20.5rem); }
+  .rfq-side { align-self: stretch; min-width: 0; }
+  @media (min-height: 37.5rem) {
+    .rfq-workspace [data-dependencies] { position: sticky; top: 5rem; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+  }
+
+}
+@container (width < 18rem) {
+  .rfq-workspace [data-dependencies] { padding: .625rem; }
+  .rfq-list button { padding: .75rem; }
+}
+
+/* Show the whole set at the start of a review. A planner can reclaim
+   the full width without leaving the selected task or losing its draft. */
+.decision-access, .decision-toggle, .decision-expand, .decision-collapse { display: none; }
+.decision-access {
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem .625rem;
+}
+.decision-toggle, .decision-expand, .decision-collapse {
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  font-size: .9375rem;
+  font-weight: 550;
+  min-height: 2.75rem;
+  border-radius: .5rem;
+}
+.decision-collapse { order: 2; width: 2.75rem; margin-block: -.4rem; color: var(--ls-ink-3); }
+.decision-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.decision-toggle:hover, .decision-expand:hover, .decision-collapse:hover { background: var(--ls-paper-2); }
+.rfq-workspace .rfq-side { min-width: 0; }
+@container (width < 45rem) {
+  .rfq-side { grid-row: 1; }
+  .decision-access, .decision-toggle { display: flex; }
+  .decision-compact-return, .rfq-side:not([data-open]) [data-dependencies] { display: none; }
+  .rfq-side .rfq-count h2 { display: none; }
+  .rfq-side .rfq-list { margin-block: .25rem; }
+  .rfq-workspace:has(.decision-toggle) { row-gap: .625rem; }
+}
+@container (min-width: 45rem) {
+  .decision-collapse { display: flex; }
+  .rfq-workspace:has(.rfq-side[data-collapsed]) { grid-template-columns: minmax(0, 1fr); row-gap: .5rem; }
+  .rfq-side[data-collapsed] { grid-row: 1; }
+  .rfq-side[data-collapsed] [data-dependencies] { display: none; }
+  .rfq-side[data-collapsed] :is(.decision-access,.decision-expand) { display: flex; }
+  .decision-expand { margin-inline-start: auto; }
+}
+
+/* Measure the page, not the already narrowed owner. Inactive examples can
+   remain mounted but must not change the width of the active review. */
+@container ls-review (min-width: 45rem) {
+  .rfq-workspace:has([data-source-layout="order"]:not([hidden] *)):has(> .rfq-side:not([data-collapsed])) {
+    grid-template-columns: minmax(0, 1fr) clamp(12.5rem, 22%, 18rem);
+    column-gap: clamp(.75rem, 1.4cqi, 1.25rem);
+  }
+  .ls-review-page .rfq-workspace:has([data-dependencies]) .task-decision-grid[data-source-layout="order"] {
+    grid-template-columns: minmax(0, 1.4fr) minmax(13.5rem, 1fr);
+    gap: clamp(.75rem, 1.7cqi, 1.125rem);
+  }
+  .rfq-workspace [data-source-layout="order"] > .ls-review-body {
+    container: order-fields / inline-size;
+  }
+}
+@container order-fields (max-width: 30rem) {
+  .ls-review-section:has(> [data-document-review="order"]) { padding: 1rem; }
+  .ls-document-facts { gap: .75rem; }
+  .ls-document-buttons { margin-inline-start: 0; justify-content: start; }
+}
+@container order-fields (min-width: 25rem) {
+  .ls-review-body .order-summary .ls-document-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container order-fields (width < 25rem) {
+  .ls-review-body .order-summary .ls-document-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

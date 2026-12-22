@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type KitGroup = "Foundations" | "Primitives" | "Patterns";
+export type KitGroup = "Foundations" | "Primitives" | "Patterns" | "Layouts";
 
 /** Metadata only (no JSX) so scripts can import it under plain Node. Lives in manifest.ts. */
 export interface KitMeta {
@@ -8,6 +8,8 @@ export interface KitMeta {
   id: string;
   name: string;
   group: KitGroup;
+  /** Search terms for the workflows that use this entry. */
+  keywords?: readonly string[];
   /** One line. Goes into KIT.md's catalog table. */
   summary: string;
   /** When to use it and when not to, plain language, 1–3 sentences. */

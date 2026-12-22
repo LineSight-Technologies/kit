@@ -18,3 +18,7 @@ export * from "./patterns/_erp-page";
 // Pieces the ERP page sweep built outside the kit (Dec 21)
 export * from "./primitives/_erp-pieces";
 export * from "./patterns/_erp-pieces";
+export * from "./layouts/option-review/option-review";
+export * from "./layouts/document-review/document-review";
+export * from "./layouts/plan-review/plan-review";
+export * from "./layouts/related-decisions/related-decisions";

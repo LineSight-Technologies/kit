@@ -21,6 +21,7 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 
 | You need | Use |
 |---|---|
+| An agent review | Start in [Layouts](#layouts). Use Option review for choices, Document review for records and Plan review for production or scheduling. Add Related Decisions for linked reviews. |
 | A list of records | `Page width="full"` + `PageHeader` (one-row band, `area`) + `Toolbar` + `DataTable` |
 | One record | `Page width="record"` + `PageHeader` (`back`, `path`, `actions`) + `RecordFields` of `PropertyGroup`s (the sales order layout), then cards and `Timeline` |
 | A record's own status | `StatusText muted={false}` as the first field of the top group |
@@ -40,6 +41,53 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 | App-wide navigation and actions | `CommandMenu` (⌘K), mounted once in `AppShell` |
 | The frame around everything | `AppShell` (208px menu folding to 56px, `TopBar` with one search box, bell, profile); one per app |
 | A floor or scanner screen | The same pieces with `size="floor"` (48px, 16px text, 20px icons) or `floor-lg` (56px) |
+
+## Layouts
+
+Choose the layout by the decision the reviewer needs to make. Open the live examples in Layouts.
+Import from `@linesight/kit/option-review`, `@linesight/kit/document-review`, `@linesight/kit/plan-review` or `@linesight/kit/related-decisions`.
+
+- For a quote, use `DocumentReview` with `variant="quote"`. Supply `QuoteHeading` with `QuoteRequest`,
+  the column labels and keyed lines. Put the editor, issue and expandable evidence on their line.
+  Use `QuoteComparison` in the evidence slot with a cost section and a history section.
+  Preserve both before and after approval, even when no sales match. Supply the production
+  owner's full setup drawing and allocations when opening a cut plan from a quote.
+  Pass recipients, the formatted total and permitted actions to `QuoteSummary`. Omit the suggested
+  column for a sent quote. Keep internal cost evidence out of the customer reply.
+  Try **Document review → Quoting** for an example with purchasing, production and scheduling.
+- For orders and bills, start at **Document review**. Use `DocumentReview` with `order` for facts,
+  checks and editable lines, or `bill` for coding, comparison, actions and a persistent original.
+  Use `DocumentActions` for commands and an optional total. Pass formatted values and mismatch
+  flags into `DocumentComparison`. Leave calculations, validation and permissions with the owner.
+- For top-of-review errors and warnings, put `ReviewIssueLabel` in the existing notice
+  before the explanation. Use `severity="error"` for failures or a required correction,
+  `severity="warning"` for concerns a reviewer can proceed past. Pass `count` for a group,
+  `label` for localization and `inline` for a short message. Keep neutral status text plain.
+- For **Plan review**, use `PlanReview` with `schedule` for timing, a constraint, the board,
+  change feedback and one action area. Supply dates and machine lines to `ScheduleBoard`.
+  Use `ScheduleRun` to mark proposed, moved, late or protected placements. The owner keeps
+  scheduling, drag handling and approval. Use `production` to repeat the same `PlanToolbar`
+  above and below `ProductionDetails`. Pass the actual material and setup views to `ProductionRun`.
+- For linked reviews use **Related Decisions**. Put a single `DecisionWorkspace` inside `ReviewPage`.
+  For an order with correspondence pass `sourceLayout="order"` and `source` to `ReviewBody`.
+  Supply mounted owners, `RelatedDecisionRail` and the existing return action. On narrow screens
+  place a return control above the active review. Omit the rail when there are no items or evidence.
+  The host controls eligibility, focus when switching owners, pending work and navigation.
+- For a choice between supplier offers or carrier quotes, start at **Option review**.
+
+- Put `ReviewPage` around the host heading and feedback once. A direct route and a related
+  decision share the same `ReviewBody` and owner editor. The host mounts its existing sidebar.
+- Pass the requirement or compact `OptionSummary`, any notices, `OptionList` and optional
+  follow-up to `OptionReview`. Add a list command with `action` and the existing next step with `footer`.
+- Choose `single` for one selectable lot, `managed` for a plan with row editors, or `table` for a
+  roster. Use `OptionTableRow` with an accessible control. `OptionTableCell` places the response,
+  estimate, validity and amount. Use `OptionMobileLabel` where a collapsed header would lose meaning.
+- The owner supplies authoritative values, recommendation, selection, permissions and all handlers.
+  Keep confirmation and stale-data checks in the owner. Never issue a business action on inspection.
+- Extend the layout with a named variant, catalog example and behavior test when a case is missing.
+  Before adding a layout, compare every page with the same structure. Separate shared regions
+  from optional content and actions. Preserve each workflow. Show how the existing pages map
+  to the shared layout and register it in `src/catalog/manifest.ts` and `src/catalog/entries.layouts.ts` under Layouts.
 
 ## Rules (the lint enforces most of these)
 
@@ -111,10 +159,12 @@ node packages/kit/scripts/sync.mjs push      # opens a PR on LineSight-Technolog
 node packages/kit/scripts/sync.mjs pull      # updates KIT_VERSION; CI's `check` passes again
 ```
 
-Order of operations when something is missing: add a **variant** (one `cva` branch) → add a **slot** or
-prop → compose a new **pattern** from existing primitives → only then a **new component** (folder + test +
-entry + manifest row + `src/index.ts` export). Every change ships with its catalog entry and tests, and
-must keep `node scripts/lint-classes.mjs` clean — that lint is what keeps Tailwind v3 and v4 builds identical.
+Check existing props, slots, variants and compositions first. If none fits, compare the callers
+and choose the smallest reusable extension. Use `col.actions` for per-row actions and
+`toolbarActions` for a table-wide command. Keep existing defaults. Discuss a new primitive
+before building it, including why composition or an extension cannot cover the interaction.
+Every addition needs a catalog example and tests. Register new components in the manifest and
+export them from `src/index.ts`. Keep `node scripts/lint-classes.mjs` clean for Tailwind v3 and v4.
 
 `sync.mjs check` runs in every consumer's CI and fails if `packages/kit` differs from the pinned upstream
 commit, so a local-only edit cannot ship.
@@ -228,5 +278,14 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | FoldRow | One small fold inside a card or a pop-up: a gray arrow at the left that turns down when open, 14px words and gray words that stay while folded; a white outlined box, the row alone, or the amber box. | A block inside a card that most people skip (a customer's spec, material details, a forecast). A whole card that folds is a FoldSection. Closed, its fields stay in the form, and find-in-page opens it. |
 | ShowMore | Long text cut to three lines with small orange "Show more" words under it, shown only when the text is longer. | Notes, terms and other free text on a record or in a card. |
 | SplitPane | Two lists side by side with a grip between them: drag to give one more room, double-click for half each, arrow keys too; remembers the split. | Two lists worked together on one screen (Plan Runs). Stacks below 768px. |
+
+### Layouts
+
+| Component | Use it for | When |
+|---|---|---|
+| Option review | Review requirements and choose among offers. Supports selection, managed lots and a table with row actions. | Use for a choice between options, such as supplier offers or freight rates. Keep the requirements, alternatives and next action together. These examples use sample records and make no changes. |
+| Document review | Price a quote, check a sales order against an email or compare a bill with the original invoice. | Use for a record with editable details, line items and a source. The examples use sample data. Edits stay on this page. |
+| Plan review | Check a production plan or see how a scheduling change affects other work orders. | Use when a reviewer checks a proposed plan before saving it. Try a rush order or open the work order confirmation. The samples make no changes to production. |
+| Related Decisions | Open a linked review without losing the selected lot or edits to the order. | Use one sidebar for the active review. Try a different lot, open Sales order, then return to the purchase. This example uses sample data. |
 
 <!-- catalog:end -->

@@ -1,0 +1,282 @@
+.ls-review-page {
+  container-type: inline-size;
+  container-name: ls-review;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1600px;
+}
+.ls-review-page .task-design .task-decision-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.ls-review-body { min-width: 0; }
+.ls-review-body > :not([hidden]) ~ :not([hidden]) { margin-top: 20px; }
+@container (min-width: 820px) {
+  .ls-review-page .task-design .task-decision-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr);
+    gap: 18px;
+  }
+}
+/* ReviewPage provides the inline-size container. The kit owns the responsive
+   review body, including the native table and fieldset versions of the same grid. */
+.ls-option-overview { row-gap: 4px; }
+.ls-option-note { margin-top: 4px; font-size: 14px; color: var(--ls-ink-3); }
+dl.ls-option-facts {
+  display: flex;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  gap: 12px clamp(16px, 3vw, 48px);
+  margin-bottom: 0;
+}
+dl.ls-option-facts > div { min-width: 0; }
+:where(.ls-option-facts) dt { color: var(--ls-ink-3); }
+dl.ls-option-facts dt { font-size: 14px; line-height: 22px; }
+dl.ls-option-facts dd {
+  font-size: 19px;
+  line-height: 34px;
+  font-weight: 600;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+@media (max-width: 1023px) { dl.ls-option-facts { width: 100%; } }
+@container (max-width: 860px) {
+  dl.ls-option-facts { gap: 10px 20px; }
+  dl.ls-option-facts dd { font-size: 17px; }
+  dl.ls-option-facts dt { font-size: 13px; }
+}
+@container (max-width: 660px) {
+  dl.ls-option-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  dl.ls-option-facts dt { font-size: 12px; }
+  dl.ls-option-facts dd { line-height: 1.4; }
+}
+.ls-option-section .purchase-need [data-warning] { color: var(--option-warning, var(--ls-readable-orange, var(--ls-ink-2))); }
+.ls-option-annotation {
+  display: inline-block;
+  margin-inline-start: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--option-recommendation, var(--ls-success));
+}
+.ls-option-section label.offer-row:not(:has(:disabled)), .ls-option-table [data-selectable] { cursor: pointer; }
+.ls-option-section label.offer-row:not(:has(:disabled)):hover,
+.ls-option-table [data-selectable]:hover { background: var(--ls-paper-2); }
+.ls-option-section input[type=radio] { accent-color: var(--ls-flame); }
+.ls-option-section label.offer-row input[type=radio] { accent-color: var(--option-control, var(--ls-flame)); }
+.ls-option-section .ls-option-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.ls-option-table, .ls-option-table thead, .ls-option-table tbody { display: block; width: 100%; text-align: start; }
+.ls-option-section .purchase-need {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, 1fr);
+  gap: 20px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+:where(.ls-option-section) .purchase-need small,
+:where(.ls-option-section) .offer-row small,
+:where(.ls-option-section) .purchase-need span {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ls-ink-3);
+}
+:where(.ls-option-section) .purchase-need strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+:where(.ls-option-section) .purchase-need > div:last-child {
+  padding-left: 20px;
+  border-left: 1px solid rgb(var(--ls-ink-rgb, var(--c-ink)) / 12%);
+}
+:where(.ls-option-section) .offer-list {
+  min-width: 0;
+}
+:where(.ls-option-section) .offer-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 16px 1.25fr 1.35fr 1fr 1.2fr 1fr;
+  gap: 14px;
+  padding: 16px 12px;
+  border-top: 1px solid rgb(var(--ls-ink-rgb, var(--c-ink)) / 9%);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+:where(.ls-option-section) .offer-row strong {
+  font-weight: 600;
+}
+:where(.ls-option-section) .offer-row small {
+  margin-top: 3px;
+}
+:where(.ls-option-section) .offer-row:where(:not(.inquiry-row)) > :last-child {
+  text-align: right;
+}
+:where(.ls-option-section) .offer-head {
+  color: var(--ls-ink-3);
+  border: none;
+  font-size: 12px;
+  padding-block: 0 10px;
+}
+:where(.ls-option-section) .inquiry-row {
+  grid-template-columns: 16px 1fr;
+}
+:where(.ls-option-section) .offer-row.is-selected {
+  background: rgb(var(--ls-flame-rgb, var(--c-flame)) / 5%);
+}
+:where(.ls-option-section) .offer-row:focus-within {
+  outline: 2px solid var(--ls-flame);
+  outline-offset: -2px;
+}
+@container (max-width: 819px) {
+  .ls-option-section .purchase-need {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  :where(.ls-option-section) .purchase-need > div:first-child {
+    grid-column: 1/-1;
+  }
+  :where(.ls-option-section) .purchase-need > div:last-child {
+    border: 0;
+    padding-left: 0;
+  }
+  :where(.ls-option-section) .offer-head {
+    display: none;
+  }
+  :where(.ls-option-section) .offer-row:where(:not(.inquiry-row)) {
+    grid-template-columns: 16px repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 8px;
+  }
+  /* Managed lots use a status marker in the same leading track as a radio. */
+  :where(.ls-option-section) .offer-row > .lot-status,
+  :where(.ls-option-section) .offer-row input {
+    grid-row: 1 / span 3;
+    align-self: start;
+    margin-top: 4px;
+  }
+  :where(.ls-option-section) .offer-row:where(:not(.inquiry-row)) > :nth-child(2) {
+    grid-column: 2/-1;
+  }
+  :where(.ls-option-section) .offer-row:where(:not(.inquiry-row)) > :last-child {
+    text-align: left;
+  }
+  :where(.ls-option-section) .inquiry-row {
+    gap: 10px;
+    padding-inline: 8px;
+  }
+}
+/* Keep native table semantics with the shared offer row grid. */
+.ls-option-table .shipping-pick {
+  display: flex;
+  align-items: center;
+}
+.ls-option-table :is(th, td) {
+  min-width: 0;
+  padding: 0;
+  text-align: start;
+}
+.ls-option-table th {
+  font-weight: 600;
+}
+.ls-option-table .offer-head th {
+  font-weight: inherit;
+}
+.ls-option-table .offer-row:not(.inquiry-row) > :last-child {
+  text-align: end;
+}
+.ls-option-table .inquiry-row {
+  grid-template-columns: 16px repeat(3, minmax(0, 1fr));
+}
+.ls-option-table .shipping-mobile {
+  display: none;
+}
+.ls-option-table .shipping-response {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+@container (max-width: 58rem) {
+  .ls-option-table .offer-head {
+    display: none;
+  }
+  .ls-option-table tbody .offer-row {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem 0.75rem;
+    padding-inline: 0.5rem;
+  }
+  .ls-option-table tbody .offer-row > :empty {
+    display: none;
+  }
+  .ls-option-table tbody .offer-row:not(:has(button[role='checkbox'], input)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ls-option-table .shipping-pick {
+    grid-row: 1 / span 4;
+    align-self: start;
+  }
+  .ls-option-table tbody .offer-row > th {
+    grid-column: -3;
+  }
+  .ls-option-table .inquiry-row > th,
+  .ls-option-table .inquiry-row td:not(.shipping-pick) {
+    grid-column: -3/-1;
+  }
+  .ls-option-table .offer-row:not(.inquiry-row) .shipping-response {
+    grid-column: -2;
+    justify-content: flex-end;
+    text-align: end;
+  }
+  .ls-option-table .shipping-response:has(button) {
+    grid-column: -3/-1;
+    justify-content: start;
+  }
+  .ls-option-table .shipping-estimate {
+    grid-column: -3;
+  }
+  .ls-option-table .shipping-rate {
+    grid-column: -2;
+    grid-row: 2;
+  }
+  .ls-option-table .shipping-valid {
+    grid-column: -3/-1;
+    color: var(--ls-ink-3);
+    font-size: 0.75rem;
+  }
+  .ls-option-table tr:has(.shipping-response button) th {
+    grid-column: -3/-1;
+  }
+  .ls-option-table tr:has(.shipping-response button) .shipping-estimate {
+    grid-row: 2;
+  }
+  .ls-option-table tr.offer-row:not(.inquiry-row):has(.shipping-response button) .shipping-response {
+    grid-column: -3/-1;
+    grid-row: 4;
+    justify-content: start;
+  }
+  .ls-option-table .shipping-response button {
+    margin-inline-start: -0.75rem;
+    text-align: start;
+  }
+  .ls-option-table .shipping-estimate strong {
+    white-space: nowrap;
+  }
+  .ls-option-table .shipping-mobile {
+    display: inline;
+  }
+}

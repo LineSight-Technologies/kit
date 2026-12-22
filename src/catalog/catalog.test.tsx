@@ -33,7 +33,10 @@ describe("Catalog", () => {
     render(<Catalog />);
     const nav = screen.getByRole("navigation", { name: "Catalog" });
     for (const g of GROUPS) expect(within(nav).getByText(g)).toBeInTheDocument();
-    for (const m of MANIFEST) expect(within(nav).getByRole("link", { name: m.name })).toHaveAttribute("href", `#${m.id}`);
+    const links = within(nav).getAllByRole("link");
+    expect(links).toHaveLength(MANIFEST.length);
+    const byId = new Map(links.map((link) => [link.getAttribute("href"), link]));
+    for (const m of MANIFEST) expect(byId.get(`#${m.id}`)).toHaveAccessibleName(m.name);
   });
 
   it("defaults to the first manifest entry", () => {
@@ -50,6 +53,21 @@ describe("Catalog", () => {
     expect(within(nav).getByRole("link", { name: "IconButton" })).toBeInTheDocument();
     expect(within(nav).queryByRole("link", { name: "Input" })).not.toBeInTheDocument();
     expect(within(nav).queryByText("Foundations")).not.toBeInTheDocument();
+  });
+
+  it("finds the agent layouts as a group and by workflow", async () => {
+    const user = userEvent.setup();
+    render(<Catalog />);
+    const search = screen.getByRole("searchbox", { name: "Search components" });
+    const nav = within(screen.getByRole("navigation", { name: "Catalog" }));
+    await user.type(search, "agent layouts");
+    expect(nav.getByText("Layouts")).toBeVisible();
+    expect(nav.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "#option-review", "#document-review", "#plan-review", "#related-decisions",
+    ]);
+    await user.clear(search);
+    await user.type(search, "RFQ");
+    expect(nav.getByRole("link", { name: "Document review" })).toHaveAttribute("href", "#document-review");
   });
 
   it("selects the entry named in the hash and follows hash changes", async () => {
