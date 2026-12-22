@@ -5,7 +5,7 @@ import { QuoteDocument, type QuoteDocumentProps } from "./quote-document";
 import { ReviewSection } from "../review-section";
 import "./document-review.css";
 
-export { QuoteHeading, QuoteRequest, QuoteSummary, type QuoteLine } from "./quote-document";
+export { QuoteComparison, QuoteHistoryGroup, QuoteHeading, QuoteRequest, QuoteSummary, type QuoteLine } from "./quote-document";
 export { ReviewSection };
 
 type Common = {

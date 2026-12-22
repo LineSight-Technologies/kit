@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../../primitives/button/button";
 import { Input } from "../../primitives/input/input";
@@ -8,7 +8,9 @@ import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, Dial
 import { OptionList, OptionReview, OptionSummary, ReviewPage, type ReviewOption } from "../option-review/option-review";
 import { PlanReview, ProductionDetails, ProductionRun, ScheduleBoard, ScheduleFacts, ScheduleRun } from "../plan-review/plan-review";
 import { DecisionWorkspace, RelatedDecisionRail } from "../related-decisions/related-decisions";
-import { DocumentFacts, DocumentReview, QuoteHeading, QuoteRequest, QuoteSummary, ReviewSection } from "./document-review";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../primitives/table/table";
+import { FourCutExample } from "../plan-review/four-cut-example";
+import { DocumentFacts, DocumentReview, QuoteComparison, QuoteHistoryGroup, QuoteHeading, QuoteRequest, QuoteSummary, ReviewSection } from "./document-review";
 
 const decisions = [
   { key: "supplier", title: "Purchasing", value: "Landed $6,800", detail: "Review 2 lots for 22,000 lb of new stock.", heading: "Review material purchase" },
@@ -55,8 +57,22 @@ function Production() {
           material={<ReviewSection className="mt-5" title="Master coil" action="SL-1">
             <DocumentFacts items={[["Tag", "MASTER-21"], ["Spec", "0.0360″ × 49″ HDG CS"], ["Weight", "21,000 lbs"]]} />
           </ReviewSection>}
-          setups={<ReviewSection className="mt-5" title="Knife setup">
-            <DocumentFacts items={[["Master width", "49″"], ["Cuts", "4 × 12″"], ["Edge trim", "1″"], ["Finished weight", "20,000 lbs"]]} />
+          setups={<ReviewSection className="mt-5" title="Knife setup" action="SL-1">
+            <DocumentFacts items={[
+              ["Master width", "49″"], ["Setup weight", "21,000 lbs"], ["PIW", "429"], ["Est. scrap", "1,000 lbs (4.8%)"],
+            ]} />
+            <FourCutExample width={49} />
+            <DocumentFacts items={[["Total cut", "48″"], ["Edge trim", "1″ (2 × 0.5″)"], ["Drop", "0″"]]} />
+            <h3 className="mb-2 mt-5 font-semibold">North Shore Fabrication</h3>
+            <Table aria-label="Cuts for North Shore Fabrication" density="compact">
+              <TableHeader><TableRow>
+                {["Order", "Width", "Cuts", "Gauge tolerance", "Target lbs"].map(label => <TableHead key={label}>{label}</TableHead>)}
+              </TableRow></TableHeader>
+              <TableBody><TableRow>
+                <TableCell>QT-00031</TableCell><TableCell>12″</TableCell><TableCell>4</TableCell>
+                <TableCell>—</TableCell><TableCell>20,000</TableCell>
+              </TableRow></TableBody>
+            </Table>
           </ReviewSection>}
         />
       </ProductionDetails>
@@ -82,6 +98,86 @@ function Timing() {
           </ScheduleRun>
         </div>} />
     </PlanReview>
+  );
+}
+
+function PricingExample({ price, onPrice, total, select }: {
+  price: string;
+  onPrice: (value: string) => void;
+  total: number | null;
+  select: (key: string) => void;
+}) {
+  const id = useId();
+  const [entry, setEntry] = useState<string | null>(null);
+  const original = useRef(price);
+  const rate = Number(price);
+  const margin = rate > 0 ? ((1 - 0.34 / rate) * 100).toFixed(2) : "";
+  const invalid = entry != null && entry !== "" && !(+entry >= 0 && +entry < 100);
+  function changeMargin(value: string) {
+    if (entry == null) original.current = price;
+    setEntry(value);
+    onPrice(value && +value >= 0 && +value < 100
+      ? String(Math.ceil(3400 / (1 - +value / 100) - 1e-8) / 10000)
+      : original.current);
+  }
+  const linked = (label: string, value: string, key: "supplier" | "production") => (
+    <button type="button" data-linked={key} data-kind={key} onClick={() => select(key)}
+      aria-label={`Review ${key === "supplier" ? "Purchasing" : "Production"} for ${label}`}>{value}</button>
+  );
+  const row = (label: string, value: ReactNode, strong = false, name?: string) => (
+    <div data-row={name} className={`flex justify-between gap-3 py-2 ${strong ? "font-semibold" : "text-fg-3"}`}>
+      <dt>{label}</dt><dd className="text-right tabular-nums">{value}</dd>
+    </div>
+  );
+  return (
+    <QuoteComparison
+      costs={
+        <ReviewSection title="Cost breakdown" className="rfq-costs">
+          <dl className="text-sm" aria-label="Selected material calculation">
+            {row("Material", linked("Material", "$6,600.00", "supplier"))}
+            {row("Inbound freight", linked("Inbound freight", "+ $200.00", "supplier"))}
+            {row("Landed cost", linked("Landed cost", "$6,800.00", "supplier"), true)}
+            {row("Processing cost", linked("Processing cost", "Not included", "production"))}
+            {row("Cost per lb", "$0.3400/lb")}
+            {row("Suggested price per lb", "$0.4080/lb", false, "basis")}
+            {row("Suggested total", "$8,160.00")}
+            <div className="rfq-margin">
+              <dt><label htmlFor={id}>Margin before processing</label></dt>
+              <dd><span className="rfq-margin-field">
+                <input id={id} type="number" inputMode="decimal" step="any" aria-label="Margin before processing (%)"
+                  aria-invalid={invalid} aria-describedby={id + "-rule"} value={entry ?? margin}
+                  onChange={event => changeMargin(event.target.value)} onBlur={() => setEntry(null)} /> %
+              </span></dd>
+              <dd id={id + "-rule"} className="rfq-margin-rule">{invalid
+                ? <span role="alert" className="text-danger">Enter a margin from 0% to less than 100%.</span>
+                : "Price = cost ÷ (100% − margin)"}</dd>
+            </div>
+            {row("Margin in dollars", total && total > 0 ? money.format(total - 6800) : "—")}
+            {row("Your price per lb", rate > 0 ? `$${rate.toFixed(4)}/lb` : "—", true)}
+            {row("Your total", total && total > 0 ? money.format(total) : "—", true)}
+          </dl>
+        </ReviewSection>
+      }
+      history={
+        <section>
+          <h3>Previous sales and quotes</h3>
+          <div className="grid gap-6">
+            {["This customer", "Other customers"].map((label, index) => (
+              <QuoteHistoryGroup key={label} label={label}
+                columns={["Quote / order", "Date", "Gauge × width", "Weight", "Price ($/lb)"]}
+                empty="No matching quotes or sales orders"
+                rows={index === 0 ? [{
+                  id: "SO-30008", record: "SO-30008", date: "Dec 11, 2026", dimensions: "0.0360″ × 12″", weight: "18,000 lbs",
+                  price: <span className="rfq-choice">
+                    <button type="button" className="text-link" aria-label="Use $0.3950/lb from SO-30008"
+                      onClick={() => onPrice("0.395")}>$0.3950</button>
+                  </span>,
+                }] : []} />
+            ))}
+          </div>
+        </section>
+      }
+    />
   );
 }
 
@@ -173,10 +269,10 @@ export function QuoteExample() {
                 </>,
                 total: <strong>{amount}</strong>,
                 issue: low && <span role="alert">Enter a price of at least $0.34/lb to cover the $6,800 estimated cost, or choose Reset.</span>,
-                evidence: expanded ? { id: evidence, content: <DocumentFacts items={[
-                  ["Landed cost", <button type="button" className="underline" onClick={() => select("supplier")}>$6,800.00</button>],
-                  ["Cost per lb", "$0.3400"], ["Markup", "20%"], ["Suggested total", "$8,160.00"], ["Past sales", "No matching sales"],
-                ]} /> } : undefined,
+                evidence: expanded ? {
+                  id: evidence,
+                  content: <PricingExample price={price} onPrice={setPrice} total={value} select={select} />,
+                } : undefined,
               }]}
               footer={<>
                 <QuoteSummary recipients={<div><span>To</span> buyer@example.com</div>} label="Quote total" amount={<strong>{amount}</strong>} />

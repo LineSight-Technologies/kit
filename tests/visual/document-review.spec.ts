@@ -69,12 +69,50 @@ for (const width of [390, 1024, 1440]) {
     await expect(price).toHaveValue("0.408");
     await quote.locator("summary").click();
     await quote.getByRole("button", { name: "Costs and past sales" }).click();
+    const costs = quote.getByRole("heading", { name: "Cost breakdown" });
+    const sales = quote.getByRole("heading", { name: "Previous sales and quotes" });
+    await expect(costs).toBeVisible();
+    await expect(sales).toBeVisible();
+    await quote.getByRole("button", { name: "Approve 3 decisions" }).click();
+    await page.getByRole("button", { name: "Approve estimates" }).click();
+    await expect(reply).toBeEnabled();
+    const details = quote.getByRole("button", { name: "Costs and past sales" });
+    await details.click();
+    await expect(costs).toBeHidden();
+    await details.click();
+    await expect(costs).toBeVisible();
+    await expect(sales).toBeVisible();
+    const left = (await costs.boundingBox())!;
+    const right = (await sales.boundingBox())!;
+    if (width === 1440) {
+      expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+      expect(right.x).toBeGreaterThan(left.x + left.width);
+    } else if (width === 390) {
+      expect(right.y).toBeGreaterThan(left.y + left.height);
+    }
+    await quote.getByRole("button", { name: "Use $0.3950/lb from SO-30008" }).click();
+    await expect(price).toHaveValue("0.395");
+    await expect(quote.locator("[data-rfq-total]")).toContainText("$7,900.00");
+    const margin = quote.getByLabel("Margin before processing (%)");
+    await margin.fill("100");
+    await expect(margin).toHaveAttribute("aria-invalid", "true");
+    await expect(price).toHaveValue("0.395");
+    await margin.fill("20");
+    await expect(price).toHaveValue("0.425");
     await price.fill("0.55");
+    await expect(margin).toHaveValue("38.18");
     for (const [key, marker] of [["supplier", ".offer-list"], ["production", "[data-production-coil]"], ["scheduling", ".suggestion-slot"]] as const) {
       const option = quote.locator(`[data-dependency="${key}"]`);
       if (!(await option.isVisible())) await quote.locator("[data-rail-toggle]").click();
       await option.click();
       await expect(quote.locator(marker)).toBeVisible();
+      if (key === "production") {
+        const drawing = quote.getByRole("img", { name: /Four 12 inch cuts/ });
+        await expect(drawing).toBeVisible();
+        await expect(drawing.locator('[data-strip-width="12"]')).toHaveCount(4);
+        await expect(quote.getByText("1″ (2 × 0.5″)")).toBeVisible();
+        await expect(quote.getByRole("table", { name: "Cuts for North Shore Fabrication" })).toContainText("20,000");
+      }
       if (key === "supplier") {
         const lots = quote.getByRole("listitem");
         await expect(lots).toHaveCount(2);

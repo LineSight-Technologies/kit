@@ -3,6 +3,7 @@
 import type { Key, ReactNode } from "react";
 import { ChevronDown, Mail } from "lucide-react";
 import "./quote-document.css";
+import "./quote-comparison.css";
 
 /** The reviewer owns every value, edit, warning and pricing disclosure.
  * One column definition drives the headings, phone captions and detail spans. */
@@ -113,5 +114,51 @@ export function QuoteSummary({ recipients, label, amount, children }: {
       </div>
       {children}
     </footer>
+  );
+}
+
+/** Keep both sections on the line, including when one has no matches.
+ * Each owner supplies the section heading, data, actions and loading states. */
+export function QuoteComparison({ costs, history }: { costs: ReactNode; history: ReactNode }) {
+  return <div className="rfq-comparison">{costs}{history}</div>;
+}
+
+/** Use the same column labels as row captions in narrow history panels. */
+export function QuoteHistoryGroup({ label, summary, columns, rows, empty }: {
+  label: string;
+  summary?: ReactNode;
+  columns: readonly [string, string, string, string, string];
+  rows: readonly {
+    id: Key;
+    record: ReactNode;
+    date: ReactNode;
+    dimensions: ReactNode;
+    weight: ReactNode;
+    price: ReactNode;
+  }[];
+  empty: ReactNode;
+}) {
+  return (
+    <section className="rfq-group">
+      <div className="rfq-group-head"><h4>{label}</h4>{summary}</div>
+      {rows.length === 0 ? <p className="text-sm text-ink-3">{empty}</p> : (
+        <div className="rfq-records" data-scroll={rows.length > 5}>
+          <table aria-label={label}>
+            <thead><tr>{columns.map(col => <th key={col} scope="col">{col}</th>)}</tr></thead>
+            <tbody>
+              {rows.map(row => (
+                <tr key={row.id}>
+                  <th scope="row" data-label={columns[0]}>{row.record}</th>
+                  <td data-label={columns[1]}>{row.date}</td>
+                  <td data-label={columns[2]}>{row.dimensions}</td>
+                  <td data-label={columns[3]}>{row.weight}</td>
+                  <td data-label={columns[4]}>{row.price}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

@@ -48,6 +48,9 @@ Import from `@linesight/kit/option-review`, `@linesight/kit/document-review`, `@
 
 - For a quote, use `DocumentReview` with `variant="quote"`. Supply `QuoteHeading` with `QuoteRequest`,
   the column labels and keyed lines. Put the editor, issue and expandable evidence on their line.
+  Use `QuoteComparison` in the evidence slot with a cost section and a history section.
+  Preserve both before and after approval, even when no sales match. Supply the production
+  owner's full setup drawing and allocations when opening a cut plan from a quote.
   Pass recipients, the formatted total and permitted actions to `QuoteSummary`. Omit the suggested
   column for a sent quote. Keep internal cost evidence out of the customer reply.
   Try **Document review → Quoting** for an example with purchasing, production and scheduling.

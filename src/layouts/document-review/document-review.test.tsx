@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { DocumentActions, DocumentComparison, DocumentFacts, DocumentLine, DocumentReview } from "./document-review";
+import { DocumentActions, DocumentComparison, DocumentFacts, DocumentLine, DocumentReview, QuoteComparison, QuoteHistoryGroup } from "./document-review";
 
 describe("Document review", () => {
   it("keeps the order of facts, warnings, lines and commands and treats zero as a value", async () => {
@@ -68,4 +68,24 @@ it("keeps quote details under the correct line as the suggested column changes",
   expect(screen.getByText("Landed cost")).toHaveAttribute("colspan", "5");
   expect(screen.queryByText("$0.4080")).toBeNull();
   expect(screen.queryByRole("textbox")).toBeNull();
+});
+
+it("keeps empty and populated sales histories beside the cost, with the owner’s price action", async () => {
+  const user = userEvent.setup();
+  const apply = vi.fn();
+  const columns = ["Order", "Date", "Size", "Weight", "Price"] as const;
+  render(<QuoteComparison costs={<section>Cost breakdown</section>} history={
+    <section>
+      <QuoteHistoryGroup label="This customer" columns={columns} empty="No matches"
+        rows={[{ id: "a", record: "SO-1", date: "Jan 4", dimensions: "12″", weight: "500 lbs",
+          price: <button onClick={apply}>$0.3950</button> }]} />
+      <QuoteHistoryGroup label="Other customers" columns={columns} rows={[]} empty="No matches" />
+    </section>
+  } />);
+  const table = screen.getByRole("table", { name: "This customer" });
+  expect(within(table).getByRole("rowheader")).toHaveTextContent("SO-1");
+  expect(within(table).getByText("500 lbs")).toHaveAttribute("data-label", "Weight");
+  expect(screen.getByText("No matches")).toBeInTheDocument();
+  await user.click(within(table).getByRole("button"));
+  expect(apply).toHaveBeenCalledOnce();
 });
