@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { ReviewSection } from "../review-section";
 import "./option-review.css";
 
+export { ReviewIssueLabel, type ReviewIssueSeverity } from "../review-section";
+
 /** One page envelope, including the existing host's header and feedback area.
  * Keep related navigation outside the inner grid so switching owners does not
  * create a second page or a nested sidebar. */

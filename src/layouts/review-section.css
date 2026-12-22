@@ -23,3 +23,6 @@
 }
 .ls-review-heading { margin-bottom: 16px; }
 .ls-review-heading h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+
+[data-review-issue] { font-weight: 600; }
+[data-review-issue]:not([data-inline]) { display: block; margin-bottom: .25rem; }

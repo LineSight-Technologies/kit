@@ -20,6 +20,12 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole("dialog")).toContainText("WO-07003 moves");
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(schedule.getByRole("button", { name: "Rush / hot order" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-stage="Production"] [data-review-issue="warning"]')).toHaveText(/Warning/);
+    await run.fill("120");
+    await expect(schedule.locator('[data-review-issue="error"]')).toHaveText(/Error/);
+    await expect(schedule.locator(".schedule-confirm")).toBeDisabled();
+    await run.fill("75");
+    await expect(schedule.locator("[data-review-issue]")).toHaveCount(0);
     const actions = page.locator('[data-stage="Production"] [data-plan-actions]');
     await expect(actions).toHaveCount(2);
     for (const action of [actions.first(), actions.last()]) {

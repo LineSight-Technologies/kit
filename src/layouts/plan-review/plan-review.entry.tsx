@@ -9,7 +9,7 @@ import { IconButton } from "../../primitives/icon-button/icon-button";
 import { Input } from "../../primitives/input/input";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../../primitives/dialog/dialog";
 import { ReviewBody, ReviewPage } from "../option-review/option-review";
-import { ReviewSection } from "../review-section";
+import { ReviewIssueLabel, ReviewSection } from "../review-section";
 import { DocumentFacts } from "../document-review/document-review";
 import { ReviewPreview } from "../document-review/document-review.entry";
 import { PlanReview, PlanToolbar, ProductionDetails, ProductionRun, ScheduleBoard, ScheduleFacts, ScheduleRun } from "./plan-review";
@@ -27,6 +27,7 @@ function Production() {
         <PlanReview variant="production" actions={actions}>
           <ProductionDetails notices={
             <div className="mb-4 rounded-lg bg-warn-soft px-4 py-3 text-sm">
+              <ReviewIssueLabel severity="warning" inline />
               <strong>Line 2 · HRPO CS · 0.08″ × 10″ · 2,000 lbs</strong>
               <p>Line 2 needs 0.077–0.083″. The selected coil is 0.0600″.</p>
             </div>
@@ -114,7 +115,7 @@ function Schedule() {
             </div>
           </ScheduleFacts>}
           constraint={<p data-pickup="" className="mb-3">Aim to finish by Jan 12, 2027 · 1:00 PM for pickup</p>}
-          feedback={validRun && validSetup && !fits && <p role="alert">The sample has a two-hour opening. Shorten the run or setup to fit.</p>}
+          feedback={validRun && validSetup && !fits && <p role="alert"><ReviewIssueLabel severity="error" inline />The sample has a two-hour opening. Shorten the run or setup to fit.</p>}
           actions={<>
             {rush && <Button size="sm" variant="ghost" onClick={() => setDetail("WO-07003 · 7:00 AM → 9:00 AM")}>Review 1 move</Button>}
             <Dialog>
@@ -185,6 +186,7 @@ export const planReviewEntry: KitEntry = {
   props: [
     { name: "PlanReview", type: "schedule | production", description: "Keep a single sticky action area for the schedule. Repeat the same authorized toolbar before and after a long production plan." },
     { name: "ScheduleBoard", type: "days, lines, navigation, legend, action, renderCell", description: "Supply the displayed dates, machines and the runs in each cell. The host owns drag handling and recalculation." },
+    { name: "ReviewIssueLabel", type: "severity, count, inline, label", description: "Name an error or warning next to its explanation. Use one label for a group of the same severity." },
     { name: "ScheduleRun", type: "number, interval, previous, proposed, shifted, reserved, pending, warning", description: "Show before and after times on the same run. Keep the move control independent." },
     { name: "ProductionDetails", type: "summary, location, notices, children, documents", description: "Place exceptions ahead of the runs they affect. Keep saved files and handoffs with the plan." },
     { name: "ProductionRun", type: "tag, first, material, setups", description: "Use the existing material details and setup renderer for each coil in order." },

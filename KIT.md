@@ -50,6 +50,10 @@ Import from `@linesight/kit/option-review`, `@linesight/kit/document-review`, `@
   checks and editable lines, or `bill` for coding, comparison, actions and a persistent original.
   Use `DocumentActions` for commands and an optional total. Pass formatted values and mismatch
   flags into `DocumentComparison`. Leave calculations, validation and permissions with the owner.
+- For top-of-review errors and warnings, put `ReviewIssueLabel` in the existing notice
+  before the explanation. Use `severity="error"` for failures or a required correction,
+  `severity="warning"` for concerns a reviewer can proceed past. Pass `count` for a group,
+  `label` for localization and `inline` for a short message. Keep neutral status text plain.
 - For **Plan review**, use `PlanReview` with `schedule` for timing, a constraint, the board,
   change feedback and one action area. Supply dates and machine lines to `ScheduleBoard`.
   Use `ScheduleRun` to mark proposed, moved, late or protected placements. The owner keeps
