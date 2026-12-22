@@ -41,6 +41,23 @@ The picks behind every row are recorded in [`decisions/DECISIONS.md`](decisions/
 | The frame around everything | `AppShell` (208px menu folding to 56px, `TopBar` with one search box, bell, profile); one per app |
 | A floor or scanner screen | The same pieces with `size="floor"` (48px, 16px text, 20px icons) or `floor-lg` (56px) |
 
+## Layouts
+
+For an agent comparing options, start with **Option review** in the catalog. Import from
+`@linesight/kit/option-review` when the host only consumes this layout.
+
+- Put `ReviewPage` around the host heading and feedback once. A direct route and a related
+  decision share the same `ReviewBody` and owner editor. The host mounts its existing sidebar.
+- Pass the requirement or compact `OptionSummary`, any notices, `OptionList` and optional
+  follow-up to `OptionReview`. Add a list command with `action` and the existing next step with `footer`.
+- Choose `single` for one selectable lot, `managed` for a plan with row editors, or `table` for a
+  roster. Use `OptionTableRow` with an accessible control. `OptionTableCell` places the response,
+  estimate, validity and amount. Use `OptionMobileLabel` where a collapsed header would lose meaning.
+- The owner supplies authoritative values, recommendation, selection, permissions and all handlers.
+  Keep confirmation and stale-data checks in the owner. Never issue a business action on inspection.
+- Extend the layout with a named variant, catalog example and behavior test when a case is missing.
+  Register future page compositions under Layouts in the manifest and entries list.
+
 ## Rules (the lint enforces most of these)
 
 - **Status:** a status is plain words, never a pill. Gray by default; amber (`warn`) when someone may approve or
@@ -216,5 +233,11 @@ apps import `src/tokens/theme.v4.css`. Both import `tokens.css` and `base.css`.
 | FoldSection | A white card whose header folds it: an arrow, the 18px title and a gray summary; buttons at the right while open. | Long record pages where some cards are read less often (lines, shipments). The summary says what is inside while folded. |
 | ShowMore | Long text cut to three lines with small orange "Show more" words under it, shown only when the text is longer. | Notes, terms and other free text on a record or in a card. |
 | SplitPane | Two lists side by side with a grip between them: drag to give one more room, double-click for half each, arrow keys too; remembers the split. | Two lists worked together on one screen (Plan Runs). Stacks below 768px. |
+
+### Layouts
+
+| Component | Use it for | When |
+|---|---|---|
+| Option review | Review requirements and choose among offers. Supports selection, managed lots and a table with row actions. | Use for a choice between options, such as supplier offers or freight rates. Keep the requirements, alternatives and next action together. These examples use sample records and make no changes. |
 
 <!-- catalog:end -->

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type KitGroup = "Foundations" | "Primitives" | "Patterns";
+export type KitGroup = "Foundations" | "Primitives" | "Patterns" | "Layouts";
 
 /** Metadata only (no JSX) so scripts can import it under plain Node. Lives in manifest.ts. */
 export interface KitMeta {

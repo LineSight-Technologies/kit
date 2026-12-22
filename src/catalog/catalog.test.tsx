@@ -33,7 +33,10 @@ describe("Catalog", () => {
     render(<Catalog />);
     const nav = screen.getByRole("navigation", { name: "Catalog" });
     for (const g of GROUPS) expect(within(nav).getByText(g)).toBeInTheDocument();
-    for (const m of MANIFEST) expect(within(nav).getByRole("link", { name: m.name })).toHaveAttribute("href", `#${m.id}`);
+    const links = within(nav).getAllByRole("link");
+    expect(links).toHaveLength(MANIFEST.length);
+    const byId = new Map(links.map((link) => [link.getAttribute("href"), link]));
+    for (const m of MANIFEST) expect(byId.get(`#${m.id}`)).toHaveAccessibleName(m.name);
   });
 
   it("defaults to the first manifest entry", () => {

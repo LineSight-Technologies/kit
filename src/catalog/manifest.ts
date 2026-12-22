@@ -74,6 +74,8 @@ export const MANIFEST: readonly KitMeta[] = [
   { id: "fold-section", name: "FoldSection", group: "Patterns", summary: "A white card whose header folds it: an arrow, the 18px title and a gray summary; buttons at the right while open.", when: "Long record pages where some cards are read less often (lines, shipments). The summary says what is inside while folded." },
   { id: "show-more", name: "ShowMore", group: "Patterns", summary: "Long text cut to three lines with small orange \"Show more\" words under it, shown only when the text is longer.", when: "Notes, terms and other free text on a record or in a card." },
   { id: "split-pane", name: "SplitPane", group: "Patterns", summary: "Two lists side by side with a grip between them: drag to give one more room, double-click for half each, arrow keys too; remembers the split.", when: "Two lists worked together on one screen (Plan Runs). Stacks below 768px." },
+  // ---- Layouts ----
+  { id: "option-review", name: "Option review", group: "Layouts", summary: "Review requirements and choose among offers. Supports selection, managed lots and a table with row actions.", when: "Use for a choice between options, such as supplier offers or freight rates. Keep the requirements, alternatives and next action together. These examples use sample records and make no changes." },
 ];
 
 export const MANIFEST_IDS = MANIFEST.map((m) => m.id);
