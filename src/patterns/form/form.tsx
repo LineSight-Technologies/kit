@@ -4,6 +4,7 @@ import * as React from "react";
 import { cn } from "../../lib/cn";
 import { Button } from "../../primitives/button/button";
 import { StillNeeded } from "../../primitives/field/field";
+import { useKitLabels } from "../../lib/labels";
 
 /* ------------------------------------------------------------------------------------------------ */
 /* Form + busy context                                                                               */
@@ -167,7 +168,7 @@ export const FormActions = React.forwardRef<HTMLDivElement, FormActionsProps>(
       className,
       submitLabel,
       onCancel,
-      cancelLabel = "Cancel",
+      cancelLabel,
       destructive = false,
       extra,
       stillNeeded,
@@ -181,6 +182,7 @@ export const FormActions = React.forwardRef<HTMLDivElement, FormActionsProps>(
     },
     ref,
   ) => {
+    const labels = useKitLabels();
     const busy = useFormBusy();
     const isBusy = loading ?? busy;
     const missing = stillNeeded?.length ?? 0;
@@ -202,7 +204,7 @@ export const FormActions = React.forwardRef<HTMLDivElement, FormActionsProps>(
           {children}
           {onCancel ? (
             <Button type="button" variant="outline" size={buttonSize} onClick={onCancel} disabled={isBusy}>
-              {cancelLabel}
+              {cancelLabel ?? labels.cancel}
             </Button>
           ) : null}
           <Button

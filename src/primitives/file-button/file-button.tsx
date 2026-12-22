@@ -3,6 +3,7 @@
 import { Upload } from "lucide-react";
 import { forwardRef, useImperativeHandle, useRef, type ChangeEvent, type ReactNode } from "react";
 import { Button, type ButtonProps } from "../button/button";
+import { useKitLabels } from "../../lib/labels";
 
 export interface FileButtonProps extends Omit<ButtonProps, "onClick" | "type" | "asChild" | "onChange"> {
   /** Called with the picked files (never empty). The same file can be picked again right after. */
@@ -34,11 +35,12 @@ export const FileButton = forwardRef<HTMLButtonElement, FileButtonProps>(
       size = "sm",
       leadingIcon = <Upload />,
       disabled,
-      children = "Upload a file",
+      children,
       ...props
     },
     ref,
   ) => {
+    const labels = useKitLabels();
     const input = useRef<HTMLInputElement>(null);
     const button = useRef<HTMLButtonElement>(null);
     useImperativeHandle(ref, () => button.current as HTMLButtonElement);
@@ -61,7 +63,7 @@ export const FileButton = forwardRef<HTMLButtonElement, FileButtonProps>(
           onClick={() => input.current?.click()}
           {...props}
         >
-          {children}
+          {children ?? labels.uploadFile}
         </Button>
         <input
           ref={input}

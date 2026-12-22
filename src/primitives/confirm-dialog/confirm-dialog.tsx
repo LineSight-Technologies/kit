@@ -4,6 +4,7 @@ import * as React from "react";
 import { Button } from "../button/button";
 import { Input } from "../input/input";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../dialog/dialog";
+import { useKitLabels } from "../../lib/labels";
 
 /**
  * The colour of the yes button, by its job (Dec 20 pick):
@@ -37,10 +38,10 @@ export interface ConfirmDialogProps {
   floor?: boolean;
 }
 
-function errorMessage(e: unknown) {
+function errorMessage(e: unknown, fallback: string) {
   if (e instanceof Error && e.message) return e.message;
   if (typeof e === "string" && e) return e;
-  return "Something went wrong. Try again.";
+  return fallback;
 }
 
 function ConfirmDialog({
@@ -48,14 +49,15 @@ function ConfirmDialog({
   onOpenChange,
   title,
   body,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   tone = "danger",
   onConfirm,
   pendingLabel,
   typeToConfirm,
   floor = false,
 }: ConfirmDialogProps) {
+  const labels = useKitLabels();
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [typed, setTyped] = React.useState("");
@@ -89,7 +91,7 @@ function ConfirmDialog({
       onOpenChange(false);
     } catch (e) {
       setPending(false);
-      setError(errorMessage(e));
+      setError(errorMessage(e, labels.somethingWentWrong));
     }
   };
 
@@ -124,7 +126,7 @@ function ConfirmDialog({
                 }}
               >
                 <label htmlFor={inputId} className="text-label text-fg-2">
-                  Type <span className="font-medium text-fg">{typeToConfirm}</span> to continue
+                  {labels.typeToConfirm(<span className="font-medium text-fg">{typeToConfirm}</span>)}
                 </label>
                 <Input
                   id={inputId}
@@ -146,7 +148,7 @@ function ConfirmDialog({
         ) : null}
         <DialogFooter>
           <Button variant="outline" size={buttonSize} onClick={() => handleOpenChange(false)} disabled={pending}>
-            {cancelLabel}
+            {cancelLabel ?? labels.cancel}
           </Button>
           <Button
             variant={confirmVariant[tone]}
@@ -156,7 +158,7 @@ function ConfirmDialog({
             loadingText={pendingLabel}
             disabled={locked || pending}
           >
-            {confirmLabel}
+            {confirmLabel ?? labels.confirm}
           </Button>
         </DialogFooter>
       </DialogContent>

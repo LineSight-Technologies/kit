@@ -14,6 +14,7 @@ import { IconButton } from "../../primitives/icon-button/icon-button";
 import { Skeleton } from "../../primitives/skeleton/skeleton";
 import { Tooltip } from "../../primitives/tooltip/tooltip";
 import { EmptyState } from "../empty-state/empty-state";
+import { useKitLabels } from "../../lib/labels";
 
 /* ------------------------------------------------------------------------------------------------ */
 /* DetailPanel                                                                                       */
@@ -99,6 +100,7 @@ function spanClassName(span: 1 | 2 | 4, columns: NonNullable<PropertyListProps["
 /** One fact: a 13px gray label over its 14px value. An empty value draws the gray dash. */
 export const Property = React.forwardRef<HTMLDivElement, PropertyProps>(
   ({ className, label, value, span = 1, copyable = false, copyValue, ...props }, ref) => {
+    const labels = useKitLabels();
     const columns = React.useContext(PropertyColumnsContext);
     const [copied, setCopied] = React.useState(false);
     const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -127,7 +129,7 @@ export const Property = React.forwardRef<HTMLDivElement, PropertyProps>(
           {empty ? <EmptyValue /> : <span className="min-w-0 break-words">{value}</span>}
           {canCopy ? (
             <IconButton
-              label={copied ? "Copied" : `Copy ${label}`}
+              label={copied ? labels.copied : typeof label === "string" ? labels.copyNamed(label) : labels.copy}
               size="sm"
               className={cn(
                 "size-6 shrink-0 text-fg-3 opacity-0 transition-opacity duration-150 group-hover/property:opacity-100 focus-visible:opacity-100",
@@ -246,12 +248,12 @@ export const RecordFields = React.forwardRef<HTMLElement, RecordFieldsProps>(
       title,
       editing = false,
       onEdit,
-      editLabel = "Edit",
+      editLabel: editLabelProp,
       onCancel,
       onSave,
-      saveLabel = "Save changes",
+      saveLabel: saveLabelProp,
       saving = false,
-      savingLabel = "Saving…",
+      savingLabel: savingLabelProp,
       stillNeeded,
       actions,
       className,
@@ -260,6 +262,10 @@ export const RecordFields = React.forwardRef<HTMLElement, RecordFieldsProps>(
     },
     ref,
   ) => {
+    const labels = useKitLabels();
+    const editLabel = editLabelProp ?? labels.edit;
+    const saveLabel = saveLabelProp ?? labels.saveChanges;
+    const savingLabel = savingLabelProp ?? labels.saving;
     const id = React.useId();
     const missing = stillNeeded?.length ?? 0;
     return (
@@ -279,7 +285,7 @@ export const RecordFields = React.forwardRef<HTMLElement, RecordFieldsProps>(
               {missing > 0 ? <StillNeeded items={stillNeeded!} className="max-w-xl text-right" /> : null}
               {onCancel ? (
                 <Button variant="outline" size="sm" onClick={onCancel} disabled={saving}>
-                  Cancel
+                  {labels.cancel}
                 </Button>
               ) : null}
               {onSave ? (
@@ -346,6 +352,7 @@ const TimelineContext = React.createContext<{ now?: DateInput }>({});
 /** What happened to a record, newest first. A hairline joins tone dots or actor avatars. */
 export const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
   ({ className, items, order = "desc", loading = false, empty, now, children, ...props }, ref) => {
+    const labels = useKitLabels();
     const sorted = React.useMemo(() => {
       if (!items) return [];
       const dir = order === "desc" ? -1 : 1;
@@ -357,7 +364,7 @@ export const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
     const isEmpty = !loading && !hasChildren && sorted.length === 0;
 
     if (isEmpty) {
-      return <div className={className}>{empty ?? <EmptyState title="No activity yet" size="inline" />}</div>;
+      return <div className={className}>{empty ?? <EmptyState title={labels.noActivity} size="inline" />}</div>;
     }
 
     return (

@@ -6,6 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Button } from "../button/button";
+import { useKitLabels } from "../../lib/labels";
 
 const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
@@ -110,7 +111,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
       floor = false,
       dirty = false,
       onSave,
-      saveLabel = "Save",
+      saveLabel,
       closeOnOutsideClick = false,
       onPointerDownOutside,
       onInteractOutside,
@@ -202,10 +203,11 @@ DialogContent.displayName = "DialogContent";
 
 /** The X in the corner: 16px at 70% that darkens when pointed at; on floor screens a 44px white square. */
 function DialogCornerClose({ floor, onClick }: { floor: boolean; onClick: () => void }) {
+  const labels = useKitLabels();
   return (
     <button
       type="button"
-      aria-label="Close"
+      aria-label={labels.close}
       onClick={onClick}
       className={cn(
         "absolute inline-flex items-center justify-center outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
@@ -379,7 +381,8 @@ export interface UnsavedChangesDialogProps {
  * Save named like the pop-up's own. DialogContent shows it by itself when `dirty`; use it directly for
  * leaving a page.
  */
-function UnsavedChangesDialog({ open, onOpenChange, onDiscard, onSave, saveLabel = "Save" }: UnsavedChangesDialogProps) {
+function UnsavedChangesDialog({ open, onOpenChange, onDiscard, onSave, saveLabel }: UnsavedChangesDialogProps) {
+  const labels = useKitLabels();
   // Focus lands on Keep editing: a stray Enter after Escape must neither throw the work away nor save it.
   const keepRef = React.useRef<HTMLButtonElement>(null);
   return (
@@ -398,23 +401,21 @@ function UnsavedChangesDialog({ open, onOpenChange, onDiscard, onSave, saveLabel
             className="flex w-full max-w-sm flex-col gap-4 rounded-lg border border-line bg-surface p-5 text-fg shadow-ls-3 outline-none data-[state=open]:animate-ls-scale-in motion-safe:data-[state=closed]:animate-ls-scale-out"
           >
             <div className="flex flex-col gap-1.5">
-              <DialogPrimitive.Title className="font-display text-base font-semibold text-fg">Save your changes?</DialogPrimitive.Title>
-              <DialogPrimitive.Description className="text-sm text-fg-2">
-                You changed something in this window. Closing it now will lose those changes.
-              </DialogPrimitive.Description>
+              <DialogPrimitive.Title className="font-display text-base font-semibold text-fg">{labels.unsavedTitle}</DialogPrimitive.Title>
+              <DialogPrimitive.Description className="text-sm text-fg-2">{labels.unsavedBody}</DialogPrimitive.Description>
             </div>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={onDiscard}>
-                Discard changes
+                {labels.discardChanges}
               </Button>
               <DialogPrimitive.Close asChild>
                 <Button ref={keepRef} variant="outline" size="sm">
-                  Keep editing
+                  {labels.keepEditing}
                 </Button>
               </DialogPrimitive.Close>
               {onSave ? (
                 <Button size="sm" onClick={onSave}>
-                  {saveLabel}
+                  {saveLabel ?? labels.save}
                 </Button>
               ) : null}
             </div>

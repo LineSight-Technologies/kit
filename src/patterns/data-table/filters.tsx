@@ -19,6 +19,7 @@ import {
   type DataTableColumn,
   type FilterOption,
 } from "./columns";
+import { defaultKitLabels, useKitLabels, type KitLabels } from "../../lib/labels";
 
 /*
  * Column filters (Dec 20 picks). One filter state, three places to edit it, always in agreement:
@@ -147,10 +148,10 @@ function selectFilter(values: string[], options: FilterOption[]): ColumnFilterVa
 }
 
 /** A short summary of an active filter, for its chip: "Open, Shipped", "1,000–5,000", "since Dec 1, 2026". */
-export function filterSummary(f: ColumnFilterValue, options?: (string | FilterOption)[]): string {
+export function filterSummary(f: ColumnFilterValue, options?: (string | FilterOption)[], words: KitLabels = defaultKitLabels): string {
   switch (f.kind) {
     case "text":
-      return `contains “${f.value.trim()}”`;
+      return words.filterContainsValue(f.value.trim());
     case "select": {
       const opts = (options ?? []).map(toOption);
       const labels = f.values.map((v) => opts.find((o) => o.value === v)?.label ?? v);
@@ -163,7 +164,7 @@ export function filterSummary(f: ColumnFilterValue, options?: (string | FilterOp
     }
     case "date-range":
       if (f.from && f.to) return `${formatDate(f.from)} – ${formatDate(f.to)}`;
-      return f.from ? `since ${formatDate(f.from)}` : `through ${formatDate(f.to as string)}`;
+      return f.from ? words.filterSince(formatDate(f.from)) : words.filterThrough(formatDate(f.to as string));
   }
 }
 
@@ -186,6 +187,7 @@ const bulkLink =
 
 /** The editor for one column's filter, by kind. The funnel's box and the filter panel both use it. */
 export function FilterEditor<T>({ column, rows, value, onChange, variant = "popover" }: FilterEditorProps<T>) {
+  const labels = useKitLabels();
   const panel = variant === "panel";
   const [needle, setNeedle] = React.useState("");
   const [all, setAll] = React.useState(false);
@@ -196,8 +198,8 @@ export function FilterEditor<T>({ column, rows, value, onChange, variant = "popo
       <Input
         size="sm"
         autoFocus={!panel}
-        aria-label={`${column.label} contains`}
-        placeholder="Contains…"
+        aria-label={labels.filterContains(column.label)}
+        placeholder={labels.containsPlaceholder}
         value={value?.kind === "text" ? value.value : ""}
         onChange={(e) => onChange(e.target.value ? { kind: "text", value: e.target.value } : null)}
       />
@@ -205,7 +207,7 @@ export function FilterEditor<T>({ column, rows, value, onChange, variant = "popo
   }
 
   if (column.kind === "select") {
-    if (options.length === 0) return <p className="py-1 text-xs text-fg-3">No values to filter on.</p>;
+    if (options.length === 0) return <p className="py-1 text-xs text-fg-3">{labels.noValuesToFilter}</p>;
     const selected = value?.kind === "select" ? value.values : [];
     const q = needle.trim().toLowerCase();
     const matching = q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
@@ -214,7 +216,7 @@ export function FilterEditor<T>({ column, rows, value, onChange, variant = "popo
     return (
       <div className="flex flex-col gap-1">
         {options.length > 8 ? (
-          <Input size="sm" aria-label={`Find a ${column.label.toLowerCase()}`} placeholder="Find…" value={needle} onChange={(e) => setNeedle(e.target.value)} />
+          <Input size="sm" aria-label={labels.findValue(column.label)} placeholder={labels.findPlaceholder} value={needle} onChange={(e) => setNeedle(e.target.value)} />
         ) : null}
         {options.length > 1 ? (
           <div className="flex items-center gap-3 px-1">
@@ -224,7 +226,7 @@ export function FilterEditor<T>({ column, rows, value, onChange, variant = "popo
               disabled={matching.length === 0 || allMatchingTicked}
               onClick={() => onChange(selectFilter([...selected, ...matching.map((o) => o.value)], options))}
             >
-              Select all
+              {labels.selectAll}
             </button>
             <button
               type="button"
@@ -232,7 +234,7 @@ export function FilterEditor<T>({ column, rows, value, onChange, variant = "popo
               disabled={selected.length === 0}
               onClick={() => onChange(selectFilter(options.filter((o) => !selected.includes(o.value)).map((o) => o.value), options))}
             >
-              Invert
+              {labels.invert}
             </button>
           </div>
         ) : null}
@@ -252,7 +254,7 @@ export function FilterEditor<T>({ column, rows, value, onChange, variant = "popo
         </div>
         {panel && !q && matching.length > 8 ? (
           <button type="button" className={cn(bulkLink, "self-start px-1")} onClick={() => setAll((a) => !a)}>
-            {all ? "Show fewer" : `Show all ${matching.length}`}
+            {all ? labels.showFewer : labels.showAll(matching.length)}
           </button>
         ) : null}
       </div>
@@ -270,7 +272,7 @@ export function FilterEditor<T>({ column, rows, value, onChange, variant = "popo
       <div className="grid grid-cols-2 gap-2">
         {(["min", "max"] as const).map((end) => (
           <label key={end} className="flex flex-col gap-1">
-            <span className="text-2xs font-medium text-fg-3">{end === "min" ? "Min" : "Max"}</span>
+            <span className="text-2xs font-medium text-fg-3">{end === "min" ? labels.min : labels.max}</span>
             <Input
               size="sm"
               type="number"
@@ -294,7 +296,7 @@ export function FilterEditor<T>({ column, rows, value, onChange, variant = "popo
     <div className="flex flex-col gap-2">
       {(["from", "to"] as const).map((end) => (
         <label key={end} className="flex flex-col gap-1">
-          <span className="text-2xs font-medium text-fg-3">{end === "from" ? "From" : "To"}</span>
+          <span className="text-2xs font-medium text-fg-3">{end === "from" ? labels.from : labels.to}</span>
           <Input size="sm" type="date" value={dates[end] ?? ""} onChange={(e) => putDate({ [end]: e.target.value || null })} />
         </label>
       ))}
@@ -320,6 +322,7 @@ export interface ColumnFilterButtonProps<T> {
  * Faint until you point at the column; orange and filled while the column is filtered.
  */
 export function ColumnFilterButton<T>({ column, rows, value, onChange, className }: ColumnFilterButtonProps<T>) {
+  const labels = useKitLabels();
   const active = isFilterActive(value);
   return (
     <Popover>
@@ -327,7 +330,7 @@ export function ColumnFilterButton<T>({ column, rows, value, onChange, className
         <button
           type="button"
           data-active={active || undefined}
-          aria-label={`Filter ${column.label}`}
+          aria-label={labels.filterColumn(column.label)}
           onClick={(e) => e.stopPropagation()}
           className={cn(
             "inline-flex shrink-0 items-center justify-center rounded-sm p-0.5 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-focus",
@@ -340,11 +343,13 @@ export function ColumnFilterButton<T>({ column, rows, value, onChange, className
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-60" onClick={(e) => e.stopPropagation()}>
-        <p className="mb-2 text-xs font-semibold text-fg-3">Filter · {column.label}</p>
+        <p className="mb-2 text-xs font-semibold text-fg-3">
+          {labels.filterHeading} · {column.label}
+        </p>
         <FilterEditor column={column} rows={rows} value={value} onChange={onChange} />
         {active ? (
           <Button variant="ghost" size="sm" className="mt-2 w-full text-xs text-fg-3 hover:text-fg" onClick={() => onChange(null)}>
-            Clear filter
+            {labels.clearFilter}
           </Button>
         ) : null}
       </PopoverContent>
@@ -375,19 +380,22 @@ export interface FilterPanelSectionProps extends Omit<React.HTMLAttributes<HTMLE
 }
 
 /** One section of the filter panel: an 11px gray title, "clear" while it is set, then its editor. */
-export const FilterPanelSection = React.forwardRef<HTMLElement, FilterPanelSectionProps>(({ title, onClear, className, children, ...props }, ref) => (
-  <section ref={ref} className={cn("border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0", className)} {...props}>
-    <div className="mb-2 flex items-center justify-between gap-2">
-      <h3 className="text-2xs font-semibold text-fg-3">{title}</h3>
-      {onClear ? (
-        <button type="button" onClick={onClear} className="inline-flex items-center gap-0.5 rounded-sm text-2xs text-fg-3 outline-none transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus">
-          <X aria-hidden="true" className="size-3" /> clear
-        </button>
-      ) : null}
-    </div>
-    {children}
-  </section>
-));
+export const FilterPanelSection = React.forwardRef<HTMLElement, FilterPanelSectionProps>(({ title, onClear, className, children, ...props }, ref) => {
+  const labels = useKitLabels();
+  return (
+    <section ref={ref} className={cn("border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0", className)} {...props}>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="text-2xs font-semibold text-fg-3">{title}</h3>
+        {onClear ? (
+          <button type="button" onClick={onClear} className="inline-flex items-center gap-0.5 rounded-sm text-2xs text-fg-3 outline-none transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus">
+            <X aria-hidden="true" className="size-3" /> {labels.clearSection}
+          </button>
+        ) : null}
+      </div>
+      {children}
+    </section>
+  );
+});
 FilterPanelSection.displayName = "FilterPanelSection";
 
 /**
@@ -396,6 +404,7 @@ FilterPanelSection.displayName = "FilterPanelSection";
  * with `filterPanelOpen`; render it yourself only for a custom layout.
  */
 export function FilterPanel<T>({ columns, rows, filters, onFiltersChange, extra, className, ...props }: FilterPanelProps<T>) {
+  const labels = useKitLabels();
   const filterable = React.useMemo(() => getFilterableColumns(columns), [columns]);
   const set = (id: string, f: ColumnFilterValue | null) => {
     const next = { ...filters };
@@ -405,7 +414,7 @@ export function FilterPanel<T>({ columns, rows, filters, onFiltersChange, extra,
   };
   return (
     <aside
-      aria-label="Filters"
+      aria-label={labels.filters}
       className={cn(
         "w-full shrink-0 rounded-lg border border-line bg-surface-card p-4 md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:w-60 md:overflow-y-auto",
         className,
@@ -418,7 +427,7 @@ export function FilterPanel<T>({ columns, rows, filters, onFiltersChange, extra,
           <FilterEditor column={c} rows={rows} value={filters[c.id]} onChange={(f) => set(c.id, f)} variant="panel" />
         </FilterPanelSection>
       ))}
-      {!extra && filterable.length === 0 ? <p className="text-xs text-fg-3">This list has no filters.</p> : null}
+      {!extra && filterable.length === 0 ? <p className="text-xs text-fg-3">{labels.noFilters}</p> : null}
     </aside>
   );
 }
@@ -440,6 +449,7 @@ export interface FilterChipsProps<T> extends Omit<React.HTMLAttributes<HTMLDivEl
 
 /** One gray pill per filtered column — the column name in bold, the value, an × — and "Clear all" past one. */
 export function FilterChips<T>({ columns, filters, onFiltersChange, extra, onClearAll, className, ...props }: FilterChipsProps<T>) {
+  const labels = useKitLabels();
   const filterable = React.useMemo(() => getFilterableColumns(columns), [columns]);
   const active = filterable.filter((c) => isFilterActive(filters[c.id]));
   const extraCount = React.Children.toArray(extra).length;
@@ -451,7 +461,7 @@ export function FilterChips<T>({ columns, filters, onFiltersChange, extra, onCle
         <FilterChip
           key={c.id}
           label={c.label}
-          value={filterSummary(filters[c.id]!, c.options)}
+          value={filterSummary(filters[c.id]!, c.options, labels)}
           onRemove={() => {
             const next = { ...filters };
             delete next[c.id];
@@ -468,7 +478,7 @@ export function FilterChips<T>({ columns, filters, onFiltersChange, extra, onCle
           }}
           className="ml-1 rounded-sm text-xs font-medium text-fg-3 underline-offset-2 outline-none transition-colors duration-150 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-focus"
         >
-          Clear all
+          {labels.clearAll}
         </button>
       ) : null}
     </div>

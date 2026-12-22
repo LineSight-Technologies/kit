@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "../../primitives/dialog/dialog";
 import { TextLink } from "../../primitives/link/link";
+import { useKitLabels } from "../../lib/labels";
 
 export interface RecordDialogProps {
   open: boolean;
@@ -66,6 +67,7 @@ export function RecordDialog({
   children,
   className,
 }: RecordDialogProps) {
+  const labels = useKitLabels();
   const opener = React.useRef<HTMLElement | null>(null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -92,7 +94,7 @@ export function RecordDialog({
               className="-ml-1 mb-1.5 inline-flex w-fit items-center gap-1 rounded-sm px-1 text-xs text-fg-3 outline-none transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus"
             >
               <ArrowLeft aria-hidden="true" className="size-3.5" />
-              Back
+              {labels.back}
             </button>
           ) : null}
           <div className="text-2xs font-semibold text-fg-3">{kind}</div>
@@ -104,13 +106,13 @@ export function RecordDialog({
                 {href ? (
                   <>
                     <TextLink href={href} onClick={onOpenFullPage} className="whitespace-nowrap text-xs font-medium">
-                      Open full page
+                      {labels.openFullPage}
                     </TextLink>
                     <a
                       href={href}
                       target="_blank"
                       rel="noreferrer"
-                      aria-label="Open full page in a new tab"
+                      aria-label={labels.openFullPageInNewTab}
                       className="inline-flex size-6 items-center justify-center rounded-sm text-fg-3 outline-none transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus"
                     >
                       <ExternalLinkIcon aria-hidden="true" className="size-3.5" />

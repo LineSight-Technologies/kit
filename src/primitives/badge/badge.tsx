@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -5,6 +7,7 @@ import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { TONES, toneSoft, toneSolid, toneText, type Tone } from "../../lib/tone";
 import { StateIcon, type StateTone } from "../status-words/status-words";
+import { useKitLabels } from "../../lib/labels";
 
 /*
  * Dec 20 picks. A status is words, not a pill (his rule, Nov 17: "use chips and badges very sparsely.
@@ -63,7 +66,8 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, Varia
 }
 
 export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant, tone, shape, size, dot = false, asChild = false, onRemove, removeLabel = "Remove", children, ...props }, ref) => {
+  ({ className, variant, tone, shape, size, dot = false, asChild = false, onRemove, removeLabel, children, ...props }, ref) => {
+    const labels = useKitLabels();
     const classes = cn(badgeVariants({ variant, tone, shape, size }), onRemove && !asChild && "pr-1.5", className);
     if (asChild) {
       return (
@@ -79,7 +83,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
         {onRemove ? (
           <button
             type="button"
-            aria-label={removeLabel}
+            aria-label={removeLabel ?? labels.remove}
             onClick={onRemove}
             className="inline-flex shrink-0 items-center justify-center rounded-full p-0.5 text-fg-3 outline-none transition-colors duration-150 hover:bg-surface-3 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus"
           >

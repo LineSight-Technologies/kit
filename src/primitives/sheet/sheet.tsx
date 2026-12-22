@@ -6,6 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { escapeHandledInside, overlayClass } from "../dialog/dialog";
+import { useKitLabels } from "../../lib/labels";
 
 /**
  * Use Sheet for temporary scheduling panels. Lincoln lives in ChatColumn. A record number
@@ -100,21 +101,24 @@ export interface SheetHeaderProps extends Omit<React.HTMLAttributes<HTMLDivEleme
 }
 
 const SheetHeader = React.forwardRef<HTMLDivElement, SheetHeaderProps>(
-  ({ className, title, actions, hideClose = false, children, ...props }, ref) => (
-    <div ref={ref} className={cn("flex shrink-0 items-center gap-3 border-b border-line px-6 py-4", className)} {...props}>
-      <SheetTitle className="min-w-0 flex-1">{title}</SheetTitle>
-      {children}
-      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
-      {hideClose ? null : (
-        <SheetClose
-          aria-label="Close"
-          className="-mr-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-fg opacity-70 outline-none transition-opacity duration-150 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-        >
-          <X className="size-4" aria-hidden="true" />
-        </SheetClose>
-      )}
-    </div>
-  ),
+  ({ className, title, actions, hideClose = false, children, ...props }, ref) => {
+    const labels = useKitLabels();
+    return (
+      <div ref={ref} className={cn("flex shrink-0 items-center gap-3 border-b border-line px-6 py-4", className)} {...props}>
+        <SheetTitle className="min-w-0 flex-1">{title}</SheetTitle>
+        {children}
+        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+        {hideClose ? null : (
+          <SheetClose
+            aria-label={labels.close}
+            className="-mr-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-fg opacity-70 outline-none transition-opacity duration-150 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </SheetClose>
+        )}
+      </div>
+    );
+  },
 );
 SheetHeader.displayName = "SheetHeader";
 

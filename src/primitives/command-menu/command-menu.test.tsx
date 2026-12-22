@@ -64,7 +64,7 @@ describe("CommandMenu", () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     render(<CommandMenu open onOpenChange={onOpenChange} groups={[]} loading />);
-    expect(screen.getByText("Searching…")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Searching…");
     await user.keyboard("{Escape}");
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });

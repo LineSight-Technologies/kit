@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { useKitLabels } from "../../lib/labels";
 
 /**
  * Three table looks (Dec 20 picks), chosen with `variant`:
@@ -229,11 +230,14 @@ TableTotalCell.displayName = "TableTotalCell";
 export type TableTotalLabelProps = React.HTMLAttributes<HTMLSpanElement>;
 
 /** "Total" in small gray, for the first cell of the totals row. */
-const TableTotalLabel = React.forwardRef<HTMLSpanElement, TableTotalLabelProps>(({ className, children = "Total", ...props }, ref) => (
-  <span ref={ref} className={cn("font-normal text-fg-3", className)} {...props}>
-    <span className="text-label">{children}</span>
-  </span>
-));
+const TableTotalLabel = React.forwardRef<HTMLSpanElement, TableTotalLabelProps>(({ className, children, ...props }, ref) => {
+  const labels = useKitLabels();
+  return (
+    <span ref={ref} className={cn("font-normal text-fg-3", className)} {...props}>
+      <span className="text-label">{children ?? labels.total}</span>
+    </span>
+  );
+});
 TableTotalLabel.displayName = "TableTotalLabel";
 
 export interface TableGroupRowProps extends React.HTMLAttributes<HTMLTableRowElement> {

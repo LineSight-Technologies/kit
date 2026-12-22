@@ -189,13 +189,16 @@
   --ls-page-max: 105rem;        /* 1680px: the ERP's page; lists run its full width */
   --ls-record-max: 64rem;       /* 1024px: centered column for record and form pages */
 
-  /* ---- Layers ---- */
+  /* ---- Layers ----
+     Anything that floats out of a control (a menu, a dropdown list, a picker, a small panel) sits above the
+     side panel and the pop-up, because it is often opened from inside one. An error message sits above an
+     open menu; a tooltip above everything. */
   --ls-z-sticky: 10;
-  --ls-z-dropdown: 40;
   --ls-z-sheet: 50;
   --ls-z-dialog: 60;
-  --ls-z-toast: 70;
-  --ls-z-tooltip: 80;
+  --ls-z-dropdown: 70;
+  --ls-z-toast: 80;
+  --ls-z-tooltip: 90;
 
   /* ---- Legacy shadcn HSL triplets (platform compatibility: bg-background, border-border...) ---- */
   --background: 26 100% 99%;

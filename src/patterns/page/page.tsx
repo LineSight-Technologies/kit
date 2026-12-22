@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { StatusBadge } from "../../primitives/badge/badge";
+import { useKitLabels } from "../../lib/labels";
 
 // ---------------------------------------------------------------------------------------------
 // Areas: each area of the app has a paint. It shows in two places only: the page-title band (13%)
@@ -118,6 +119,7 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
     { title, status, badges, meta, actions, back, path, area = "overview", variant = "band", tabs, sticky = false, className, children, ...props },
     ref,
   ) => {
+    const labels = useKitLabels();
     const [stuck, setStuck] = React.useState(false);
     const sentinelRef = React.useRef<HTMLDivElement>(null);
 
@@ -133,7 +135,7 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
     const backInner = (
       <>
         <ArrowLeft aria-hidden="true" className="size-4 shrink-0 sm:size-3.5" />
-        Back
+        {labels.back}
       </>
     );
     const backControl = back ? (
@@ -150,7 +152,8 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
 
     const crumbs =
       path && path.length > 0 ? (
-        <nav aria-label="Page path" data-page-path="" className={cn("hidden shrink-0 font-medium sm:block", titleTextClassName)}>
+        <nav aria-label={labels.pagePath}
+ data-page-path="" className={cn("hidden shrink-0 font-medium sm:block", titleTextClassName)}>
           <ol className="flex flex-wrap items-baseline">
             {path.map((c, i) => (
               <li key={i} className="flex items-baseline">

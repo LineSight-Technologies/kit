@@ -5,6 +5,7 @@ import * as MenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
 import { ArrowLeft, Bell, ChevronRight, ChevronsLeft, ChevronsRight, LifeBuoy, Menu, MessageSquare, MoreHorizontal, PanelLeft, Search, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useKitLabels } from "../../lib/labels";
 import { Count } from "../../primitives/count/count";
 import { IconButton, type IconButtonProps } from "../../primitives/icon-button/icon-button";
 import { Tooltip, TooltipProvider } from "../../primitives/tooltip/tooltip";
@@ -245,6 +246,7 @@ function SidebarFrame({
   inDrawer: boolean;
   onClose?: () => void;
 }) {
+  const labels = useKitLabels();
   return (
     <SidebarContext.Provider value={{ collapsed, inDrawer }}>
       <div className={cn("flex h-16 shrink-0 items-center gap-2", collapsed ? "justify-center px-0" : inDrawer ? "pl-5 pr-2" : "px-4")}>
@@ -254,7 +256,7 @@ function SidebarFrame({
           <>
             <div className="flex min-w-0 flex-1 items-center">{brand}</div>
             {inDrawer ? (
-              <button type="button" aria-label="Close navigation" onClick={onClose} className={cn(phoneButtonClassName, "text-fg-3")}>
+              <button type="button" aria-label={labels.closeNavigation} onClick={onClose} className={cn(phoneButtonClassName, "text-fg-3")}>
                 <X aria-hidden="true" className="size-5" />
               </button>
             ) : null}
@@ -265,7 +267,7 @@ function SidebarFrame({
         <div className="shrink-0 px-2 pb-2">
           <button
             type="button"
-            aria-label="Search"
+            aria-label={labels.search}
             onClick={onSearch}
             className="flex h-8 w-full items-center justify-center rounded-lg text-fg-3 outline-none transition-colors duration-150 hover:bg-surface-3 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2"
           >
@@ -289,6 +291,7 @@ function SidebarFrame({
 export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
   ({ brand, mark, footer, onSearch, children, className, ...props }, ref) => {
     const shell = useAppShell();
+    const labels = useKitLabels();
     const desktopHidden = shell.layout === "mobile";
 
     return (
@@ -310,7 +313,7 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
         </aside>
         <Sheet open={shell.mobileOpen} onOpenChange={shell.setMobileOpen}>
           <SheetContent side="left" size="sm" className="w-[86%] max-w-80 bg-surface-2 p-0 sm:w-[86%]">
-            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            <SheetTitle className="sr-only">{labels.navigation}</SheetTitle>
             <SidebarFrame brand={brand} mark={mark} footer={footer} collapsed={false} inDrawer onClose={() => shell.setMobileOpen(false)}>
               {children}
             </SidebarFrame>
@@ -331,9 +334,10 @@ export interface SidebarNavProps extends React.HTMLAttributes<HTMLElement> {
   label?: string;
 }
 
-export const SidebarNav = React.forwardRef<HTMLElement, SidebarNavProps>(({ className, label = "Main", ...props }, ref) => (
-  <nav ref={ref} aria-label={label} className={cn("flex flex-col gap-0.5", className)} {...props} />
-));
+export const SidebarNav = React.forwardRef<HTMLElement, SidebarNavProps>(({ className, label, ...props }, ref) => {
+  const labels = useKitLabels();
+  return <nav ref={ref} aria-label={label ?? labels.mainNavigation} className={cn("flex flex-col gap-0.5", className)} {...props} />;
+});
 SidebarNav.displayName = "SidebarNav";
 
 /** ERP values (Dec 20 picks): 13px words, 32px rows, 8px corners. */
@@ -578,6 +582,7 @@ export interface SidebarTriggerProps extends Omit<IconButtonProps, "label" | "ch
 export const SidebarTrigger = React.forwardRef<HTMLButtonElement, SidebarTriggerProps>(
   ({ label, mode = "auto", onClick, variant = "ghost", className, ...props }, ref) => {
     const shell = useAppShell();
+    const labels = useKitLabels();
     const resolve = () => {
       if (mode !== "auto") return mode;
       if (shell.layout === "mobile") return "drawer";
@@ -589,7 +594,7 @@ export const SidebarTrigger = React.forwardRef<HTMLButtonElement, SidebarTrigger
       if (resolve() === "collapse") shell.setCollapsed(!shell.collapsed);
       else shell.setMobileOpen(!shell.mobileOpen);
     };
-    const name = label ?? (mode === "drawer" ? "Open navigation" : shell.collapsed ? "Expand sidebar" : "Collapse sidebar");
+    const name = label ?? (mode === "drawer" ? labels.openNavigation : shell.collapsed ? labels.expandSidebar : labels.collapseSidebar);
     return (
       <IconButton
         ref={ref}
@@ -614,8 +619,9 @@ SidebarTrigger.displayName = "SidebarTrigger";
 export const SidebarCollapseButton = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
   ({ className, onClick, ...props }, ref) => {
     const shell = useAppShell();
+    const labels = useKitLabels();
     const collapsed = shell.collapsed;
-    const name = collapsed ? "Expand sidebar" : "Collapse sidebar";
+    const name = collapsed ? labels.expandSidebar : labels.collapseSidebar;
     return (
       <button
         ref={ref}
@@ -635,7 +641,7 @@ export const SidebarCollapseButton = React.forwardRef<HTMLButtonElement, React.B
         {...props}
       >
         {collapsed ? <ChevronsRight aria-hidden="true" className="size-4" /> : <ChevronsLeft aria-hidden="true" className="size-4" />}
-        {collapsed ? null : <span aria-hidden="true">Collapse</span>}
+        {collapsed ? null : <span aria-hidden="true">{labels.collapse}</span>}
       </button>
     );
   },
@@ -652,13 +658,14 @@ export type SidebarChatItemProps = Omit<SidebarItemProps, "icon" | "label" | "ac
 };
 
 export const SidebarChatItem = React.forwardRef<HTMLElement, SidebarChatItemProps>(
-  ({ icon = <MessageSquare />, label = "Chat", onClick, ...props }, ref) => {
+  ({ icon = <MessageSquare />, label, onClick, ...props }, ref) => {
     const shell = useAppShell();
+    const labels = useKitLabels();
     return (
       <SidebarItem
         ref={ref}
         icon={icon}
-        label={label}
+        label={label ?? labels.chat}
         active={shell.chatOpen}
         aria-pressed={shell.chatOpen}
         aria-current={undefined}
@@ -721,7 +728,9 @@ export interface TopBarSearchProps extends Omit<React.ButtonHTMLAttributes<HTMLB
  * phone bar and the folded menu use its icon.
  */
 export const TopBarSearch = React.forwardRef<HTMLButtonElement, TopBarSearchProps>(
-  ({ label = "Search or ask Lincoln", shortcut = "⌘K", variant = "box", className, ...props }, ref) => {
+  ({ label: labelProp, shortcut = "⌘K", variant = "box", className, ...props }, ref) => {
+    const labels = useKitLabels();
+    const label = labelProp ?? labels.searchOrAsk;
     if (variant === "icon") {
       return (
         <button ref={ref} type="button" aria-label={label} className={cn(phoneButtonClassName, "text-fg-3", className)} {...props}>
@@ -766,22 +775,26 @@ export interface NotificationBellProps extends Omit<React.ButtonHTMLAttributes<H
 }
 
 export const NotificationBell = React.forwardRef<HTMLButtonElement, NotificationBellProps>(
-  ({ count = 0, label = "Notifications", size = "desk", className, ...props }, ref) => (
-    <button
-      ref={ref}
-      type="button"
-      aria-label={count > 0 ? `${label}, ${count} new` : label}
-      className={cn(
-        "relative flex shrink-0 items-center justify-center text-fg-3 outline-none transition-colors duration-150 hover:bg-surface-2 hover:text-fg data-[state=open]:bg-surface-2 focus-visible:ring-2 focus-visible:ring-focus",
-        size === "phone" ? "size-11 rounded-lg" : "size-9 rounded-full",
-        className,
-      )}
-      {...props}
-    >
-      <Bell aria-hidden="true" className="size-5" />
-      <Count count={count} corner aria-hidden="true" />
-    </button>
-  ),
+  ({ count = 0, label: labelProp, size = "desk", className, ...props }, ref) => {
+    const labels = useKitLabels();
+    const label = labelProp ?? labels.notifications;
+    return (
+      <button
+        ref={ref}
+        type="button"
+        aria-label={count > 0 ? labels.unread(label, count) : label}
+        className={cn(
+          "relative flex shrink-0 items-center justify-center text-fg-3 outline-none transition-colors duration-150 hover:bg-surface-2 hover:text-fg data-[state=open]:bg-surface-2 focus-visible:ring-2 focus-visible:ring-focus",
+          size === "phone" ? "size-11 rounded-lg" : "size-9 rounded-full",
+          className,
+        )}
+        {...props}
+      >
+        <Bell aria-hidden="true" className="size-5" />
+        <Count count={count} corner aria-hidden="true" />
+      </button>
+    );
+  },
 );
 NotificationBell.displayName = "NotificationBell";
 
@@ -802,20 +815,23 @@ export interface ProfileButtonProps extends Omit<React.ButtonHTMLAttributes<HTML
   name: string;
 }
 
-export const ProfileButton = React.forwardRef<HTMLButtonElement, ProfileButtonProps>(({ name, className, ...props }, ref) => (
-  <button
-    ref={ref}
-    type="button"
-    aria-label={`Account: ${name}`}
-    className={cn(
-      "flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-fg outline-none transition-colors duration-150 hover:bg-accent-hover data-[state=open]:bg-accent-hover focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-      className,
-    )}
-    {...props}
-  >
-    <span aria-hidden="true">{initialsOf(name)}</span>
-  </button>
-));
+export const ProfileButton = React.forwardRef<HTMLButtonElement, ProfileButtonProps>(({ name, className, ...props }, ref) => {
+  const labels = useKitLabels();
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-label={labels.account(name)}
+      className={cn(
+        "flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-fg outline-none transition-colors duration-150 hover:bg-accent-hover data-[state=open]:bg-accent-hover focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+        className,
+      )}
+      {...props}
+    >
+      <span aria-hidden="true">{initialsOf(name)}</span>
+    </button>
+  );
+});
 ProfileButton.displayName = "ProfileButton";
 
 export interface ProfileMenuProps {
@@ -863,6 +879,7 @@ export interface MobileTopBarProps extends Omit<React.HTMLAttributes<HTMLElement
 export const MobileTopBar = React.forwardRef<HTMLElement, MobileTopBarProps>(
   ({ title, area, onBack, actions, className, ...props }, ref) => {
     const shell = useAppShellOptional();
+    const labels = useKitLabels();
     return (
       <header
         ref={ref}
@@ -876,13 +893,13 @@ export const MobileTopBar = React.forwardRef<HTMLElement, MobileTopBarProps>(
       >
         <div className="flex h-14 items-center gap-1 px-2">
           {onBack ? (
-            <button type="button" aria-label="Back" onClick={onBack} className={phoneButtonClassName}>
+            <button type="button" aria-label={labels.back} onClick={onBack} className={phoneButtonClassName}>
               <ArrowLeft aria-hidden="true" className="size-5" />
             </button>
           ) : null}
           <button
             type="button"
-            aria-label="Open navigation"
+            aria-label={labels.openNavigation}
             aria-expanded={shell?.mobileOpen ?? false}
             onClick={() => shell?.setMobileOpen(true)}
             className={phoneButtonClassName}
@@ -915,10 +932,11 @@ const mobileTabClassName =
 
 export const MobileTabBar = React.forwardRef<HTMLElement, MobileTabBarProps>(({ more = true, className, children, ...props }, ref) => {
   const shell = useAppShellOptional();
+  const labels = useKitLabels();
   return (
     <nav
       ref={ref}
-      aria-label="Tabs"
+      aria-label={labels.tabs}
       className={cn("flex shrink-0 border-t border-line bg-surface-card", shell?.layout !== "mobile" && "md:hidden", className)}
       {...props}
     >
@@ -931,7 +949,7 @@ export const MobileTabBar = React.forwardRef<HTMLElement, MobileTabBarProps>(({ 
           className={cn(mobileTabClassName, shell?.mobileOpen ? "text-fg" : "text-fg-3")}
         >
           <MoreHorizontal aria-hidden="true" />
-          More
+          {labels.more}
         </button>
       ) : null}
     </nav>
@@ -999,8 +1017,9 @@ export interface ChatColumnProps extends Omit<React.HTMLAttributes<HTMLElement>,
 }
 
 export const ChatColumn = React.forwardRef<HTMLElement, ChatColumnProps>(
-  ({ title = "Lincoln", actions, footer, className, children, ...props }, ref) => {
+  ({ title, actions, footer, className, children, ...props }, ref) => {
     const shell = useAppShell();
+    const labels = useKitLabels();
     const id = React.useId();
     if (!shell.chatOpen) return null;
     const docked = shell.layout !== "mobile";
@@ -1018,10 +1037,10 @@ export const ChatColumn = React.forwardRef<HTMLElement, ChatColumnProps>(
       >
         <div className="flex h-16 shrink-0 items-center gap-2 border-b border-line pl-5 pr-3">
           <h2 id={`${id}-title`} className="min-w-0 flex-1 truncate font-display text-base font-semibold text-fg">
-            {title}
+            {title ?? labels.lincoln}
           </h2>
           {actions}
-          <IconButton label="Close chat" tooltip={false} onClick={() => shell.setChatOpen(false)} className="text-fg-3">
+          <IconButton label={labels.closeChat} tooltip={false} onClick={() => shell.setChatOpen(false)} className="text-fg-3">
             <X />
           </IconButton>
         </div>
@@ -1044,22 +1063,26 @@ export interface HelpButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLBut
 }
 
 export const HelpButton = React.forwardRef<HTMLButtonElement, HelpButtonProps>(
-  ({ label = "Get help", active = false, className, ...props }, ref) => (
-    <button
-      ref={ref}
-      type="button"
-      aria-label={label}
-      title={label}
-      data-active={active || undefined}
-      className={cn(
-        "fixed bottom-4 right-4 z-sticky flex size-11 items-center justify-center rounded-full border shadow-ls-2 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface max-md:bottom-20",
-        active ? "border-accent bg-accent text-accent-fg" : "border-line bg-surface text-fg-3 hover:text-fg",
-        className,
-      )}
-      {...props}
-    >
-      <LifeBuoy aria-hidden="true" className="size-5" />
-    </button>
-  ),
+  ({ label: labelProp, active = false, className, ...props }, ref) => {
+    const labels = useKitLabels();
+    const label = labelProp ?? labels.getHelp;
+    return (
+      <button
+        ref={ref}
+        type="button"
+        aria-label={label}
+        title={label}
+        data-active={active || undefined}
+        className={cn(
+          "fixed bottom-4 right-4 z-sticky flex size-11 items-center justify-center rounded-full border shadow-ls-2 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface max-md:bottom-20",
+          active ? "border-accent bg-accent text-accent-fg" : "border-line bg-surface text-fg-3 hover:text-fg",
+          className,
+        )}
+        {...props}
+      >
+        <LifeBuoy aria-hidden="true" className="size-5" />
+      </button>
+    );
+  },
 );
 HelpButton.displayName = "HelpButton";

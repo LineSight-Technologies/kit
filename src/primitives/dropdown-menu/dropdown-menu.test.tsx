@@ -25,7 +25,7 @@ function Menu(props: { onEdit?: () => void }) {
           Edit
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem destructive icon={<Trash2 />}>
+        <DropdownMenuItem destructive icon={<Trash2 />} data-action="delete-coil">
           Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -34,6 +34,13 @@ function Menu(props: { onEdit?: () => void }) {
 }
 
 describe("DropdownMenu", () => {
+  it("a DropdownMenuItem passes data-* attributes to its line", async () => {
+    const user = userEvent.setup();
+    render(<Menu />);
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    expect(await screen.findByRole("menuitem", { name: "Delete" })).toHaveAttribute("data-action", "delete-coil");
+  });
+
   it("opens from the trigger and exposes a menu role", async () => {
     const user = userEvent.setup();
     render(<Menu />);
@@ -126,6 +133,23 @@ describe("ActionMenu", () => {
     await user.click(screen.getByRole("menuitem", { name: "Archive" }));
     expect(archive).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("passes data-* attributes from an item onto its menu line", async () => {
+    const user = userEvent.setup();
+    render(
+      <ActionMenu
+        items={[
+          { label: "Edit", onSelect: () => {} },
+          { label: "Cancel order", "data-action": "cancel-order", "data-testid": "cancel", onSelect: () => {} },
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Actions" }));
+    const line = await screen.findByRole("menuitem", { name: "Cancel order" });
+    expect(line).toHaveAttribute("data-action", "cancel-order");
+    expect(screen.getByTestId("cancel")).toBe(line);
+    expect(screen.getByRole("menuitem", { name: "Edit" })).not.toHaveAttribute("data-action");
   });
 
   it("line variant is a 32px ghost three-dot square; record variant a 36px white bordered one", () => {

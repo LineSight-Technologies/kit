@@ -1,8 +1,11 @@
+"use client";
+
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { RotateCcw } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Button } from "../../primitives/button/button";
+import { useKitLabels } from "../../lib/labels";
 
 /*
  * ERP values (Dec 20 picks).
@@ -60,16 +63,19 @@ EmptyState.displayName = "EmptyState";
 export interface ErrorStateProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">,
     VariantProps<typeof emptyStateVariants> {
-  /** Red words naming what did not load: "This list could not load". */
+  /** Red words naming what did not load: "This list could not load". Defaults to the `couldNotLoad` kit word. */
   title?: React.ReactNode;
   /** The caught value. Not shown (the technical text means nothing to the reader); log it instead. */
   error?: unknown;
   onRetry?: () => void;
+  /** The retry button's words. Defaults to the `tryAgain` kit word ("Try again"). */
+  retryLabel?: React.ReactNode;
 }
 
 /** Something did not load: red words and Try again. */
 export const ErrorState = React.forwardRef<HTMLDivElement, ErrorStateProps>(
-  ({ title = "This could not load", error: _error, onRetry, size, className, ...props }, ref) => {
+  ({ title, error: _error, onRetry, retryLabel, size, className, ...props }, ref) => {
+    const labels = useKitLabels();
     const inline = size === "inline";
     return (
       <div
@@ -80,11 +86,11 @@ export const ErrorState = React.forwardRef<HTMLDivElement, ErrorStateProps>(
         className={cn(emptyStateVariants({ size }), className)}
         {...props}
       >
-        <p className="text-sm font-medium text-danger">{title}</p>
+        <p className="text-sm font-medium text-danger">{title ?? labels.couldNotLoad}</p>
         {onRetry ? (
           <div className={inline ? undefined : "mt-2"}>
             <Button variant="outline" size={inline ? "sm" : "md"} leadingIcon={<RotateCcw />} onClick={onRetry}>
-              Try again
+              {retryLabel ?? labels.tryAgain}
             </Button>
           </div>
         ) : null}

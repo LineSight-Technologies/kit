@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Button } from "../button/button";
 import { controlStateClasses, controlVariants } from "../input/input";
+import { useKitLabels } from "../../lib/labels";
 
 export interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
   /** 1-based. */
@@ -19,8 +20,6 @@ export interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>,
   size?: "desk" | "floor";
 }
 
-const fmt = (n: number) => n.toLocaleString("en-US");
-
 /**
  * Numbered pages: the range in 12px gray, a page-size select, and small white previous / next buttons
  * (disabled at the ends). Lists load more as you scroll by default (Dec 20 pick); use pages only where a
@@ -28,6 +27,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
  */
 const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
   ({ className, page, pageSize, total, onPageChange, onPageSizeChange, pageSizeOptions = [25, 50, 100], size = "desk", ...props }, ref) => {
+    const labels = useKitLabels();
     const floor = size === "floor";
     const pageCount = Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
     const current = Math.min(Math.max(1, page), pageCount);
@@ -38,24 +38,24 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
     return (
       <nav
         ref={ref}
-        aria-label="Pagination"
+        aria-label={labels.pagination}
         className={cn("flex items-center justify-between gap-4", className)}
         {...props}
       >
         <span className={cn("tabular-nums text-fg-3", floor ? "text-sm" : "text-xs")} data-range="">
-          {total === 0 ? "0 results" : `${fmt(start)}–${fmt(end)} of ${fmt(total)}`}
+          {total === 0 ? labels.zeroResults : labels.pageRange(start, end, total)}
         </span>
         <div className="flex items-center gap-2">
           {onPageSizeChange ? (
             <select
-              aria-label="Rows per page"
+              aria-label={labels.rowsPerPage}
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
               className={cn(controlVariants({ size: floor ? "floor" : "sm" }), controlStateClasses, "pr-2 tabular-nums")}
             >
               {options.map((n) => (
                 <option key={n} value={n}>
-                  {fmt(n)} per page
+                  {labels.perPage(n)}
                 </option>
               ))}
             </select>
@@ -64,7 +64,7 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
             <Button
               variant="outline"
               size={floor ? "floor" : "sm"}
-              aria-label="Previous page"
+              aria-label={labels.previousPage}
               className={floor ? "w-12 px-0" : "w-8 px-0"}
               disabled={current <= 1}
               onClick={() => onPageChange(current - 1)}
@@ -74,7 +74,7 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
             <Button
               variant="outline"
               size={floor ? "floor" : "sm"}
-              aria-label="Next page"
+              aria-label={labels.nextPage}
               className={floor ? "w-12 px-0" : "w-8 px-0"}
               disabled={current >= pageCount}
               onClick={() => onPageChange(current + 1)}

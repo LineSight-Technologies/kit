@@ -8,8 +8,10 @@ import {
   createContext,
   forwardRef,
   isValidElement,
+  useCallback,
   useContext,
   useId,
+  useState,
   type ComponentPropsWithoutRef,
   type ElementRef,
   type HTMLAttributes,
@@ -18,6 +20,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../lib/cn";
+import { useKitLabels } from "../../lib/labels";
 
 /* ------------------------------------------------------------------ */
 /* Context                                                             */
@@ -214,7 +217,8 @@ export interface StillNeededProps extends Omit<HTMLAttributes<HTMLSpanElement>, 
  * required-field marks (red star, red outline on the empty box, this line).
  */
 export const StillNeeded = forwardRef<HTMLSpanElement, StillNeededProps>(
-  ({ items, label = "Still needed:", className, ...props }, ref) => {
+  ({ items, label, className, ...props }, ref) => {
+    const labels = useKitLabels();
     if (items.length === 0) return null;
     return (
       <span
@@ -224,7 +228,7 @@ export const StillNeeded = forwardRef<HTMLSpanElement, StillNeededProps>(
         className={cn("text-xs font-medium text-danger", className)}
         {...props}
       >
-        {label}{" "}
+        {label ?? labels.stillNeeded}{" "}
         {items.map((item, i) => (
           <span key={i}>
             {i > 0 && " · "}
@@ -236,6 +240,44 @@ export const StillNeeded = forwardRef<HTMLSpanElement, StillNeededProps>(
   },
 );
 StillNeeded.displayName = "StillNeeded";
+
+export interface SaveTry {
+  /** Save was pressed while something required was empty: mark the empty boxes and show StillNeeded. */
+  tried: boolean;
+  /** Press Save: runs `save` when nothing is missing, otherwise marks the try. */
+  attempt: (missing: readonly unknown[], save: () => void) => void;
+  /** Whether Save waits: only after a try, while something is still missing. */
+  blocked: (missing: readonly unknown[]) => boolean;
+  /** Back to a fresh form, no red: call it when the form opens again. */
+  reset: () => void;
+}
+
+/**
+ * The required-field rule (Dec 20) as state: the red star shows from the start; the red outline and "Still
+ * needed: …" only after someone presses Save with a required box still empty. Save can be pressed until then;
+ * once tried, it waits until nothing is missing.
+ *
+ *   const save = useSaveTry();
+ *   <Field label="Name" required missing={save.tried && !name}>…</Field>
+ *   {save.tried && <StillNeeded items={missing} />}
+ *   <Button onClick={() => save.attempt(missing, submit)} disabled={save.blocked(missing)}>Save</Button>
+ *
+ * Pass `initiallyTried` when the form is opened because something is missing (a step that needs it sent the
+ * person here): the empty required boxes are red from the start.
+ */
+export function useSaveTry(initiallyTried = false): SaveTry {
+  const [tried, setTried] = useState(initiallyTried);
+  const attempt = useCallback((missing: readonly unknown[], save: () => void) => {
+    if (missing.length > 0) {
+      setTried(true);
+      return;
+    }
+    save();
+  }, []);
+  const blocked = useCallback((missing: readonly unknown[]) => tried && missing.length > 0, [tried]);
+  const reset = useCallback(() => setTried(false), []);
+  return { tried, attempt, blocked, reset };
+}
 
 /* ------------------------------------------------------------------ */
 /* Field                                                               */

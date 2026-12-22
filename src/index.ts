@@ -1,5 +1,6 @@
 // Public surface of @linesight/kit.
 export { cn } from "./lib/cn";
+export * from "./lib/labels";
 export * from "./lib/tone";
 export * from "./primitives/_batch-a1";
 export * from "./primitives/_batch-a2";
@@ -14,3 +15,6 @@ export * from "./primitives/_erp-fields";
 export * from "./primitives/_erp-status";
 export * from "./patterns/_erp-actions";
 export * from "./patterns/_erp-page";
+// Pieces the ERP page sweep built outside the kit (Dec 21)
+export * from "./primitives/_erp-pieces";
+export * from "./patterns/_erp-pieces";

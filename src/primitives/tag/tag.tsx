@@ -1,9 +1,12 @@
+"use client";
+
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Flame } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { formatMoney, formatPercent } from "../../lib/format";
 import { toneSoft, toneSolid } from "../../lib/tone";
+import { useKitLabels } from "../../lib/labels";
 
 /*
  * The only tags left (Dec 20 picks): HOT, the one thing that must jump out (red, the single exception to
@@ -31,12 +34,15 @@ export interface HotTagProps extends Omit<React.HTMLAttributes<HTMLSpanElement>,
 }
 
 /** HOT: a filled red tag with a flame. Run this soon. */
-export const HotTag = React.forwardRef<HTMLSpanElement, HotTagProps>(({ size, label = "HOT", className, ...props }, ref) => (
-  <span ref={ref} data-tag="hot" className={cn(tagVariants({ size }), "font-semibold tracking-wide", toneSolid.danger, className)} {...props}>
-    <Flame aria-hidden="true" className={cn("shrink-0 fill-current", size === "floor" ? "size-4" : "size-3")} />
-    {label}
-  </span>
-));
+export const HotTag = React.forwardRef<HTMLSpanElement, HotTagProps>(({ size, label, className, ...props }, ref) => {
+  const labels = useKitLabels();
+  return (
+    <span ref={ref} data-tag="hot" className={cn(tagVariants({ size }), "font-semibold tracking-wide", toneSolid.danger, className)} {...props}>
+      <Flame aria-hidden="true" className={cn("shrink-0 fill-current", size === "floor" ? "size-4" : "size-3")} />
+      {label ?? labels.hot}
+    </span>
+  );
+});
 HotTag.displayName = "HotTag";
 
 export interface TollTagProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children">, VariantProps<typeof tagVariants> {
@@ -44,11 +50,14 @@ export interface TollTagProps extends Omit<React.HTMLAttributes<HTMLSpanElement>
 }
 
 /** TOLL: a small plum tag after the customer name, on every page that shows customer-owned steel. */
-export const TollTag = React.forwardRef<HTMLSpanElement, TollTagProps>(({ size, label = "TOLL", className, ...props }, ref) => (
-  <span ref={ref} data-tag="toll" className={cn(tagVariants({ size }), "font-medium ring-1 ring-inset ring-toll-line", toneSoft.toll, className)} {...props}>
-    {label}
-  </span>
-));
+export const TollTag = React.forwardRef<HTMLSpanElement, TollTagProps>(({ size, label, className, ...props }, ref) => {
+  const labels = useKitLabels();
+  return (
+    <span ref={ref} data-tag="toll" className={cn(tagVariants({ size }), "font-medium ring-1 ring-inset ring-toll-line", toneSoft.toll, className)} {...props}>
+      {label ?? labels.toll}
+    </span>
+  );
+});
 TollTag.displayName = "TollTag";
 
 // ---------------------------------------------------------------------------------------------
