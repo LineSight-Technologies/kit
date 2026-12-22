@@ -7,30 +7,22 @@ import { Field } from "../../primitives/field/field";
 import { Input } from "../../primitives/input/input";
 import { SimpleSelect } from "../../primitives/select/select";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTrigger } from "../../primitives/sheet/sheet";
-import { Switch } from "../../primitives/switch/switch";
+import { Checkbox } from "../../primitives/checkbox/checkbox";
 import { Textarea } from "../../primitives/textarea/textarea";
 import { Form, FormActions, FormRow, FormSection } from "./form";
 
 const meta = MANIFEST.find((m) => m.id === "form")!;
 
 const customers = [
-  { value: "northfield", label: "Northfield Metals", meta: "Gary, IN" },
-  { value: "harbor", label: "Harbor Steel Supply", meta: "Toledo, OH" },
-  { value: "prairie", label: "Prairie Fabrication", meta: "Des Moines, IA" },
-  { value: "ridgeline", label: "Ridgeline Roofing", meta: "Boise, ID" },
+  { value: "apex", label: "Apex Fabrication", meta: "Gary, IN" },
+  { value: "delta", label: "Delta Machine", meta: "Peoria, IL" },
+  { value: "barrett", label: "Barrett Steel", meta: "Toledo, OH" },
 ];
 const products = [
-  { value: "hdg-g90", label: "HDG G90" },
-  { value: "hdg-g60", label: "HDG G60" },
-  { value: "cr-1008", label: "CR 1008" },
-  { value: "hrpo", label: "HRPO A1011" },
-  { value: "az50", label: "Galvalume AZ50" },
-];
-const grades = [
-  { value: "cs-b", label: "CS Type B" },
-  { value: "fs", label: "FS" },
-  { value: "dds", label: "DDS" },
-  { value: "ss-33", label: "SS Grade 33" },
+  { value: "hdg", label: "HDG" },
+  { value: "cr", label: "CR" },
+  { value: "hrpo", label: "HRPO" },
+  { value: "galvalume", label: "Galvalume" },
 ];
 const carriers = [
   { value: "our-truck", label: "Our truck" },
@@ -38,55 +30,59 @@ const carriers = [
   { value: "ltl", label: "LTL carrier" },
 ];
 
-function NewOrderFields({ invalidWidth = true }: { invalidWidth?: boolean }) {
-  const [customer, setCustomer] = React.useState<string | null>("northfield");
+function NewOrderForm({ onDone }: { onDone?: () => void }) {
+  const [customer, setCustomer] = React.useState<string | null>("apex");
+  const [po, setPo] = React.useState("");
+  const [shipBy, setShipBy] = React.useState("");
   const [rush, setRush] = React.useState(false);
+  const stillNeeded = [!customer && "Customer", !po && "Customer PO", !shipBy && "Ship by"].filter(Boolean) as string[];
   return (
-    <>
+    <Form onSubmit={() => new Promise<void>((r) => setTimeout(() => { r(); onDone?.(); }, 900))}>
       <FormSection title="Customer">
-        <FormRow columns={2}>
-          <Field label="Customer" required>
+        <FormRow columns={4}>
+          <Field label="Customer" required missing={!customer}>
             <Combobox options={customers} value={customer} onChange={setCustomer} placeholder="Search customers" />
           </Field>
-          <Field label="PO number" required>
-            <Input defaultValue="44817" />
+          <Field label="Customer PO" required missing={!po}>
+            <Input value={po} onChange={(e) => setPo(e.target.value)} />
+          </Field>
+          <Field label="Contact">
+            <Input defaultValue="Sam Ortiz" />
+          </Field>
+          <Field label="Terms">
+            <Input defaultValue="Net 30" />
           </Field>
         </FormRow>
       </FormSection>
 
       <FormSection title="Material">
-        <FormRow columns={3}>
+        <FormRow columns={4}>
           <Field label="Product" required>
-            <SimpleSelect options={products} defaultValue="hdg-g90" placeholder="Product" />
+            <SimpleSelect options={products} defaultValue="hdg" placeholder="Product" />
           </Field>
           <Field label="Gauge" required>
-            <Input inputMode="decimal" defaultValue="0.0598" trailing="in" />
+            <Input inputMode="decimal" defaultValue="0.0598" />
           </Field>
-          <Field label="Width" required error={invalidWidth ? "Width must be 72.000 in or less on Slitter 2" : undefined}>
-            <Input inputMode="decimal" defaultValue="74.500" trailing="in" />
-          </Field>
-        </FormRow>
-        <FormRow columns={2}>
-          <Field label="Grade">
-            <SimpleSelect options={grades} placeholder="Grade" />
+          <Field label="Width" required error="Width must be 72&quot; or less on SL-62">
+            <Input inputMode="decimal" defaultValue="74.5" />
           </Field>
           <Field label="Weight">
-            <Input inputMode="numeric" defaultValue="42,000" trailing="lb" />
+            <Input inputMode="numeric" defaultValue="42,000" trailing="lbs" />
           </Field>
         </FormRow>
       </FormSection>
 
-      <FormSection title="Delivery">
-        <FormRow columns={2}>
-          <Field label="Due date" required>
-            <Input type="date" defaultValue="2026-03-20" />
+      <FormSection title="Shipping">
+        <FormRow columns={4}>
+          <Field label="Ship by" required missing={!shipBy}>
+            <Input type="date" value={shipBy} onChange={(e) => setShipBy(e.target.value)} />
           </Field>
           <Field label="Ship via">
             <SimpleSelect options={carriers} defaultValue="our-truck" />
           </Field>
         </FormRow>
         <FormRow>
-          <Switch label="Rush order" checked={rush} onCheckedChange={setRush} />
+          <Checkbox label="Rush order" hint="Runs ahead of the line's other jobs." checked={rush} onCheckedChange={(v) => setRush(v === true)} />
         </FormRow>
         <FormRow>
           <Field label="Notes">
@@ -94,30 +90,29 @@ function NewOrderFields({ invalidWidth = true }: { invalidWidth?: boolean }) {
           </Field>
         </FormRow>
       </FormSection>
-    </>
-  );
-}
 
-/** Looks like a right-hand Sheet without portalling, so the catalog can show it inline. */
-function SheetFrame({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex max-h-[560px] w-full max-w-[520px] flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-ls-3">
-      <div className="flex shrink-0 items-center border-b border-line px-6 py-4">
-        <h2 className="text-base font-semibold leading-6 text-fg">{title}</h2>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 text-sm">{children}</div>
-    </div>
+      <FormActions
+        sticky
+        submitLabel="Create order"
+        stillNeeded={stillNeeded}
+        extra={
+          <div className="flex flex-col">
+            <span className="text-2xs font-semibold text-fg-3">Order total</span>
+            <span className="font-display text-lg font-semibold tabular-nums text-fg">$26,040.00</span>
+          </div>
+        }
+      />
+    </Form>
   );
 }
 
 function NewOrderDemo() {
   return (
-    <SheetFrame title="New order">
-      <Form onSubmit={() => new Promise((r) => setTimeout(r, 1200))}>
-        <NewOrderFields />
-        <FormActions sticky submitLabel="Create order" onCancel={() => console.log("cancel")} />
-      </Form>
-    </SheetFrame>
+    <div className="max-h-[620px] w-full overflow-y-auto rounded-lg border border-line bg-surface px-6 py-6">
+      <div className="mx-auto max-w-record rounded-lg border border-line bg-surface-card p-6 shadow-ls-1">
+        <NewOrderForm />
+      </div>
+    </div>
   );
 }
 
@@ -131,10 +126,7 @@ function InSheetDemo() {
       <SheetContent size="md">
         <SheetHeader title="New order" />
         <SheetBody>
-          <Form onSubmit={() => new Promise<void>((r) => setTimeout(() => { r(); setOpen(false); }, 900))}>
-            <NewOrderFields invalidWidth={false} />
-            <FormActions sticky submitLabel="Create order" onCancel={() => setOpen(false)} />
-          </Form>
+          <NewOrderForm onDone={() => setOpen(false)} />
         </SheetBody>
       </SheetContent>
     </Sheet>
@@ -145,66 +137,61 @@ export const formEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "New order: three sections, mixed rows, sticky actions, one invalid field",
+      title: "New order: named groups, four across, Save floating at the bottom with what is still needed",
       wide: true,
       render: () => <NewOrderDemo />,
       code: `<Form onSubmit={handleSubmit(create)}>
   <FormSection title="Customer">
-    <FormRow columns={2}>
-      <Field label="Customer" required><Combobox … /></Field>
-      <Field label="PO number" required><Input … /></Field>
+    <FormRow columns={4}>
+      <Field label="Customer" required missing={!customer}><Combobox … /></Field>
+      <Field label="Customer PO" required missing={!po}><Input … /></Field>
     </FormRow>
   </FormSection>
-  <FormSection title="Material">
-    <FormRow columns={3}>
-      <Field label="Product" required><SimpleSelect … /></Field>
-      <Field label="Gauge" required><Input trailing="in" /></Field>
-      <Field label="Width" required error={errors.width?.message}><Input trailing="in" /></Field>
-    </FormRow>
-  </FormSection>
-  <FormActions sticky submitLabel="Create order" onCancel={close} />
+  <FormSection title="Material">…</FormSection>
+  <FormActions
+    sticky
+    submitLabel="Create order"
+    stillNeeded={missing}                 // ["Customer PO", "Ship by"]: Create order waits
+    extra={<OrderTotal />}
+  />
 </Form>`,
     },
     {
       title: "The same form inside a Sheet",
       render: () => <InSheetDemo />,
-      code: `<Sheet>
-  <SheetContent size="md">
-    <SheetHeader title="New order" />
-    <SheetBody>
-      <Form onSubmit={…}>
-        …sections…
-        <FormActions sticky submitLabel="Create order" onCancel={close} />
-      </Form>
-    </SheetBody>
-  </SheetContent>
-</Sheet>`,
+      code: `<SheetBody>
+  <Form onSubmit={…}>…<FormActions sticky submitLabel="Create order" stillNeeded={missing} /></Form>
+</SheetBody>`,
     },
     {
-      title: "FormActions: plain, with extra, destructive, busy",
+      title: "FormActions: plain, still needed, destructive, busy, floor",
       render: () => (
-        <div className="flex max-w-md flex-col gap-6">
+        <div className="flex max-w-xl flex-col gap-6">
           <FormActions submitLabel="Save changes" onCancel={() => {}} />
-          <FormActions submitLabel="Save changes" onCancel={() => {}} extra={<Switch size="sm" label="Notify customer" />} />
+          <FormActions submitLabel="Create order" onCancel={() => {}} stillNeeded={["Customer PO", "Ship by"]} />
           <FormActions submitLabel="Cancel order" destructive onCancel={() => {}} />
           <FormActions submitLabel="Create order" onCancel={() => {}} loading />
+          <FormActions submitLabel="Done" onCancel={() => {}} size="floor" />
         </div>
       ),
       code: `<FormActions submitLabel="Save changes" onCancel={close} />
-<FormActions submitLabel="Cancel order" destructive onCancel={close} />`,
+<FormActions submitLabel="Create order" stillNeeded={missing} />
+<FormActions submitLabel="Done" size="floor" />`,
     },
   ],
   props: [
     { name: "Form.onSubmit", type: "(e) => void | Promise<unknown>", description: "Default is prevented. Return a promise and the form is busy until it settles." },
     { name: "Form.busy", type: "boolean", description: "Force the busy state from outside (a mutation hook)." },
     { name: "useFormBusy()", type: "boolean", description: "Read the busy flag in any descendant." },
-    { name: "FormSection.title", type: "ReactNode", description: "h2, text-sm semibold. Sections are separated by a hairline." },
-    { name: "FormRow.columns", type: "1 | 2 | 3", default: "1", description: "Fields per row from sm up; one column below." },
+    { name: "FormSection.title", type: "ReactNode", description: "The group's name in a 136px column at the left, 13px gray semibold. Groups are separated by the beige hairline." },
+    { name: "FormRow.columns", type: "1 | 2 | 3 | 4", default: "1", description: "Fields per row at the widest; one column on a phone. 4 = the record layout." },
     { name: "FormActions.submitLabel", type: "ReactNode", description: "Names the action. The primary submits the enclosing Form." },
-    { name: "FormActions.onCancel / cancelLabel", type: "() => void / ReactNode", default: "– / 'Cancel'", description: "Renders the secondary button before the primary." },
-    { name: "FormActions.destructive", type: "boolean", default: "false", description: "Danger-toned primary." },
-    { name: "FormActions.extra", type: "ReactNode", description: "Left-aligned slot." },
-    { name: "FormActions.sticky", type: "boolean", default: "false", description: "Pins to the bottom of a Sheet or Page body on its own surface." },
+    { name: "FormActions.stillNeeded", type: "ReactNode[]", description: "Required fields still empty, as 'Still needed: …' beside the primary, which waits until the list is empty." },
+    { name: "FormActions.onCancel / cancelLabel", type: "() => void / ReactNode", default: "– / 'Cancel'", description: "Renders the white outlined button before the primary." },
+    { name: "FormActions.destructive", type: "boolean", default: "false", description: "Red primary." },
+    { name: "FormActions.extra", type: "ReactNode", description: "At the left: the order total." },
+    { name: "FormActions.sticky", type: "boolean", default: "false", description: "The white card floating at the bottom while the page or pop-up scrolls." },
+    { name: "FormActions.size", type: "'default' | 'floor'", default: "'default'", description: "Floor screens: 48px buttons." },
     { name: "FormActions.loading / disabled", type: "boolean", description: "Override the Form's busy flag; disable the primary while invalid." },
   ],
 };

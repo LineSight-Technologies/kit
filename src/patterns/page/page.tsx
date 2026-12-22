@@ -3,15 +3,49 @@
 import * as React from "react";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { IconButton } from "../../primitives/icon-button/icon-button";
 import { StatusBadge } from "../../primitives/badge/badge";
 
 // ---------------------------------------------------------------------------------------------
-// Page — the content frame. `default` centres at max-w-page; `full` runs edge to edge (tables).
+// Areas: each area of the app has a paint. It shows in two places only: the page-title band (13%)
+// and the dot beside the area in the menu.
+// ---------------------------------------------------------------------------------------------
+
+export const PAGE_AREAS = ["overview", "sales", "production", "materials", "logistics", "finance", "system"] as const;
+export type PageArea = (typeof PAGE_AREAS)[number];
+
+/** The header band's tint. Literal class names so every consumer's Tailwind sees them. */
+export const areaBandClassName: Record<PageArea, string> = {
+  overview: "bg-area-overview-band",
+  sales: "bg-area-sales-band",
+  production: "bg-area-production-band",
+  materials: "bg-area-materials-band",
+  logistics: "bg-area-logistics-band",
+  finance: "bg-area-finance-band",
+  system: "bg-area-system-band",
+};
+
+/** The menu dot. */
+export const areaDotClassName: Record<PageArea, string> = {
+  overview: "bg-area-overview",
+  sales: "bg-area-sales",
+  production: "bg-area-production",
+  materials: "bg-area-materials",
+  logistics: "bg-area-logistics",
+  finance: "bg-area-finance",
+  system: "bg-area-system",
+};
+
+// ---------------------------------------------------------------------------------------------
+// Page: the content frame. Lists run the full page width; record and form pages sit in a centered
+// 1024px column.
 // ---------------------------------------------------------------------------------------------
 
 export interface PageProps extends React.HTMLAttributes<HTMLDivElement> {
-  width?: "default" | "full";
+  /**
+   * `default`: up to the page width (lists run this wide). `record`: the centered 1024px column for record
+   * and form pages. `full`: edge to edge.
+   */
+  width?: "default" | "record" | "full";
 }
 
 export const Page = React.forwardRef<HTMLDivElement, PageProps>(({ width = "default", className, ...props }, ref) => (
@@ -19,10 +53,9 @@ export const Page = React.forwardRef<HTMLDivElement, PageProps>(({ width = "defa
     ref={ref}
     data-width={width}
     className={cn(
-      "flex w-full flex-col px-6 py-6",
-      // Adjacent plain sections are separated by one hairline.
-      "[&>[data-section=plain]+[data-section=plain]]:border-t [&>[data-section=plain]+[data-section=plain]]:border-line",
+      "flex w-full flex-col gap-4 px-6 py-6",
       width === "default" && "mx-auto max-w-page",
+      width === "record" && "mx-auto max-w-record",
       className,
     )}
     {...props}
@@ -31,34 +64,60 @@ export const Page = React.forwardRef<HTMLDivElement, PageProps>(({ width = "defa
 Page.displayName = "Page";
 
 // ---------------------------------------------------------------------------------------------
-// PageHeader
+// PageHeader: the one-row band.
 // ---------------------------------------------------------------------------------------------
 
 export interface PageHeaderBack {
   href?: string;
-  onClick?: () => void;
-  /** Accessible name, e.g. "Back to orders". */
-  label: string;
+  onClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  /**
+   * Accessible name. Defaults to the visible word, "Back". The link always reads "Back", never the
+   * list's name: a record can be reached from a page that is not its list.
+   */
+  label?: string;
+}
+
+export interface PageHeaderCrumb {
+  /** The list's name, e.g. "Sales Orders". A router `Link` may be passed here instead of `href`. */
+  label: React.ReactNode;
+  href?: string;
 }
 
 export interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
   title: React.ReactNode;
-  /** Record status, rendered as a StatusBadge next to the title. */
+  /** The record's status, beside the title in plain words (StatusBadge). */
   status?: string;
-  /** Extra badges after the status. */
+  /** The rare marks that must jump out (HOT, TOLL), after the status. */
   badges?: React.ReactNode;
+  /** One gray line under the title: the customer and the key facts. Record pages only. */
+  meta?: React.ReactNode;
   /** Right-aligned; wraps under the title on narrow screens. */
   actions?: React.ReactNode;
-  /** Ghost ArrowLeft before the title. */
+  /** "← Back", small gray words above the band. */
   back?: PageHeaderBack;
-  /** A `TabsList` (underline variant) rendered under the title row. */
+  /** The list a record belongs to, before its title at the title's size: "Sales Orders / SO 10234". Hidden on phones. */
+  path?: PageHeaderCrumb[];
+  /** Whose paint tints the band. Defaults to `overview`. */
+  area?: PageArea;
+  /** `band`: the tinted one-row band every page opens with. `plain`: the same row without the tint (inside a pop-up). */
+  variant?: "band" | "plain";
+  /** A `TabsList` rendered under the band. */
   tabs?: React.ReactNode;
-  /** Sticks to the top of the scroll container; grows a bottom hairline once content scrolls under it. */
+  /** Sticks to the top of the scroll area; grows a bottom hairline once content scrolls under it. */
   sticky?: boolean;
 }
 
+const backClassName =
+  "-ml-1 inline-flex min-h-10 w-fit items-center gap-1.5 rounded-md px-1 text-sm font-medium text-fg-2 outline-none transition-colors duration-150 hover:text-fg " +
+  "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:min-h-8 sm:text-label";
+
+const titleTextClassName = "font-display text-2xl leading-tight tracking-ls-display";
+
 export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
-  ({ title, status, badges, actions, back, tabs, sticky = false, className, children, ...props }, ref) => {
+  (
+    { title, status, badges, meta, actions, back, path, area = "overview", variant = "band", tabs, sticky = false, className, children, ...props },
+    ref,
+  ) => {
     const [stuck, setStuck] = React.useState(false);
     const sentinelRef = React.useRef<HTMLDivElement>(null);
 
@@ -71,44 +130,87 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
       return () => io.disconnect();
     }, [sticky]);
 
+    const backInner = (
+      <>
+        <ArrowLeft aria-hidden="true" className="size-4 shrink-0 sm:size-3.5" />
+        Back
+      </>
+    );
     const backControl = back ? (
       back.href ? (
-        <IconButton variant="ghost" size="sm" label={back.label} asChild className="-ml-2 text-fg-2">
-          <a href={back.href} onClick={back.onClick}>
-            <ArrowLeft />
-          </a>
-        </IconButton>
+        <a href={back.href} onClick={back.onClick} aria-label={back.label} data-action="page-back" className={backClassName}>
+          {backInner}
+        </a>
       ) : (
-        <IconButton variant="ghost" size="sm" label={back.label} onClick={back.onClick} className="-ml-2 text-fg-2">
-          <ArrowLeft />
-        </IconButton>
+        <button type="button" onClick={back.onClick} aria-label={back.label} data-action="page-back" className={backClassName}>
+          {backInner}
+        </button>
       )
     ) : null;
+
+    const crumbs =
+      path && path.length > 0 ? (
+        <nav aria-label="Page path" data-page-path="" className={cn("hidden shrink-0 font-medium sm:block", titleTextClassName)}>
+          <ol className="flex flex-wrap items-baseline">
+            {path.map((c, i) => (
+              <li key={i} className="flex items-baseline">
+                {c.href ? (
+                  <a href={c.href} className="text-fg-3 outline-none transition-colors duration-150 hover:text-fg focus-visible:underline">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span className="text-fg-3 [&_a:hover]:text-fg [&_a]:transition-colors">{c.label}</span>
+                )}
+                <span aria-hidden="true" className="mx-[0.3em] text-fg-3">
+                  /
+                </span>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      ) : null;
 
     return (
       <>
         {sticky ? <div ref={sentinelRef} aria-hidden="true" className="h-px w-full -mt-px" /> : null}
         <header
           ref={ref}
+          data-variant={variant}
+          data-area={variant === "band" ? area : undefined}
           data-stuck={stuck || undefined}
           className={cn(
-            "flex flex-col gap-4",
-            tabs ? "pb-0" : "pb-4",
-            sticky && "sticky top-0 z-sticky -mx-6 -mt-6 bg-surface px-6 pt-6 transition-shadow duration-150",
+            "flex flex-col gap-1",
+            sticky && "sticky top-0 z-sticky -mx-6 -mt-6 bg-surface px-6 pb-2 pt-6 transition-colors duration-150",
             sticky && stuck && !tabs && "border-b border-line",
             className,
           )}
           {...props}
         >
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            {backControl}
-            <h1 className="min-w-0 truncate font-display text-2xl font-semibold tracking-ls-display text-fg">{title}</h1>
-            {status ? <StatusBadge status={status} /> : null}
-            {badges}
+          {backControl}
+          <div
+            data-band=""
+            className={cn(
+              "flex flex-wrap items-center gap-x-4 gap-y-2",
+              variant === "band" && cn("rounded-lg px-4 py-2.5 sm:px-5", areaBandClassName[area]),
+            )}
+          >
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <div className="flex min-w-0 flex-wrap items-baseline">
+                {crumbs}
+                <h1 className={cn("min-w-0 font-semibold text-fg", titleTextClassName)}>{title}</h1>
+                {status || badges ? (
+                  <span data-page-status="" className="ml-3 flex items-center gap-2 self-center text-sm">
+                    {status ? <StatusBadge status={status} /> : null}
+                    {badges}
+                  </span>
+                ) : null}
+              </div>
+              {meta ? <div className="text-sm text-fg-2">{meta}</div> : null}
+            </div>
             {actions ? <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div> : null}
           </div>
           {children}
-          {tabs}
+          {tabs ? <div className="pt-3">{tabs}</div> : null}
         </header>
       </>
     );
@@ -117,39 +219,70 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
 PageHeader.displayName = "PageHeader";
 
 // ---------------------------------------------------------------------------------------------
-// PageSection — a titled region. Plain by default (no border, no background); `card` is the rare
-// raised case and never nests.
+// PageSection: a titled region. Three looks:
+//   plain  a section without a box: a thin line above it, then an 18px heading.
+//   card   the white card: 16px title, its one button at the right, 8px to the content.
+//   box    an outlined box inside a card or pop-up: beige outline, no fill.
+// A card that holds a warning turns pale amber as a whole (tone="warn").
 // ---------------------------------------------------------------------------------------------
+
+export type PageSectionTone = "default" | "warn" | "danger";
+
+/** Dark amber / dark red words on a tinted card, mixed from the tone and the text colour so dark mode follows. */
+const toneWordsClassName: Record<Exclude<PageSectionTone, "default">, string> = {
+  warn: "text-[color:color-mix(in_srgb,var(--ls-warn)_55%,var(--ls-fg))]",
+  danger: "text-[color:color-mix(in_srgb,var(--ls-danger)_70%,var(--ls-fg))]",
+};
+
+const toneCardClassName: Record<PageSectionTone, string> = {
+  default: "border-line bg-surface-card",
+  warn: cn("border-warn-line bg-warn-soft", toneWordsClassName.warn),
+  danger: cn("border-danger-line bg-danger-soft", toneWordsClassName.danger),
+};
 
 export interface PageSectionProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
   title?: React.ReactNode;
+  /** Right of the title. A card has one button or link here. */
   actions?: React.ReactNode;
-  variant?: "plain" | "card";
+  variant?: "plain" | "card" | "box";
+  /** Card only. `warn`: the whole card turns pale amber (amber outline, pale fill, dark amber words). `danger`: the same in red, for a hard stop. */
+  tone?: PageSectionTone;
   children: React.ReactNode;
 }
 
 export const PageSection = React.forwardRef<HTMLElement, PageSectionProps>(
-  ({ title, actions, variant = "plain", className, children, ...props }, ref) => {
+  ({ title, actions, variant = "plain", tone = "default", className, children, ...props }, ref) => {
     const id = React.useId();
     const labelled = title ? `${id}-title` : undefined;
+    const Heading = variant === "box" ? "h3" : "h2";
+    const headingClassName =
+      variant === "plain"
+        ? "font-display text-lg font-semibold"
+        : variant === "card"
+          ? "font-display text-base font-semibold tracking-ls-tight"
+          : "text-label font-semibold text-fg-3";
+    const toned = variant === "card" && tone !== "default";
     return (
       <section
         ref={ref}
         data-section={variant}
+        data-tone={toned ? tone : undefined}
         aria-labelledby={labelled}
         className={cn(
-          "flex flex-col gap-3",
-          variant === "plain" ? "py-6" : "rounded-lg border border-line bg-surface p-5 shadow-ls-1",
+          "flex min-w-0 flex-col",
+          variant === "plain" && "gap-1.5 border-t border-line pb-4 pt-4",
+          variant === "card" && cn("gap-2 rounded-lg border p-6 shadow-ls-1", toneCardClassName[toned ? tone : "default"]),
+          variant === "box" && "gap-2 rounded-lg border border-line p-4",
           className,
         )}
         {...props}
       >
         {title || actions ? (
-          <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
+          <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2", variant !== "box" && "min-h-8")}>
             {title ? (
-              <h2 id={labelled} className="min-w-0 truncate text-base font-semibold text-fg">
+              <Heading id={labelled} className={cn("flex min-w-0 items-center gap-2", !toned && variant !== "box" && "text-fg", headingClassName)}>
                 {title}
-              </h2>
+              </Heading>
             ) : (
               <span />
             )}
@@ -164,7 +297,7 @@ export const PageSection = React.forwardRef<HTMLElement, PageSectionProps>(
 PageSection.displayName = "PageSection";
 
 // ---------------------------------------------------------------------------------------------
-// PageGrid — sections side by side.
+// PageGrid: sections side by side.
 // ---------------------------------------------------------------------------------------------
 
 export interface PageGridProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -175,7 +308,7 @@ export const PageGrid = React.forwardRef<HTMLDivElement, PageGridProps>(({ colum
   <div
     ref={ref}
     data-columns={columns}
-    className={cn("grid grid-cols-1 gap-x-6", columns === 2 ? "md:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-3", className)}
+    className={cn("grid grid-cols-1 gap-x-6 gap-y-4", columns === 2 ? "md:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-3", className)}
     {...props}
   />
 ));

@@ -3,9 +3,17 @@
 import * as React from "react";
 import { Button } from "../button/button";
 import { Input } from "../input/input";
-import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../dialog/dialog";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../dialog/dialog";
 
-export type ConfirmTone = "danger" | "accent";
+/**
+ * The colour of the yes button, by its job (Dec 20 pick):
+ * - `danger` red: Delete, Void, Cancel (cannot be undone).
+ * - `warn` amber: go ahead past a warning (a reason may be asked for the record).
+ * - `accent` the normal main button (black): every other yes.
+ */
+export type ConfirmTone = "danger" | "warn" | "accent";
+
+const confirmVariant = { danger: "danger", warn: "warn", accent: "primary" } as const;
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -17,11 +25,16 @@ export interface ConfirmDialogProps {
   /** A verb. */
   confirmLabel?: string;
   cancelLabel?: string;
+  /** Colour of the yes button by its job: red deletes, voids or cancels; amber goes past a warning; accent is every other yes. */
   tone?: ConfirmTone;
-  /** Async: the confirm button shows loading until it settles; rejects stay open and show the error. */
+  /** Async: the confirm button shows a spinner and `pendingLabel` until it settles; rejects stay open and show the error. */
   onConfirm: () => void | Promise<void>;
+  /** Words on the yes button while it works: "Voiding…". Defaults to `confirmLabel`. */
+  pendingLabel?: string;
   /** Require this exact text to be typed before confirm enables. */
   typeToConfirm?: string;
+  /** Floor screens: 24px title, 56px buttons, 44px X. */
+  floor?: boolean;
 }
 
 function errorMessage(e: unknown) {
@@ -39,7 +52,9 @@ function ConfirmDialog({
   cancelLabel = "Cancel",
   tone = "danger",
   onConfirm,
+  pendingLabel,
   typeToConfirm,
+  floor = false,
 }: ConfirmDialogProps) {
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -78,24 +93,28 @@ function ConfirmDialog({
     }
   };
 
+  const buttonSize = floor ? "floor" : "md";
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
+      {/* Dec 20 pick: looks like every other pop-up (blurred page, heading-font title, X in the corner). */}
       <DialogContent
         size="sm"
-        hideClose
-        onInteractOutside={(e) => {
-          if (pending) e.preventDefault();
-        }}
+        floor={floor}
         onEscapeKeyDown={(e) => {
           if (pending) e.preventDefault();
         }}
       >
-        <DialogHeader className="pr-6">
+        <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
+          {body ? (
+            <DialogDescription asChild>
+              <div>{body}</div>
+            </DialogDescription>
+          ) : null}
         </DialogHeader>
-        {body || typeToConfirm !== undefined || error ? (
+        {typeToConfirm !== undefined || error ? (
           <DialogBody className="flex flex-col gap-3">
-            {body ? <div>{body}</div> : null}
             {typeToConfirm !== undefined ? (
               <form
                 className="flex flex-col gap-1.5"
@@ -104,7 +123,7 @@ function ConfirmDialog({
                   void confirm();
                 }}
               >
-                <label htmlFor={inputId} className="text-sm text-fg-2">
+                <label htmlFor={inputId} className="text-label text-fg-2">
                   Type <span className="font-medium text-fg">{typeToConfirm}</span> to continue
                 </label>
                 <Input
@@ -126,13 +145,15 @@ function ConfirmDialog({
           </DialogBody>
         ) : null}
         <DialogFooter>
-          <Button variant="secondary" onClick={() => handleOpenChange(false)} disabled={pending}>
+          <Button variant="outline" size={buttonSize} onClick={() => handleOpenChange(false)} disabled={pending}>
             {cancelLabel}
           </Button>
           <Button
-            variant={tone === "danger" ? "danger" : "primary"}
+            variant={confirmVariant[tone]}
+            size={buttonSize}
             onClick={() => void confirm()}
             loading={pending}
+            loadingText={pendingLabel}
             disabled={locked || pending}
           >
             {confirmLabel}
@@ -155,6 +176,7 @@ export interface ConfirmOptions {
   cancelLabel?: string;
   tone?: ConfirmTone;
   typeToConfirm?: string;
+  floor?: boolean;
 }
 
 interface ConfirmState {
@@ -164,7 +186,7 @@ interface ConfirmState {
 
 /**
  * `const [confirm, confirmDialog] = useConfirm();` — render `confirmDialog` once, then
- * `if (await confirm({ title: "Delete coil C-10422?" })) …`. Resolves `false` on cancel, Escape or outside click.
+ * `if (await confirm({ title: "Delete coil C-10422?" })) …`. Resolves `false` on Cancel, the X or Escape.
  */
 function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, React.ReactElement] {
   const [state, setState] = React.useState<ConfirmState | null>(null);
@@ -198,6 +220,7 @@ function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, React.Rea
       cancelLabel={state?.options.cancelLabel}
       tone={state?.options.tone}
       typeToConfirm={state?.options.typeToConfirm}
+      floor={state?.options.floor}
       onConfirm={() => settle(true)}
     />
   );

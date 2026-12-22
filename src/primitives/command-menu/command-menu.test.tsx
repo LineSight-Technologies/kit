@@ -109,7 +109,7 @@ describe("Command wrappers", () => {
     expect(ref.current).toHaveClass("rounded-lg", "bg-surface");
     expect(screen.getByRole("listbox")).toBeInTheDocument();
     const item = screen.getByRole("option", { name: /Line 1/ });
-    expect(item).toHaveClass("py-3", "data-[selected=true]:bg-surface-3");
+    expect(item).toHaveClass("py-3", "data-[selected=true]:bg-surface-2");
     expect(item).not.toHaveClass("py-1.5");
   });
 });

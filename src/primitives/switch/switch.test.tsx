@@ -8,7 +8,7 @@ describe("Switch", () => {
     render(<Switch aria-label="Rush" />);
     const el = screen.getByRole("switch", { name: "Rush" });
     expect(el).toHaveAttribute("data-state", "unchecked");
-    expect(el).toHaveClass("h-5", "w-9", "rounded-full", "data-[state=unchecked]:bg-paper-5", "data-[state=checked]:bg-accent");
+    expect(el).toHaveClass("h-5", "w-9", "rounded-full", "data-[state=unchecked]:bg-line-strong", "data-[state=checked]:bg-accent");
   });
 
   it("size sm", () => {
@@ -35,7 +35,7 @@ describe("Switch", () => {
   it("thumb translates when checked", () => {
     render(<Switch aria-label="s" checked />);
     const thumb = screen.getByRole("switch").querySelector("span");
-    expect(thumb).toHaveClass("bg-surface", "shadow-ls-1", "data-[state=checked]:translate-x-4");
+    expect(thumb).toHaveClass("bg-surface-card", "shadow-ls-1", "data-[state=checked]:translate-x-4");
     expect(thumb).toHaveAttribute("data-state", "checked");
   });
 
@@ -52,5 +52,9 @@ describe("Switch", () => {
     expect(el).toHaveAttribute("data-state", "checked");
     rerender(<Switch ref={ref} aria-label="s" disabled />);
     expect(el).toBeDisabled();
+  });
+  it("floor size", () => {
+    render(<Switch size="floor" aria-label="f" />);
+    expect(screen.getByRole("switch")).toHaveClass("h-8", "w-14");
   });
 });

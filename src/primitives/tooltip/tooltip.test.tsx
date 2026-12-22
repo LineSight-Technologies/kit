@@ -26,14 +26,14 @@ describe("Tooltip", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Copy");
   });
 
-  it("styles the content with the inverse surface and tooltip layer", () => {
+  it("styles the content as the white bubble on the tooltip layer", () => {
     render(
       <Tooltip content="Edit" defaultOpen>
         <button type="button">x</button>
       </Tooltip>,
     );
     const visible = screen.getAllByText("Edit").map((n) => n.closest("[data-side]")).find(Boolean) as HTMLElement;
-    expect(visible).toHaveClass("bg-surface-inverse", "text-fg-inverse", "z-tooltip", "shadow-ls-2", "animate-ls-fade-in");
+    expect(visible).toHaveClass("bg-surface-card", "border-line", "text-sm", "text-fg", "z-tooltip", "shadow-ls-2", "animate-ls-fade-in");
   });
 
   it("renders a shortcut as a Kbd", () => {
@@ -73,7 +73,7 @@ describe("Tooltip", () => {
     );
     const el = document.querySelector("[data-side]") as HTMLElement;
     expect(el).toHaveClass("bg-surface");
-    expect(el).not.toHaveClass("bg-surface-inverse");
+    expect(el).not.toHaveClass("bg-surface-card");
   });
 
   it("low-level parts compose", async () => {

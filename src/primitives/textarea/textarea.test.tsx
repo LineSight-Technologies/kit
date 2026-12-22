@@ -9,7 +9,7 @@ describe("Textarea", () => {
     const el = screen.getByLabelText("n");
     expect(el.tagName).toBe("TEXTAREA");
     expect(el).toHaveAttribute("rows", "3");
-    expect(el).toHaveClass("resize-none", "rounded-md", "border-line");
+    expect(el).toHaveClass("resize-none", "rounded-md", "border-line-strong", "bg-surface-card");
   });
 
   it("resize=true enables the vertical handle", () => {
@@ -57,5 +57,26 @@ describe("Textarea", () => {
     await user.type(screen.getByLabelText("n"), "Hold for QC");
     expect(onChange).toHaveBeenCalled();
     expect(screen.getByLabelText("n")).toHaveValue("Hold for QC");
+  });
+  it("two heights: notes (80px) by default, message (160px) for e-mails", () => {
+    render(
+      <>
+        <Textarea aria-label="a" />
+        <Textarea aria-label="b" size="message" />
+      </>,
+    );
+    expect(screen.getByLabelText("a")).toHaveClass("min-h-20");
+    expect(screen.getByLabelText("b")).toHaveClass("min-h-40");
+    expect(screen.getByLabelText("b")).toHaveAttribute("rows", "7");
+  });
+
+  it("limit: a gray count near it, red past it, never blocks typing", () => {
+    const { rerender } = render(<Textarea aria-label="n" limit={10} value="abc" onChange={() => {}} />);
+    expect(screen.queryByText("3/10")).toBeNull();
+    rerender(<Textarea aria-label="n" limit={10} value="abcdefgh" onChange={() => {}} />);
+    expect(screen.getByText("8/10")).toHaveClass("text-fg-3");
+    rerender(<Textarea aria-label="n" limit={10} value="abcdefghijkl" onChange={() => {}} />);
+    expect(screen.getByText("12/10")).toHaveClass("text-danger");
+    expect(screen.getByLabelText("n")).not.toHaveAttribute("maxlength");
   });
 });

@@ -8,7 +8,8 @@ describe("Pagination", () => {
     render(<Pagination page={1} pageSize={25} total={1204} onPageChange={() => {}} />);
     expect(screen.getByRole("navigation", { name: "Pagination" })).toBeInTheDocument();
     const range = screen.getByText("1–25 of 1,204");
-    expect(range).toHaveClass("tabular-nums");
+    expect(range).toHaveClass("tabular-nums", "text-xs", "text-fg-3");
+    expect(screen.getByRole("button", { name: "Next page" })).toHaveClass("border-line-strong", "h-control-sm");
   });
 
   it("clamps the last page's range and disables at the bounds", () => {

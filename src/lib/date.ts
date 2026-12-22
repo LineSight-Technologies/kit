@@ -1,8 +1,12 @@
 /**
  * Date display shared by DataTable's date column and Timeline. Intl-based, en-US, no dependency.
- * Every formatter returns "" for an invalid date so callers can fall back to a dash.
+ * formatDate and formatDateTime live in ./format (the Dec 20 picks: "Dec 22, 2026" always with the year;
+ * "Dec 22, 6:02 AM" with a time and no year) and are re-exported here so existing imports keep working.
+ * formatRelative returns "" for an invalid date so callers can fall back to a dash.
  */
-export type DateInput = Date | string | number;
+import type { DateInput } from "./format";
+
+export { formatDate, formatDateTime, formatTime, type DateInput, type DateOptions } from "./format";
 
 export function toDate(value: DateInput): Date {
   return value instanceof Date ? value : new Date(value);
@@ -10,27 +14,6 @@ export function toDate(value: DateInput): Date {
 
 function valid(d: Date): boolean {
   return !Number.isNaN(d.getTime());
-}
-
-const dateFormat = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric" });
-const dateTimeFormat = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-
-/** `Mar 4, 2026` */
-export function formatDate(value: DateInput): string {
-  const d = toDate(value);
-  return valid(d) ? dateFormat.format(d) : "";
-}
-
-/** `Mar 4, 2026, 2:15 PM` */
-export function formatDateTime(value: DateInput): string {
-  const d = toDate(value);
-  return valid(d) ? dateTimeFormat.format(d) : "";
 }
 
 const relativeFormat = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" });

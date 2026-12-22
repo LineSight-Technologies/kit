@@ -1,110 +1,118 @@
+"use client";
+
+import { useState } from "react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
+import { Button } from "../button/button";
 import { Input } from "../input/input";
-import { SimpleSelect } from "../select/select";
-import { Switch } from "../switch/switch";
-import { Textarea } from "../textarea/textarea";
-import { Field, FieldError, Label } from "./field";
+import { Field, FieldNote, Label, StillNeeded } from "./field";
 
 const meta = MANIFEST.find((m) => m.id === "field")!;
 
-const types = [
-  { value: "hrpo", label: "HRPO" },
-  { value: "cr", label: "Cold rolled" },
-  { value: "hdg", label: "Galvanized" },
-];
+function RequiredForm() {
+  const [customer, setCustomer] = useState("");
+  const [shipBy, setShipBy] = useState("");
+  const [tried, setTried] = useState(true);
+  const missing = [!customer && "Customer PO", !shipBy && "Ship by"].filter(Boolean) as string[];
+  return (
+    <div className="flex w-96 flex-col gap-4">
+      <Field label="Customer PO" required missing={tried && !customer}>
+        <Input value={customer} onChange={(e) => setCustomer(e.target.value)} />
+      </Field>
+      <Field label="Ship by" required missing={tried && !shipBy}>
+        <Input type="date" value={shipBy} onChange={(e) => setShipBy(e.target.value)} />
+      </Field>
+      <Field label="Notes">
+        <Input />
+      </Field>
+      <div className="flex items-center justify-end gap-3">
+        {tried && <StillNeeded items={missing} />}
+        <Button variant="outline" onClick={() => setTried(false)}>
+          Cancel
+        </Button>
+        <Button onClick={() => setTried(true)} disabled={tried && missing.length > 0}>
+          Save
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export const fieldEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "Label",
+      title: "Labels: 12px in rows, 14px on pages, 16px on floor screens",
       render: () => (
-        <div className="flex flex-col gap-2">
-          <Label>Customer</Label>
-          <Label required>Width</Label>
-          <Label optional>PO number</Label>
+        <div className="flex flex-col gap-3">
+          <Label size="sm">Weight (lbs)</Label>
+          <Label>Weight (lbs)</Label>
+          <Label size="floor">Weight (lbs)</Label>
         </div>
       ),
-      code: `<Label required>Width</Label>`,
+      code: `<Field label="Weight (lbs)" size="sm">…</Field>   // order line rows\n<Field label="Weight (lbs)">…</Field>\n<Field label="Weight (lbs)" size="floor">…</Field>`,
     },
     {
-      title: "Vertical (default)",
+      title: "Required: red star, red box while empty, Still needed beside Save",
+      render: () => <RequiredForm />,
+      code: `<Field label="Customer PO" required missing={tried && po === ""}>\n  <Input … />\n</Field>\n…\n<StillNeeded items={missingLabels} />\n<Button disabled={missingLabels.length > 0}>Save</Button>`,
+      wide: true,
+    },
+    {
+      title: "Hint and error",
       render: () => (
         <div className="flex w-80 flex-col gap-4">
-          <Field label="Customer PO">
-            <Input placeholder="PO-20441" />
+          <Field label="Rack" hint="Racks are listed by bay.">
+            <Input defaultValue="B2" />
           </Field>
-          <Field label="Width" required>
-            <Input type="number" trailing="in" placeholder="48.000" />
-          </Field>
-          <Field label="Gauge" required error="Must be between 0.010 and 0.250">
-            <Input type="number" trailing="in" defaultValue="0.500" />
+          <Field label="Rack" error="There is no rack Q9. Pick one from the list.">
+            <Input defaultValue="Q9" />
           </Field>
         </div>
       ),
-      code: `<Field label="Gauge" required error={errors.gauge?.message}>\n  <Input type="number" trailing="in" {...register("gauge")} />\n</Field>`,
+      code: `<Field label="Rack" hint="Racks are listed by bay.">…</Field>\n<Field label="Rack" error="There is no rack Q9. Pick one from the list.">…</Field>`,
     },
     {
-      title: "Horizontal (dense settings)",
+      title: "A value that looks wrong but may stand",
       render: () => (
-        <div className="flex w-[32rem] flex-col gap-3">
-          <Field label="Default product" orientation="horizontal">
-            <SimpleSelect options={types} defaultValue="hrpo" />
+        <div className="flex w-96 flex-col gap-2">
+          <Field label="Price">
+            <Input type="number" leading="$" defaultValue="0.46" />
           </Field>
-          <Field label="Max coil weight" orientation="horizontal" error="Exceeds crane capacity">
-            <Input type="number" trailing="lbs" defaultValue="62000" />
-          </Field>
-          <Field label="Auto-schedule" orientation="horizontal">
-            <Switch defaultChecked />
-          </Field>
+          <FieldNote
+            action={
+              <Button size="sm" variant="outline">
+                Yes, per cwt
+              </Button>
+            }
+          >
+            $0.46 looks like a price per pound. Change it to $46.00 per cwt?
+          </FieldNote>
         </div>
       ),
-      code: `<Field label="Max coil weight" orientation="horizontal" error={error}>\n  <Input type="number" trailing="lbs" />\n</Field>`,
+      code: `<FieldNote action={<Button size="sm" variant="outline">Yes, per cwt</Button>}>\n  $0.46 looks like a price per pound. Change it to $46.00 per cwt?\n</FieldNote>`,
     },
     {
-      title: "Bare DOM control and standalone FieldError",
+      title: "Label beside the box (dense settings)",
       render: () => (
-        <div className="flex w-80 flex-col gap-4">
-          <Field label="Native input" error="Cloned id and aria onto a plain <input>">
-            <input className="h-control rounded-md border border-line bg-surface px-3 text-sm" />
+        <div className="w-[30rem]">
+          <Field label="Default line" orientation="horizontal">
+            <Input defaultValue="SL-62" />
           </Field>
-          <FieldError>Standalone error text</FieldError>
         </div>
       ),
-      code: `<FieldError>{formError}</FieldError>`,
-    },
-    {
-      title: "New order fragment",
-      render: () => (
-        <div className="grid w-[36rem] grid-cols-2 gap-4">
-          <Field label="Customer" required>
-            <Input placeholder="Search customers" />
-          </Field>
-          <Field label="Product type" required>
-            <SimpleSelect options={types} placeholder="Choose" />
-          </Field>
-          <Field label="Width" required>
-            <Input type="number" trailing="in" />
-          </Field>
-          <Field label="Gauge" required>
-            <Input type="number" trailing="in" />
-          </Field>
-          <div className="col-span-2">
-            <Field label="Notes">
-              <Textarea minRows={2} />
-            </Field>
-          </div>
-        </div>
-      ),
+      code: `<Field label="Default line" orientation="horizontal">…</Field>`,
     },
   ],
   props: [
-    { name: "label", type: "ReactNode", description: "Rendered with Label and wired to the control via htmlFor / aria-labelledby." },
-    { name: "htmlFor", type: "string", description: "Control id. Generated with useId when absent." },
-    { name: "error", type: "string", description: "Validation text under the control; sets aria-invalid and aria-describedby. The only text allowed there." },
-    { name: "required", type: "boolean", description: "Accent asterisk on the label and `required` on the control." },
+    { name: "label", type: "ReactNode", description: "14px medium near-black, above the box." },
+    { name: "required", type: "boolean", description: "Red star after the label; the control gets `required`." },
+    { name: "missing", type: "boolean", description: "Required and still empty: red outline, pale red fill, red label. Pair with StillNeeded beside Save." },
+    { name: "error", type: "string", description: "Red outline and a 12px red sentence under the box. Replaces the hint." },
+    { name: "hint", type: "ReactNode", description: "One short 12px gray sentence under the box. Sparingly." },
+    { name: "size", type: "'sm' | 'md' | 'floor'", default: "'md'", description: "Label size; `floor` also makes kit controls inside floor-sized." },
     { name: "orientation", type: "'vertical' | 'horizontal'", default: "'vertical'", description: "Horizontal puts the label in a 10rem column." },
-    { name: "useFieldContext()", type: "FieldContextValue | null", description: "For custom controls: id, labelId, errorId, invalid, required." },
+    { name: "StillNeeded items", type: "ReactNode[]", description: "\"Still needed: Customer PO · Ship by\" in 12px red; renders nothing when empty." },
+    { name: "FieldNote action", type: "ReactNode", description: "The one small button that puts the value right." },
   ],
 };

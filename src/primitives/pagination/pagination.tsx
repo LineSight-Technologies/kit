@@ -15,13 +15,20 @@ export interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>,
   /** When omitted the page-size select is not rendered. */
   onPageSizeChange?: (pageSize: number) => void;
   pageSizeOptions?: number[];
+  /** `floor`: 48px buttons and select, for floor screens. */
+  size?: "desk" | "floor";
 }
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-/** Range text, page-size select, prev/next. Disabled at the bounds. */
+/**
+ * Numbered pages: the range in 12px gray, a page-size select, and small white previous / next buttons
+ * (disabled at the ends). Lists load more as you scroll by default (Dec 20 pick); use pages only where a
+ * page asks for them. DataTable shows this when given `pagination`.
+ */
 const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
-  ({ className, page, pageSize, total, onPageChange, onPageSizeChange, pageSizeOptions = [25, 50, 100], ...props }, ref) => {
+  ({ className, page, pageSize, total, onPageChange, onPageSizeChange, pageSizeOptions = [25, 50, 100], size = "desk", ...props }, ref) => {
+    const floor = size === "floor";
     const pageCount = Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
     const current = Math.min(Math.max(1, page), pageCount);
     const start = total === 0 ? 0 : (current - 1) * pageSize + 1;
@@ -32,10 +39,10 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
       <nav
         ref={ref}
         aria-label="Pagination"
-        className={cn("flex items-center justify-between gap-4 text-sm text-fg-2", className)}
+        className={cn("flex items-center justify-between gap-4", className)}
         {...props}
       >
-        <span className="tabular-nums" data-range="">
+        <span className={cn("tabular-nums text-fg-3", floor ? "text-sm" : "text-xs")} data-range="">
           {total === 0 ? "0 results" : `${fmt(start)}–${fmt(end)} of ${fmt(total)}`}
         </span>
         <div className="flex items-center gap-2">
@@ -44,7 +51,7 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
               aria-label="Rows per page"
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className={cn(controlVariants({ size: "sm" }), controlStateClasses, "pr-2 tabular-nums")}
+              className={cn(controlVariants({ size: floor ? "floor" : "sm" }), controlStateClasses, "pr-2 tabular-nums")}
             >
               {options.map((n) => (
                 <option key={n} value={n}>
@@ -55,24 +62,24 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
           ) : null}
           <div className="flex items-center gap-1">
             <Button
-              variant="ghost"
-              size="sm"
+              variant="outline"
+              size={floor ? "floor" : "sm"}
               aria-label="Previous page"
-              className="w-8 px-0"
+              className={floor ? "w-12 px-0" : "w-8 px-0"}
               disabled={current <= 1}
               onClick={() => onPageChange(current - 1)}
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft />
             </Button>
             <Button
-              variant="ghost"
-              size="sm"
+              variant="outline"
+              size={floor ? "floor" : "sm"}
               aria-label="Next page"
-              className="w-8 px-0"
+              className={floor ? "w-12 px-0" : "w-8 px-0"}
               disabled={current >= pageCount}
               onClick={() => onPageChange(current + 1)}
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight />
             </Button>
           </div>
         </div>

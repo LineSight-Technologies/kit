@@ -7,8 +7,8 @@ describe("Skeleton", () => {
     const { container } = render(<Skeleton className="h-4 w-32" />);
     const el = container.firstElementChild as HTMLElement;
     expect(el).toHaveAttribute("aria-hidden", "true");
-    expect(el).toHaveClass("bg-surface-3", "rounded-md", "h-4", "w-32");
-    expect(el.firstElementChild).toHaveClass("animate-ls-shimmer");
+    expect(el).toHaveClass("bg-surface-2", "rounded-md", "h-4", "w-32");
+    expect(el.firstElementChild).toHaveClass("animate-ls-shimmer", "motion-reduce:hidden");
   });
 
   it("className wins and ref forwards", () => {
@@ -37,12 +37,14 @@ describe("Skeleton", () => {
     const row = container.firstElementChild as HTMLElement;
     expect(row).toHaveClass("h-12", "border-b");
     expect(row.children).toHaveLength(5);
+    expect(row.children[0]).toHaveClass("h-4");
   });
 
-  it("SkeletonTile is a framed tile with two bars", () => {
+  it("SkeletonTile matches the stat tile: a thin line at the left, two bars, no box", () => {
     const { container } = render(<SkeletonTile />);
     const tile = container.firstElementChild as HTMLElement;
-    expect(tile).toHaveClass("rounded-lg", "border-line", "shadow-ls-1");
+    expect(tile).toHaveClass("border-l-2", "border-line", "pl-4");
+    expect(tile).not.toHaveClass("shadow-ls-1");
     expect(tile).toHaveAttribute("aria-hidden", "true");
     expect(tile.children).toHaveLength(2);
   });

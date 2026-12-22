@@ -1,127 +1,173 @@
 /*
-  LineSight design tokens — the single place values live.
+  LineSight design tokens: the single place values live.
   Consumed by tailwind.preset.ts (Tailwind v3) and theme.v4.css (Tailwind v4).
   Apps may override any --ls-* variable in their own CSS; components never read hex directly.
+
+  GENERATED SHAPE, HAND-KEPT VALUES. Light and dark colours, shadows and area paints are copied from
+  the ERP's tailwind.config.ts (Dec 20, 2026 picks). Three layers:
+    1. Palette: raw colours, redefined for dark under html.dark, .dark, [data-theme="dark"].
+    2. Semantic: what components use (surface, fg, accent, link...). Each points at a palette entry and
+       is re-declared at every theme boundary, so a .dark subtree flips too.
+    3. Everything else: shape, depth, type, sizes, layers.
+  Dark is screen-only, as in the ERP: printing from a dark screen prints on paper. .ls-light puts a
+  subtree (a print preview, a document) back on light.
 */
 :root {
-  /* ---- Brand primitives (Zyner brand, 2026) ---- */
-  --ls-ink: #1a1a1a;
-  --ls-ink-2: #383838;
-  --ls-ink-3: #555555;
-  --ls-ink-4: #737373;
-  --ls-ink-5: #828282;
-  --ls-ink-6: #909090;
-
-  --ls-paper: #fffcfa;
-  --ls-paper-2: #f7f2ea;
-  --ls-paper-3: #efe8dd;
-  --ls-paper-4: #e4dac9;
-  --ls-paper-5: #c2c2c2;
-  --ls-paper-6: #a3a3a3;
-
-  --ls-flame: #df6428;
-  --ls-flame-2: #ff7d3c;
-  --ls-flame-3: #ff9e64;
-  --ls-flame-4: #ffbe94;
-  --ls-flame-5: #ffceb0;
-  --ls-flame-6: #ffdfcc;
-
-  --ls-ember: #2b1109;
-  --ls-ember-deep: #120604;
-
-  --ls-success: #3f7a4b;
-  --ls-success-soft: #e5f0e7;
-  --ls-warn: #c77a1a;
-  --ls-warn-soft: #faeedb;
-  --ls-danger: #b3311f;
-  --ls-danger-soft: #f9e4e0;
-  --ls-info: #2f5b7a;
-  --ls-info-soft: #e2ebf1;
-
-  /* ---- Semantic: what components use ---- */
-  --ls-surface: var(--ls-paper);        /* page */
-  --ls-surface-2: var(--ls-paper-2);    /* sidebar, panels, table header */
-  --ls-surface-3: var(--ls-paper-3);    /* inset, hover, selected row */
-  --ls-surface-inverse: var(--ls-ink);  /* tooltips, primary button */
-  --ls-line: var(--ls-paper-4);
-  --ls-line-strong: var(--ls-paper-5);
-  --ls-fg: var(--ls-ink);
-  --ls-fg-2: var(--ls-ink-3);           /* secondary text */
-  --ls-fg-3: var(--ls-ink-4);           /* placeholder, meta — 4.7:1 on paper */
-  --ls-fg-disabled: var(--ls-ink-6);
-  --ls-fg-inverse: var(--ls-paper);
-  --ls-accent: var(--ls-flame);
-  --ls-accent-hover: #c9561f;
-  --ls-accent-fg: var(--ls-paper);
-  --ls-accent-soft: var(--ls-flame-6);
-  --ls-focus: var(--ls-flame);
-  --ls-neutral-soft: var(--ls-paper-3);
-
-  /* ---- RGB triplets (Tailwind v3 opacity modifiers: rgb(var(--ls-ink-rgb) / <alpha-value>)) ---- */
+  color-scheme: light;
+  --ls-ink: #1A1A1A; /* near-black text; in dark, warm paper */
   --ls-ink-rgb: 26 26 26;
+  --ls-ink-2: #383838;
   --ls-ink-2-rgb: 56 56 56;
+  --ls-ink-3: #555555;
   --ls-ink-3-rgb: 85 85 85;
+  --ls-ink-4: #737373;
   --ls-ink-4-rgb: 115 115 115;
-  --ls-ink-5-rgb: 130 130 130;
+  --ls-readable-label: #686868;
+  --ls-readable-label-rgb: 104 104 104;
+  --ls-readable-orange: #B64702; /* LineSight orange's hue, darkened until small text reads on beige and on a chosen row */
+  --ls-readable-orange-rgb: 182 71 2;
+  --ls-ink-5: #737373;
+  --ls-ink-5-rgb: 115 115 115;
+  --ls-ink-6: #909090;
   --ls-ink-6-rgb: 144 144 144;
+  --ls-paper: #FFFCFA;
   --ls-paper-rgb: 255 252 250;
+  --ls-paper-2: #F7F2EA;
   --ls-paper-2-rgb: 247 242 234;
+  --ls-paper-3: #EFE8DD;
   --ls-paper-3-rgb: 239 232 221;
+  --ls-paper-4: #E4DAC9;
   --ls-paper-4-rgb: 228 218 201;
+  --ls-paper-5: #C2C2C2;
   --ls-paper-5-rgb: 194 194 194;
+  --ls-paper-6: #A3A3A3;
   --ls-paper-6-rgb: 163 163 163;
+  --ls-flame: #DF6428; /* LineSight orange */
   --ls-flame-rgb: 223 100 40;
+  --ls-flame-2: #FF7D3C;
   --ls-flame-2-rgb: 255 125 60;
+  --ls-flame-3: #FF9E64;
   --ls-flame-3-rgb: 255 158 100;
+  --ls-flame-4: #FFBE94;
   --ls-flame-4-rgb: 255 190 148;
+  --ls-flame-5: #FFCEB0;
   --ls-flame-5-rgb: 255 206 176;
+  --ls-flame-6: #FFDFCC;
   --ls-flame-6-rgb: 255 223 204;
+  --ls-ember: #2B1109;
   --ls-ember-rgb: 43 17 9;
+  --ls-ember-deep: #120604;
   --ls-ember-deep-rgb: 18 6 4;
+  --ls-canvas: #FFFCFA; /* the page floor */
+  --ls-canvas-rgb: 255 252 250;
+  --ls-card: #FFFFFF; /* a card on the floor */
+  --ls-card-rgb: 255 255 255;
+  --ls-rail: #F7F2EA; /* the menu rail */
+  --ls-rail-rgb: 247 242 234;
+  --ls-night: #1A1A1A; /* a panel dark in both themes (tooltip, bulk bar) */
+  --ls-night-rgb: 26 26 26;
+  --ls-on-night: #FFFCFA; /* words on night */
+  --ls-on-night-rgb: 255 252 250;
+  --ls-on-solid: #FFFFFF; /* words on a solid status or orange fill */
+  --ls-on-solid-rgb: 255 255 255;
+  --ls-box-line: #DDDDDD; /* text box outline: ink at 15% on the card */
+  --ls-box-line-rgb: 221 221 221;
+  --ls-box-line-hover: #C6C6C6; /* text box outline on hover: ink at 25% */
+  --ls-box-line-hover-rgb: 198 198 198;
+  --ls-chosen-soft: #F1EEED; /* a chosen row or item: ink at 6% (dark 8%) */
+  --ls-chosen-soft-rgb: 241 238 237;
+  --ls-link-hover: #9B3B00; /* a step darker than the link (dark mode: a step lighter) */
+  --ls-link-hover-rgb: 155 59 0;
+  --ls-success: #3F7A4B; /* green: a passed check or a match, nothing else */
   --ls-success-rgb: 63 122 75;
-  --ls-success-soft-rgb: 229 240 231;
+  --ls-success-solid: #3F7A4B;
+  --ls-success-solid-rgb: 63 122 75;
+  --ls-success-soft: #F1F7F1;
+  --ls-success-soft-rgb: 241 247 241;
+  --ls-success-line: #BCDBC1;
+  --ls-success-line-rgb: 188 219 193;
+  --ls-warn: #C77A1A; /* amber: look at this, you may go past it */
   --ls-warn-rgb: 199 122 26;
-  --ls-warn-soft-rgb: 250 238 219;
+  --ls-warn-solid: #C77A1A;
+  --ls-warn-solid-rgb: 199 122 26;
+  --ls-warn-soft: #FDF7EC;
+  --ls-warn-soft-rgb: 253 247 236;
+  --ls-warn-line: #F4D59E;
+  --ls-warn-line-rgb: 244 213 158;
+  --ls-danger: #B3311F; /* red: a hard stop, and the HOT flag */
   --ls-danger-rgb: 179 49 31;
-  --ls-danger-soft-rgb: 249 228 224;
+  --ls-danger-solid: #B3311F;
+  --ls-danger-solid-rgb: 179 49 31;
+  --ls-danger-soft: #FDF3F0;
+  --ls-danger-soft-rgb: 253 243 240;
+  --ls-danger-line: #F3C4B8;
+  --ls-danger-line-rgb: 243 196 184;
+  --ls-info: #2F5B7A; /* blue: no meaning any more; kept so old classes render */
   --ls-info-rgb: 47 91 122;
-  --ls-info-soft-rgb: 226 235 241;
-  --ls-accent-hover-rgb: 201 86 31;
-  --ls-surface-rgb: var(--ls-paper-rgb);
-  --ls-surface-2-rgb: var(--ls-paper-2-rgb);
-  --ls-surface-3-rgb: var(--ls-paper-3-rgb);
-  --ls-surface-inverse-rgb: var(--ls-ink-rgb);
-  --ls-line-rgb: var(--ls-paper-4-rgb);
-  --ls-line-strong-rgb: var(--ls-paper-5-rgb);
-  --ls-fg-rgb: var(--ls-ink-rgb);
-  --ls-fg-2-rgb: var(--ls-ink-3-rgb);
-  --ls-fg-3-rgb: var(--ls-ink-4-rgb);
-  --ls-fg-disabled-rgb: var(--ls-ink-6-rgb);
-  --ls-fg-inverse-rgb: var(--ls-paper-rgb);
-  --ls-accent-rgb: var(--ls-flame-rgb);
-  --ls-accent-fg-rgb: var(--ls-paper-rgb);
-  --ls-accent-soft-rgb: var(--ls-flame-6-rgb);
-  --ls-focus-rgb: var(--ls-flame-rgb);
-  --ls-neutral-soft-rgb: var(--ls-paper-3-rgb);
+  --ls-info-solid: #2F5B7A;
+  --ls-info-solid-rgb: 47 91 122;
+  --ls-info-soft: #F0F5F9;
+  --ls-info-soft-rgb: 240 245 249;
+  --ls-info-line: #BBD0E1;
+  --ls-info-line-rgb: 187 208 225;
+  --ls-toll: #613B5B; /* plum: the TOLL tag only (ERP violet-700) */
+  --ls-toll-rgb: 97 59 91;
+  --ls-toll-solid: #613B5B;
+  --ls-toll-solid-rgb: 97 59 91;
+  --ls-toll-soft: #F7F2F7;
+  --ls-toll-soft-rgb: 247 242 247;
+  --ls-toll-line: #DBC3D9;
+  --ls-toll-line-rgb: 219 195 217;
+  --ls-area-overview: #1A1A1A; /* area paints show on the header band and the menu dot only */
+  --ls-area-overview-rgb: 26 26 26;
+  --ls-area-sales: #3569A8;
+  --ls-area-sales-rgb: 53 105 168;
+  --ls-area-production: #E2641F;
+  --ls-area-production-rgb: 226 100 31;
+  --ls-area-materials: #4C8A3F;
+  --ls-area-materials-rgb: 76 138 63;
+  --ls-area-logistics: #E0A512;
+  --ls-area-logistics-rgb: 224 165 18;
+  --ls-area-finance: #8E4F9A;
+  --ls-area-finance-rgb: 142 79 154;
+  --ls-area-system: #9C9288;
+  --ls-area-system-rgb: 156 146 136;
 
-  /* ---- Shape ---- */
-  --ls-radius-sm: 4px;
-  --ls-radius-md: 6px;
-  --ls-radius-lg: 10px;
-  --ls-radius-xl: 12px;
-
-  /* ---- Depth (always offset + blur; never a zero-offset halo) ---- */
-  --ls-shadow-1: 0 1px 0 rgba(26, 26, 26, 0.04), 0 1px 2px rgba(26, 26, 26, 0.06);
-  --ls-shadow-2: 0 2px 4px rgba(26, 26, 26, 0.05), 0 6px 16px rgba(26, 26, 26, 0.07);
-  --ls-shadow-3: 0 10px 24px rgba(26, 26, 26, 0.08), 0 24px 56px rgba(26, 26, 26, 0.1);
+  --ls-shadow-1: 0 1px 2px rgb(26 26 26 / 0.06);
+  --ls-shadow-2: 0 2px 6px rgb(26 26 26 / 0.06), 0 8px 24px rgb(26 26 26 / 0.08);
+  --ls-shadow-3: 0 12px 32px rgb(26 26 26 / 0.12), 0 32px 64px rgb(26 26 26 / 0.1);
   --ls-shadow-flame: 0 8px 24px rgba(223, 100, 40, 0.25);
 
-  /* ---- Type ---- */
+  /* ---- Shape: four corners. xl is an alias for lg (8px); kit code never uses it. ---- */
+  --ls-radius-sm: 4px;  /* tags, checkboxes */
+  --ls-radius-md: 6px;  /* buttons, text boxes */
+  --ls-radius-lg: 8px;  /* every box, pop-up, menu, header band */
+  --ls-radius-xl: 8px;  /* legacy alias */
+
+  /* ---- Type: eight sizes, three weights ---- */
   --ls-font-sans: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
   --ls-font-display: "Lexend", "Inter Tight", system-ui, sans-serif;
   --ls-font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
   --ls-tracking-display: -0.02em;
   --ls-tracking-tight: -0.01em;
+  --ls-text-2xs: 0.6875rem;      /* 11px tag words, group rows in a table */
+  --ls-text-2xs-lh: 1rem;
+  --ls-text-xs: 0.75rem;         /* 12px notes, hints, dates, small buttons */
+  --ls-text-xs-lh: 1rem;
+  --ls-text-label: 0.8125rem;    /* 13px column headings, field labels */
+  --ls-text-label-lh: 1.125rem;
+  --ls-text-sm: 0.875rem;        /* 14px body, list rows, record values, fields */
+  --ls-text-sm-lh: 1.25rem;
+  --ls-text-base: 1rem;          /* 16px floor and scanner screens, phone fields */
+  --ls-text-base-lh: 1.5rem;
+  --ls-text-lg: 1.125rem;        /* 18px section titles */
+  --ls-text-lg-lh: 1.75rem;
+  --ls-text-2xl: 1.5rem;         /* 24px big numbers in stat tiles */
+  --ls-text-2xl-lh: 2rem;
+  --ls-text-3xl: 1.75rem;        /* 28px page titles */
+  --ls-text-3xl-lh: 2.25rem;
+  --ls-text-title-wide: 2.375rem; /* 38px a page title on a wide screen */
+  --ls-text-title-wide-lh: 2.75rem;
 
   /* ---- Motion ---- */
   --ls-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -131,12 +177,15 @@
   --ls-dur-3: 320ms;
 
   /* ---- Sizes ---- */
-  --ls-control-sm: 2rem;      /* 32px */
-  --ls-control-md: 2.25rem;   /* 36px */
-  --ls-control-lg: 2.5rem;    /* 40px */
-  --ls-sidebar: 16.25rem;     /* 260px */
-  --ls-sidebar-rail: 4rem;    /* 64px */
-  --ls-page-max: 80rem;       /* 1280px */
+  --ls-control-sm: 2rem;        /* 32px inside tables */
+  --ls-control-md: 2.25rem;     /* 36px desk */
+  --ls-control-lg: 2.5rem;      /* 40px */
+  --ls-control-floor: 3rem;     /* 48px floor screens */
+  --ls-control-floor-lg: 3.5rem; /* 56px big step and confirm buttons on the floor */
+  --ls-sidebar: 13rem;          /* 208px: the ERP menu column */
+  --ls-sidebar-rail: 3.5rem;    /* 56px: the folded strip of icons */
+  --ls-page-max: 105rem;        /* 1680px: the ERP's page; lists run its full width */
+  --ls-record-max: 64rem;       /* 1024px: centered column for record and form pages */
 
   /* ---- Layers ---- */
   --ls-z-sticky: 10;
@@ -146,12 +195,12 @@
   --ls-z-toast: 70;
   --ls-z-tooltip: 80;
 
-  /* ---- Legacy shadcn HSL triplets (platform compatibility: bg-background, border-border…) ---- */
+  /* ---- Legacy shadcn HSL triplets (platform compatibility: bg-background, border-border...) ---- */
   --background: 26 100% 99%;
   --foreground: 0 0% 10%;
-  --card: 26 100% 99%;
+  --card: 0 0% 100%;
   --card-foreground: 0 0% 10%;
-  --popover: 26 100% 99%;
+  --popover: 0 0% 100%;
   --popover-foreground: 0 0% 10%;
   --primary: 0 0% 10%;
   --primary-foreground: 26 100% 99%;
@@ -160,11 +209,354 @@
   --muted: 36 51% 94%;
   --muted-foreground: 0 0% 33%;
   --accent: 19 72% 52%;
-  --accent-foreground: 26 100% 99%;
+  --accent-foreground: 0 0% 100%;
   --destructive: 10 70% 41%;
-  --destructive-foreground: 26 100% 99%;
+  --destructive-foreground: 0 0% 100%;
   --border: 34 43% 84%;
   --input: 34 43% 84%;
   --ring: 19 72% 52%;
   --radius: 0.375rem;
+}
+
+@media screen {
+  html.dark, .dark, [data-theme="dark"] {
+    color-scheme: dark;
+    --ls-ink: #F2EEE9;
+    --ls-ink-rgb: 242 238 233;
+    --ls-ink-2: #DCD7D1;
+    --ls-ink-2-rgb: 220 215 209;
+    --ls-ink-3: #B9B3AC;
+    --ls-ink-3-rgb: 185 179 172;
+    --ls-ink-4: #9E978F;
+    --ls-ink-4-rgb: 158 151 143;
+    --ls-readable-label: var(--ls-ink-4);
+    --ls-readable-label-rgb: var(--ls-ink-4-rgb);
+    --ls-readable-orange: var(--ls-flame);
+    --ls-readable-orange-rgb: var(--ls-flame-rgb);
+    --ls-ink-5: #9E978F;
+    --ls-ink-5-rgb: 158 151 143;
+    --ls-ink-6: #78726C;
+    --ls-ink-6-rgb: 120 114 108;
+    --ls-paper: #201E1D;
+    --ls-paper-rgb: 32 30 29;
+    --ls-paper-2: #272524;
+    --ls-paper-2-rgb: 39 37 36;
+    --ls-paper-3: #2F2D2B;
+    --ls-paper-3-rgb: 47 45 43;
+    --ls-paper-4: #3A3735;
+    --ls-paper-4-rgb: 58 55 53;
+    --ls-paper-5: #4F4B48;
+    --ls-paper-5-rgb: 79 75 72;
+    --ls-paper-6: #6D6863;
+    --ls-paper-6-rgb: 109 104 99;
+    --ls-flame: #E5703A;
+    --ls-flame-rgb: 229 112 58;
+    --ls-flame-2: #FF8A4D;
+    --ls-flame-2-rgb: 255 138 77;
+    --ls-flame-3: #FFA673;
+    --ls-flame-3-rgb: 255 166 115;
+    --ls-flame-4: #7A3A1C;
+    --ls-flame-4-rgb: 122 58 28;
+    --ls-flame-5: #5A2C17;
+    --ls-flame-5-rgb: 90 44 23;
+    --ls-flame-6: #3D2216;
+    --ls-flame-6-rgb: 61 34 22;
+    --ls-ember: #2B1109;
+    --ls-ember-rgb: 43 17 9;
+    --ls-ember-deep: #120604;
+    --ls-ember-deep-rgb: 18 6 4;
+    --ls-canvas: #181716;
+    --ls-canvas-rgb: 24 23 22;
+    --ls-card: #201E1D;
+    --ls-card-rgb: 32 30 29;
+    --ls-rail: #131211;
+    --ls-rail-rgb: 19 18 17;
+    --ls-night: #2C2A28;
+    --ls-night-rgb: 44 42 40;
+    --ls-on-night: #F2EEE9;
+    --ls-on-night-rgb: 242 238 233;
+    --ls-on-solid: #FFFFFF;
+    --ls-on-solid-rgb: 255 255 255;
+    --ls-box-line: #403D3C;
+    --ls-box-line-rgb: 64 61 60;
+    --ls-box-line-hover: #55524F;
+    --ls-box-line-hover-rgb: 85 82 79;
+    --ls-chosen-soft: #312F2D;
+    --ls-chosen-soft-rgb: 49 47 45;
+    --ls-link-hover: #FF8A4D;
+    --ls-link-hover-rgb: 255 138 77;
+    --ls-success: #7DBB89;
+    --ls-success-rgb: 125 187 137;
+    --ls-success-solid: #3F7A4B;
+    --ls-success-solid-rgb: 63 122 75;
+    --ls-success-soft: #252C24;
+    --ls-success-soft-rgb: 37 44 36;
+    --ls-success-line: #2C412F;
+    --ls-success-line-rgb: 44 65 47;
+    --ls-warn: #E3A456;
+    --ls-warn-rgb: 227 164 86;
+    --ls-warn-solid: #C77A1A;
+    --ls-warn-solid-rgb: 199 122 26;
+    --ls-warn-soft: #372C1D;
+    --ls-warn-soft-rgb: 55 44 29;
+    --ls-warn-line: #583F1E;
+    --ls-warn-line-rgb: 88 63 30;
+    --ls-danger: #EC8471;
+    --ls-danger-rgb: 236 132 113;
+    --ls-danger-solid: #B3311F;
+    --ls-danger-solid-rgb: 179 49 31;
+    --ls-danger-soft: #36231F;
+    --ls-danger-soft-rgb: 54 35 31;
+    --ls-danger-line: #562A23;
+    --ls-danger-line-rgb: 86 42 35;
+    --ls-info: #86B3D3;
+    --ls-info-rgb: 134 179 211;
+    --ls-info-solid: #2F5B7A;
+    --ls-info-solid-rgb: 47 91 122;
+    --ls-info-soft: #24292D;
+    --ls-info-soft-rgb: 36 41 45;
+    --ls-info-line: #2B3943;
+    --ls-info-line-rgb: 43 57 67;
+    --ls-toll: #CDADCB;
+    --ls-toll-rgb: 205 173 203;
+    --ls-toll-solid: #613B5B;
+    --ls-toll-solid-rgb: 97 59 91;
+    --ls-toll-soft: #2E262B;
+    --ls-toll-soft-rgb: 46 38 43;
+    --ls-toll-line: #43313E;
+    --ls-toll-line-rgb: 67 49 62;
+    --ls-area-overview: #CFC9C2;
+    --ls-area-overview-rgb: 207 201 194;
+    --ls-area-sales: #3569A8;
+    --ls-area-sales-rgb: 53 105 168;
+    --ls-area-production: #E2641F;
+    --ls-area-production-rgb: 226 100 31;
+    --ls-area-materials: #4C8A3F;
+    --ls-area-materials-rgb: 76 138 63;
+    --ls-area-logistics: #E0A512;
+    --ls-area-logistics-rgb: 224 165 18;
+    --ls-area-finance: #8E4F9A;
+    --ls-area-finance-rgb: 142 79 154;
+    --ls-area-system: #9C9288;
+    --ls-area-system-rgb: 156 146 136;
+    --ls-shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+    --ls-shadow-2: 0 2px 6px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+    --ls-shadow-3: 0 12px 32px rgb(0 0 0 / 0.45), 0 32px 64px rgb(0 0 0 / 0.4);
+    --background: 20 5% 9%;
+    --foreground: 33 26% 93%;
+    --card: 15 5% 12%;
+    --card-foreground: 33 26% 93%;
+    --popover: 20 4% 15%;
+    --popover-foreground: 33 26% 93%;
+    --primary: 33 26% 93%;
+    --primary-foreground: 20 5% 9%;
+    --secondary: 20 4% 15%;
+    --secondary-foreground: 33 26% 93%;
+    --muted: 20 4% 15%;
+    --muted-foreground: 31 8% 65%;
+    --accent: 19 72% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 10 70% 41%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 20 5% 22%;
+    --input: 20 5% 22%;
+    --ring: 19 72% 52%;
+  }
+  :is(html.dark, .dark, [data-theme="dark"]) :is(.ls-light, .light, [data-theme="light"]) {
+    color-scheme: light;
+    --ls-ink: #1A1A1A;
+    --ls-ink-rgb: 26 26 26;
+    --ls-ink-2: #383838;
+    --ls-ink-2-rgb: 56 56 56;
+    --ls-ink-3: #555555;
+    --ls-ink-3-rgb: 85 85 85;
+    --ls-ink-4: #737373;
+    --ls-ink-4-rgb: 115 115 115;
+    --ls-readable-label: #686868;
+    --ls-readable-label-rgb: 104 104 104;
+    --ls-readable-orange: #B64702;
+    --ls-readable-orange-rgb: 182 71 2;
+    --ls-ink-5: #737373;
+    --ls-ink-5-rgb: 115 115 115;
+    --ls-ink-6: #909090;
+    --ls-ink-6-rgb: 144 144 144;
+    --ls-paper: #FFFCFA;
+    --ls-paper-rgb: 255 252 250;
+    --ls-paper-2: #F7F2EA;
+    --ls-paper-2-rgb: 247 242 234;
+    --ls-paper-3: #EFE8DD;
+    --ls-paper-3-rgb: 239 232 221;
+    --ls-paper-4: #E4DAC9;
+    --ls-paper-4-rgb: 228 218 201;
+    --ls-paper-5: #C2C2C2;
+    --ls-paper-5-rgb: 194 194 194;
+    --ls-paper-6: #A3A3A3;
+    --ls-paper-6-rgb: 163 163 163;
+    --ls-flame: #DF6428;
+    --ls-flame-rgb: 223 100 40;
+    --ls-flame-2: #FF7D3C;
+    --ls-flame-2-rgb: 255 125 60;
+    --ls-flame-3: #FF9E64;
+    --ls-flame-3-rgb: 255 158 100;
+    --ls-flame-4: #FFBE94;
+    --ls-flame-4-rgb: 255 190 148;
+    --ls-flame-5: #FFCEB0;
+    --ls-flame-5-rgb: 255 206 176;
+    --ls-flame-6: #FFDFCC;
+    --ls-flame-6-rgb: 255 223 204;
+    --ls-ember: #2B1109;
+    --ls-ember-rgb: 43 17 9;
+    --ls-ember-deep: #120604;
+    --ls-ember-deep-rgb: 18 6 4;
+    --ls-canvas: #FFFCFA;
+    --ls-canvas-rgb: 255 252 250;
+    --ls-card: #FFFFFF;
+    --ls-card-rgb: 255 255 255;
+    --ls-rail: #F7F2EA;
+    --ls-rail-rgb: 247 242 234;
+    --ls-night: #1A1A1A;
+    --ls-night-rgb: 26 26 26;
+    --ls-on-night: #FFFCFA;
+    --ls-on-night-rgb: 255 252 250;
+    --ls-on-solid: #FFFFFF;
+    --ls-on-solid-rgb: 255 255 255;
+    --ls-box-line: #DDDDDD;
+    --ls-box-line-rgb: 221 221 221;
+    --ls-box-line-hover: #C6C6C6;
+    --ls-box-line-hover-rgb: 198 198 198;
+    --ls-chosen-soft: #F1EEED;
+    --ls-chosen-soft-rgb: 241 238 237;
+    --ls-link-hover: #9B3B00;
+    --ls-link-hover-rgb: 155 59 0;
+    --ls-success: #3F7A4B;
+    --ls-success-rgb: 63 122 75;
+    --ls-success-solid: #3F7A4B;
+    --ls-success-solid-rgb: 63 122 75;
+    --ls-success-soft: #F1F7F1;
+    --ls-success-soft-rgb: 241 247 241;
+    --ls-success-line: #BCDBC1;
+    --ls-success-line-rgb: 188 219 193;
+    --ls-warn: #C77A1A;
+    --ls-warn-rgb: 199 122 26;
+    --ls-warn-solid: #C77A1A;
+    --ls-warn-solid-rgb: 199 122 26;
+    --ls-warn-soft: #FDF7EC;
+    --ls-warn-soft-rgb: 253 247 236;
+    --ls-warn-line: #F4D59E;
+    --ls-warn-line-rgb: 244 213 158;
+    --ls-danger: #B3311F;
+    --ls-danger-rgb: 179 49 31;
+    --ls-danger-solid: #B3311F;
+    --ls-danger-solid-rgb: 179 49 31;
+    --ls-danger-soft: #FDF3F0;
+    --ls-danger-soft-rgb: 253 243 240;
+    --ls-danger-line: #F3C4B8;
+    --ls-danger-line-rgb: 243 196 184;
+    --ls-info: #2F5B7A;
+    --ls-info-rgb: 47 91 122;
+    --ls-info-solid: #2F5B7A;
+    --ls-info-solid-rgb: 47 91 122;
+    --ls-info-soft: #F0F5F9;
+    --ls-info-soft-rgb: 240 245 249;
+    --ls-info-line: #BBD0E1;
+    --ls-info-line-rgb: 187 208 225;
+    --ls-toll: #613B5B;
+    --ls-toll-rgb: 97 59 91;
+    --ls-toll-solid: #613B5B;
+    --ls-toll-solid-rgb: 97 59 91;
+    --ls-toll-soft: #F7F2F7;
+    --ls-toll-soft-rgb: 247 242 247;
+    --ls-toll-line: #DBC3D9;
+    --ls-toll-line-rgb: 219 195 217;
+    --ls-area-overview: #1A1A1A;
+    --ls-area-overview-rgb: 26 26 26;
+    --ls-area-sales: #3569A8;
+    --ls-area-sales-rgb: 53 105 168;
+    --ls-area-production: #E2641F;
+    --ls-area-production-rgb: 226 100 31;
+    --ls-area-materials: #4C8A3F;
+    --ls-area-materials-rgb: 76 138 63;
+    --ls-area-logistics: #E0A512;
+    --ls-area-logistics-rgb: 224 165 18;
+    --ls-area-finance: #8E4F9A;
+    --ls-area-finance-rgb: 142 79 154;
+    --ls-area-system: #9C9288;
+    --ls-area-system-rgb: 156 146 136;
+    --ls-shadow-1: 0 1px 2px rgb(26 26 26 / 0.06);
+    --ls-shadow-2: 0 2px 6px rgb(26 26 26 / 0.06), 0 8px 24px rgb(26 26 26 / 0.08);
+    --ls-shadow-3: 0 12px 32px rgb(26 26 26 / 0.12), 0 32px 64px rgb(26 26 26 / 0.1);
+    --background: 26 100% 99%;
+    --foreground: 0 0% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+    --primary: 0 0% 10%;
+    --primary-foreground: 26 100% 99%;
+    --secondary: 36 51% 94%;
+    --secondary-foreground: 0 0% 10%;
+    --muted: 36 51% 94%;
+    --muted-foreground: 0 0% 33%;
+    --accent: 19 72% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 10 70% 41%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 34 43% 84%;
+    --input: 34 43% 84%;
+    --ring: 19 72% 52%;
+  }
+}
+
+/* Semantic tokens. Re-declared at each theme boundary so they resolve against that subtree's palette. */
+:root,
+html.dark, .dark, [data-theme="dark"],
+:is(.ls-light, .light, [data-theme="light"]) {
+  --ls-surface: var(--ls-canvas); /* the off-white page */
+  --ls-surface-rgb: var(--ls-canvas-rgb);
+  --ls-surface-2: var(--ls-paper-2); /* beige: sidebar, panels, table header */
+  --ls-surface-2-rgb: var(--ls-paper-2-rgb);
+  --ls-surface-3: var(--ls-paper-3); /* beige: inset, hover */
+  --ls-surface-3-rgb: var(--ls-paper-3-rgb);
+  --ls-surface-card: var(--ls-card); /* the white card */
+  --ls-surface-card-rgb: var(--ls-card-rgb);
+  --ls-surface-inverse: var(--ls-night); /* tooltip, bulk bar */
+  --ls-surface-inverse-rgb: var(--ls-night-rgb);
+  --ls-line: var(--ls-paper-4); /* the beige hairline used everywhere */
+  --ls-line-rgb: var(--ls-paper-4-rgb);
+  --ls-line-strong: var(--ls-box-line); /* the gray outline of a text box */
+  --ls-line-strong-rgb: var(--ls-box-line-rgb);
+  --ls-line-hover: var(--ls-box-line-hover); /* a text box outline under the pointer */
+  --ls-line-hover-rgb: var(--ls-box-line-hover-rgb);
+  --ls-fg: var(--ls-ink); /* near-black */
+  --ls-fg-rgb: var(--ls-ink-rgb);
+  --ls-fg-2: var(--ls-ink-3); /* darker gray: words you still read (line under a title, statuses) */
+  --ls-fg-2-rgb: var(--ls-ink-3-rgb);
+  --ls-fg-3: var(--ls-readable-label); /* medium gray: labels, column headings, hints, times, the empty dash */
+  --ls-fg-3-rgb: var(--ls-readable-label-rgb);
+  --ls-fg-disabled: var(--ls-ink-6);
+  --ls-fg-disabled-rgb: var(--ls-ink-6-rgb);
+  --ls-fg-inverse: var(--ls-on-night); /* words on surface-inverse */
+  --ls-fg-inverse-rgb: var(--ls-on-night-rgb);
+  --ls-accent: var(--ls-ink); /* black: the main button and anything chosen */
+  --ls-accent-rgb: var(--ls-ink-rgb);
+  --ls-accent-hover: var(--ls-ink-2);
+  --ls-accent-hover-rgb: var(--ls-ink-2-rgb);
+  --ls-accent-fg: var(--ls-paper); /* words on accent */
+  --ls-accent-fg-rgb: var(--ls-paper-rgb);
+  --ls-accent-soft: var(--ls-chosen-soft); /* a chosen row or item, softly */
+  --ls-accent-soft-rgb: var(--ls-chosen-soft-rgb);
+  --ls-link: var(--ls-readable-orange); /* orange: record links and text links */
+  --ls-link-rgb: var(--ls-readable-orange-rgb);
+  --ls-focus: var(--ls-flame); /* orange: the box you are typing in */
+  --ls-focus-rgb: var(--ls-flame-rgb);
+  --ls-attention: var(--ls-flame); /* orange: counts that wait for you (the bell, To approve) */
+  --ls-attention-rgb: var(--ls-flame-rgb);
+  --ls-attention-fg: var(--ls-on-solid);
+  --ls-attention-fg-rgb: var(--ls-on-solid-rgb);
+  --ls-neutral: var(--ls-ink-3); /* a status in plain words */
+  --ls-neutral-rgb: var(--ls-ink-3-rgb);
+  --ls-neutral-soft: var(--ls-paper-3);
+  --ls-neutral-soft-rgb: var(--ls-paper-3-rgb);
+  --ls-neutral-line: var(--ls-paper-4);
+  --ls-neutral-line-rgb: var(--ls-paper-4-rgb);
 }

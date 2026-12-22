@@ -1,61 +1,67 @@
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
+import { DictationButton } from "../dictation-button/dictation-button";
 import { Field } from "../field/field";
 import { Textarea } from "./textarea";
 
 const meta = MANIFEST.find((m) => m.id === "textarea")!;
 
-const longNote =
-  "Customer wants the first two coils by Friday. Hold the 0.060 HRPO until the oiler is back up; run the galvanized master on slitter 2 and leave 1,200 lb of skeleton for the recut.";
-
 export const textareaEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "Default (grows from 3 to 10 rows)",
+      title: "Notes box (80px, grows as you type)",
       render: () => (
         <div className="w-96">
-          <Textarea placeholder="Production notes" />
-        </div>
-      ),
-      code: `<Textarea placeholder="Production notes" />`,
-    },
-    {
-      title: "Row bounds",
-      render: () => (
-        <div className="flex w-96 flex-col gap-3">
-          <Textarea minRows={1} maxRows={3} defaultValue="Single row that can grow to three." />
-          <Textarea minRows={2} maxRows={4} defaultValue={longNote} />
-        </div>
-      ),
-      code: `<Textarea minRows={1} maxRows={3} />\n<Textarea minRows={2} maxRows={4} />`,
-    },
-    {
-      title: "Manual resize, invalid, disabled",
-      render: () => (
-        <div className="flex w-96 flex-col gap-3">
-          <Textarea resize placeholder="Drag the corner" />
-          <Textarea aria-invalid defaultValue="Too short" />
-          <Textarea disabled defaultValue="Locked after the work order is released." />
-        </div>
-      ),
-      code: `<Textarea resize />\n<Textarea aria-invalid />\n<Textarea disabled />`,
-    },
-    {
-      title: "In a Field",
-      render: () => (
-        <div className="w-96">
-          <Field label="Notes to the floor" error="Required when the order is on hold">
-            <Textarea minRows={2} />
+          <Field label="Notes">
+            <Textarea placeholder="Anything the floor should know about this order" />
           </Field>
         </div>
       ),
-      code: `<Field label="Notes to the floor" error="Required when the order is on hold">\n  <Textarea minRows={2} />\n</Field>`,
+      code: `<Field label="Notes">\n  <Textarea />\n</Field>`,
+    },
+    {
+      title: "Message box (160px) for an e-mail",
+      render: () => (
+        <div className="w-96">
+          <Field label="Message">
+            <Textarea
+              size="message"
+              defaultValue={"Hi Dana,\n\nAttached is INV-3 for SO 10234 (two coils, 24,800 lbs).\n\nThanks,\nBarrett Steel"}
+            />
+          </Field>
+        </div>
+      ),
+      code: `<Textarea size="message" />`,
+    },
+    {
+      title: "With a character count and a mic",
+      render: () => (
+        <div className="flex w-96 items-start gap-2">
+          <Field label="Request" className="flex-1">
+            <Textarea limit={110} defaultValue="Please slit M410074 into four 12 in mults for Delta Machine and hold the edge trim for scrap." />
+          </Field>
+          <DictationButton label="Dictate your request" className="mt-6" />
+        </div>
+      ),
+      code: `<Textarea limit={120} />   // the count shows from 80% of the limit; red past it\n<DictationButton label="Dictate your request" />`,
+    },
+    {
+      title: "Floor screens",
+      render: () => (
+        <div className="w-96">
+          <Field label="Note for the next shift" size="floor">
+            <Textarea />
+          </Field>
+        </div>
+      ),
+      code: `<Field label="Note for the next shift" size="floor">\n  <Textarea />\n</Field>`,
     },
   ],
   props: [
-    { name: "minRows", type: "number", default: "3", description: "Height floor in text rows." },
-    { name: "maxRows", type: "number", default: "10", description: "Height cap in text rows; scrolls past it." },
-    { name: "resize", type: "boolean", default: "false", description: "Allow the manual vertical resize handle." },
+    { name: "size", type: "'notes' | 'message' | 'floor'", default: "'notes' (floor inside a floor Field)", description: "80px notes box, 160px e-mail message, 16px-text floor box." },
+    { name: "limit", type: "number", description: "Shows \"n/limit\" from 80% of it, red past it. Never blocks typing." },
+    { name: "minRows / maxRows", type: "number", default: "size's height / 10", description: "Grows with content between these; scrolls past maxRows." },
+    { name: "resize", type: "boolean", default: "false", description: "Show the drag handle." },
   ],
 };

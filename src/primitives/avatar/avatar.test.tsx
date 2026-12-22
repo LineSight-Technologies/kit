@@ -17,12 +17,17 @@ describe("helpers", () => {
 });
 
 describe("Avatar", () => {
-  it("renders initials fallback with a tone, md circle by default", () => {
+  it("renders a neutral initials fallback, md circle by default: never colored by name", () => {
     const { container } = render(<Avatar name="Dana Whitfield" />);
     const root = container.firstElementChild as HTMLElement;
     expect(root).toHaveClass("size-8", "rounded-full");
-    expect(screen.getByText("DW")).toBeInTheDocument();
-    expect(screen.getByText("DW").className).toMatch(/bg-(accent|info|success|warn|danger)-soft/);
+    expect(screen.getByText("DW")).toHaveClass("bg-surface-3", "text-fg-2");
+    expect(screen.getByText("DW").className).not.toMatch(/(accent|info|success|warn|danger)-soft/);
+  });
+
+  it("ink variant: the black circle with white initials", () => {
+    render(<Avatar name="Dana Whitfield" variant="ink" />);
+    expect(screen.getByText("DW")).toHaveClass("bg-accent", "text-accent-fg", "font-semibold");
   });
 
   it.each([

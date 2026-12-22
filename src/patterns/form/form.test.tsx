@@ -62,26 +62,33 @@ describe("Form", () => {
 });
 
 describe("FormSection / FormRow", () => {
-  it("renders a titled section with a hairline between sections", () => {
+  it("is a named group: the name in a 13px gray column at the left, a hairline between groups", () => {
     render(
       <Form>
         <FormSection title="Customer" data-testid="s1">
-          <FormRow columns={2} data-testid="row">
+          <FormRow columns={4} data-testid="row">
             <Field label="Customer">
               <Input />
             </Field>
-            <Field label="PO number">
+            <Field label="Customer PO">
               <Input />
             </Field>
           </FormRow>
         </FormSection>
-        <FormSection title="Material" data-testid="s2" />
+        <FormSection title="Shipping" data-testid="s2" />
       </Form>,
     );
-    expect(screen.getByRole("heading", { level: 2, name: "Customer" })).toHaveClass("text-sm", "font-semibold");
-    expect(screen.getByTestId("s2")).toHaveClass("border-t", "border-line", "pt-6", "first:border-t-0");
-    expect(screen.getByTestId("row")).toHaveClass("grid", "gap-4", "sm:grid-cols-2");
-    expect(screen.getByTestId("row")).toHaveAttribute("data-columns", "2");
+    expect(screen.getByRole("heading", { level: 2, name: "Customer" })).toHaveClass("text-label", "font-semibold", "text-fg-3");
+    expect(screen.getByRole("region", { name: "Customer" })).toHaveClass("sm:grid-cols-[8.5rem_minmax(0,1fr)]");
+    expect(screen.getByTestId("s2")).toHaveClass("border-t", "border-line", "pt-5", "first:border-t-0");
+    expect(screen.getByTestId("row")).toHaveClass("grid", "gap-4", "sm:grid-cols-2", "lg:grid-cols-4");
+    expect(screen.getByTestId("row")).toHaveAttribute("data-columns", "4");
+  });
+
+  it("without a title the fields take the whole width", () => {
+    render(<FormSection data-testid="s">x</FormSection>);
+    expect(screen.getByTestId("s")).not.toHaveClass("sm:grid-cols-[8.5rem_minmax(0,1fr)]");
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 
   it("FormRow defaults to one column and supports three", () => {
@@ -93,28 +100,46 @@ describe("FormSection / FormRow", () => {
 });
 
 describe("FormActions", () => {
-  it("renders Cancel then the primary, right-aligned, with extra on the left", async () => {
+  it("renders Cancel (white, outlined) then the primary, at the right, with extra on the left", async () => {
     const user = userEvent.setup();
     const onCancel = vi.fn();
-    render(<FormActions submitLabel="Create order" onCancel={onCancel} extra={<span>Draft saved</span>} data-testid="actions" />);
+    render(<FormActions submitLabel="Create order" onCancel={onCancel} extra={<span>Order total $8,120.00</span>} data-testid="actions" />);
     const buttons = screen.getAllByRole("button");
     expect(buttons.map((b) => b.textContent)).toEqual(["Cancel", "Create order"]);
-    expect(buttons[0]).toHaveClass("bg-surface-3");
+    expect(buttons[0]).toHaveClass("bg-surface-card", "border-line-strong");
     expect(buttons[1]).toHaveClass("bg-accent");
     expect(buttons[1]).toHaveAttribute("type", "submit");
     expect(screen.getByTestId("actions")).toHaveClass("justify-end");
-    expect(screen.getByText("Draft saved").parentElement).toHaveClass("mr-auto");
+    expect(screen.getByText("Order total $8,120.00").parentElement).toHaveClass("mr-auto");
     await user.click(buttons[0]!);
     expect(onCancel).toHaveBeenCalled();
   });
 
-  it("destructive uses the danger button; sticky pins the bar; disabled disables the primary", () => {
-    render(<FormActions submitLabel="Delete order" destructive sticky disabled data-testid="actions" />);
+  it("lists what is still needed beside a primary that waits for it", () => {
+    render(<FormActions submitLabel="Create order" stillNeeded={["Customer", "Ship by"]} />);
+    const line = screen.getByText(/Still needed:/);
+    expect(line).toHaveTextContent("Still needed: Customer · Ship by");
+    expect(line).toHaveClass("text-xs", "font-medium", "text-danger");
+    expect(screen.getByRole("button", { name: "Create order" })).toBeDisabled();
+  });
+
+  it("sticky floats the buttons in a white card at the bottom", () => {
+    render(<FormActions submitLabel="Create order" sticky data-testid="actions" />);
+    expect(screen.getByTestId("actions")).toHaveClass("sticky", "bottom-4", "rounded-lg", "border-line", "bg-surface-card", "shadow-ls-2");
+    expect(screen.getByTestId("actions")).toHaveAttribute("data-sticky");
+  });
+
+  it("destructive uses the red button; disabled disables the primary", () => {
+    render(<FormActions submitLabel="Delete order" destructive disabled />);
     const primary = screen.getByRole("button", { name: "Delete order" });
     expect(primary).toHaveClass("bg-danger");
     expect(primary).toBeDisabled();
-    expect(screen.getByTestId("actions")).toHaveClass("sticky", "bottom-0", "bg-surface-2", "border-t", "-mx-6", "px-6", "py-4");
-    expect(screen.getByTestId("actions")).toHaveAttribute("data-sticky");
+  });
+
+  it("floor size gives 56px buttons (the floor button height)", () => {
+    render(<FormActions submitLabel="Done" onCancel={() => {}} size="floor" />);
+    expect(screen.getByRole("button", { name: "Done" })).toHaveClass("h-control-floor-lg", "text-base");
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass("h-control-floor-lg");
   });
 
   it("className wins and refs forward", () => {

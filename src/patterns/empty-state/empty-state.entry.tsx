@@ -1,4 +1,4 @@
-import { Boxes, Plus, Scissors, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
 import { Button } from "../../primitives/button/button";
@@ -6,67 +6,69 @@ import { EmptyState, ErrorState } from "./empty-state";
 
 const meta = MANIFEST.find((m) => m.id === "empty-state")!;
 
-const panel = "w-full rounded-lg border border-line bg-surface";
+const card = "w-full rounded-lg border border-line bg-surface-card shadow-ls-1";
 
 export const emptyStateEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "Page (md)",
+      title: "A list with nothing in it: plain gray words",
       wide: true,
       render: () => (
-        <div className={panel}>
-          <EmptyState icon={<Boxes />} title="No coils in inventory" action={<Button leadingIcon={<Plus />}>Receive coil</Button>} />
+        <div className={card}>
+          <EmptyState title="No open orders" hint="Orders you take show up here." action={<Button variant="outline" leadingIcon={<Plus />}>New order</Button>} />
         </div>
       ),
-      code: `<EmptyState icon={<Boxes />} title="No coils in inventory" action={<Button leadingIcon={<Plus />}>Receive coil</Button>} />`,
+      code: `<EmptyState title="No open orders" hint="Orders you take show up here." action={<Button variant="outline">New order</Button>} />`,
     },
     {
-      title: "Inside a panel or table body (sm)",
+      title: "A section with nothing in it: one gray line",
       render: () => (
-        <div className="grid w-full gap-4 md:grid-cols-2">
-          <div className={panel}>
-            <EmptyState size="sm" icon={<Search />} title="No orders match these filters" action={<Button variant="secondary">Clear filters</Button>} />
-          </div>
-          <div className={panel}>
-            <EmptyState size="sm" icon={<Scissors />} title="Nothing scheduled on Slitter 2" />
-          </div>
+        <div className={`${card} p-6`}>
+          <h2 className="mb-2 font-display text-base font-semibold text-fg">Attachments</h2>
+          <EmptyState size="inline" title="No attachments" />
         </div>
       ),
-      code: `<EmptyState size="sm" icon={<Search />} title="No orders match these filters" action={<Button variant="secondary">Clear filters</Button>} />`,
+      code: `<EmptyState size="inline" title="No attachments" />`,
     },
     {
-      title: "ErrorState with retry",
+      title: "A table body (sm)",
+      render: () => (
+        <div className={card}>
+          <EmptyState size="sm" title="No coils match these filters" action={<Button variant="outline" size="sm">Clear filters</Button>} />
+        </div>
+      ),
+      code: `<EmptyState size="sm" title="No coils match these filters" action={…} />`,
+    },
+    {
+      title: "A list that could not load: red words and Try again",
       wide: true,
       render: () => (
-        <div className={panel}>
-          <ErrorState title="Could not load the schedule" error={new Error("Request timed out after 30 s")} onRetry={() => {}} />
+        <div className={card}>
+          <ErrorState title="This list could not load" onRetry={() => {}} />
         </div>
       ),
-      code: `<ErrorState title="Could not load the schedule" error={error} onRetry={refetch} />`,
+      code: `<ErrorState title="This list could not load" error={error} onRetry={refetch} />   {/* error is not shown: log it */}`,
     },
     {
-      title: "ErrorState defaults (sm)",
+      title: "A section that could not load: one red line",
       render: () => (
-        <div className="grid w-full gap-4 md:grid-cols-2">
-          <div className={panel}>
-            <ErrorState size="sm" onRetry={() => {}} />
-          </div>
-          <div className={panel}>
-            <ErrorState size="sm" title="Pattern could not be generated" />
-          </div>
+        <div className={`${card} p-6`}>
+          <h2 className="mb-2 font-display text-base font-semibold text-fg">History</h2>
+          <ErrorState size="inline" title="Could not load the history" onRetry={() => {}} />
         </div>
       ),
-      code: `<ErrorState size="sm" onRetry={refetch} />`,
+      code: `<ErrorState size="inline" title="Could not load the history" onRetry={refetch} />`,
     },
   ],
   props: [
-    { name: "icon", type: "ReactNode", description: "One lucide icon, shown in a soft square." },
-    { name: "title", type: "ReactNode", description: "Names what is missing. There is no description slot." },
-    { name: "action", type: "ReactNode", description: "One Button that teaches the next step." },
-    { name: "size", type: "'sm' | 'md'", default: "'md'", description: "sm inside panels and table bodies; md for whole pages." },
-    { name: "ErrorState.title", type: "ReactNode", default: "'Something went wrong'", description: "Names the problem." },
-    { name: "ErrorState.error", type: "unknown", description: "The caught value; an Error's message renders as the one detail line." },
-    { name: "ErrorState.onRetry", type: "() => void", description: "Shows a secondary Try again button." },
+    { name: "title", type: "ReactNode", description: "What is not here, in gray words." },
+    { name: "hint", type: "ReactNode", description: "One lighter gray line under it (centered sizes only)." },
+    { name: "action", type: "ReactNode", description: "One button that teaches the next step." },
+    { name: "size", type: "'sm' | 'md' | 'inline'", default: "'md'", description: "md: a list or page body, centered. sm: a table body or panel. inline: one line inside a section." },
+    { name: "icon", type: "ReactNode", description: "Deprecated: the pick is plain words. Drawn small and gray if given." },
+    { name: "ErrorState.title", type: "ReactNode", default: "'This could not load'", description: "Red words naming what did not load." },
+    { name: "ErrorState.error", type: "unknown", description: "Accepted, not shown: the technical text means nothing to the reader." },
+    { name: "ErrorState.onRetry", type: "() => void", description: "Shows Try again (36px; 32px inline)." },
   ],
 };

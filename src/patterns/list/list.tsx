@@ -4,6 +4,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { Button } from "../../primitives/button/button";
 import { SkeletonRow } from "../../primitives/skeleton/skeleton";
 import { EmptyState } from "../empty-state/empty-state";
 
@@ -12,7 +13,7 @@ import { EmptyState } from "../empty-state/empty-state";
 /* ------------------------------------------------------------------------------------------------ */
 
 export interface ListProps extends React.HTMLAttributes<HTMLUListElement> {
-  /** Hairlines between rows. Default true. */
+  /** Thin lines between rows. Default true. */
   divided?: boolean;
   /** Shows five placeholder rows. */
   loading?: boolean;
@@ -20,7 +21,10 @@ export interface ListProps extends React.HTMLAttributes<HTMLUListElement> {
   empty?: React.ReactNode;
 }
 
-/** Compact rows: recents, results, related records. Never a card. */
+/**
+ * A list without columns (Dec 20 pick): thin lines between the rows and no box around them — documents,
+ * notes, related records, what needs attention. Rows sit flush with the card they are in.
+ */
 export const List = React.forwardRef<HTMLUListElement, ListProps>(
   ({ className, divided = true, loading = false, empty, children, ...props }, ref) => {
     const count = React.Children.toArray(children).filter(Boolean).length;
@@ -41,7 +45,7 @@ export const List = React.forwardRef<HTMLUListElement, ListProps>(
         {loading ? (
           Array.from({ length: 5 }, (_, i) => (
             <li key={i} aria-hidden="true">
-              <SkeletonRow cells={3} className="border-b-0" />
+              <SkeletonRow cells={3} className="border-b-0 px-0" />
             </li>
           ))
         ) : isEmpty ? (
@@ -60,41 +64,60 @@ List.displayName = "List";
 /* ------------------------------------------------------------------------------------------------ */
 
 export interface ListRowProps extends Omit<React.HTMLAttributes<HTMLElement>, "title" | "onClick"> {
-  /** Avatar, icon or checkbox. */
+  /** A 16px icon (drawn gray), an avatar or a checkbox. */
   leading?: React.ReactNode;
   title: React.ReactNode;
-  /** Secondary text: beside the title on wide screens, under it on narrow. */
+  /** The 12px gray line: under the title (`stacked`, default) or beside it (`inline`). */
   meta?: React.ReactNode;
-  /** Badge, time or ActionMenu. */
+  /** A time, a count, a small button or an ActionMenu. */
   trailing?: React.ReactNode;
-  /** Renders the row as a link. */
+  /** The whole row opens this: it becomes a link with an arrow at the right. */
   href?: string;
+  /** Only the title is a link (a document to open): orange words, the row itself stays still. */
+  titleHref?: string;
   /** Renders the row as a button. */
   onClick?: React.MouseEventHandler<HTMLElement>;
   selected?: boolean;
+  /** Where `meta` goes. Default `stacked`: under the title. */
+  layout?: "stacked" | "inline";
   /** Render the child element (a router `Link`) as the row surface, keeping the slots. */
   asChild?: boolean;
   /** Classes for the `<li>` wrapper. */
   itemClassName?: string;
 }
 
-const rowBase = "flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left text-sm text-fg transition-colors duration-150";
+const rowBase = "flex w-full items-center gap-3 py-2 text-left text-sm text-fg transition-colors duration-150";
+/** A row that opens something: a light beige band under the pointer, drawn 8px past the text on each side. */
 const rowInteractive =
-  "cursor-pointer outline-none hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus";
+  "-mx-2 w-[calc(100%+1rem)] cursor-pointer rounded-md px-2 outline-none hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus";
 
 export const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
-  ({ className, itemClassName, leading, title, meta, trailing, href, onClick, selected = false, asChild = false, children, ...props }, ref) => {
+  (
+    { className, itemClassName, leading, title, meta, trailing, href, titleHref, onClick, selected = false, layout = "stacked", asChild = false, children, ...props },
+    ref,
+  ) => {
     const interactive = asChild || !!href || !!onClick;
     const showChevron = !!href && trailing == null && !asChild;
 
+    const titleNode = titleHref ? (
+      <a
+        href={titleHref}
+        className="rounded-sm text-link outline-none hover:text-link-hover hover:underline focus-visible:ring-2 focus-visible:ring-focus"
+      >
+        {title}
+      </a>
+    ) : (
+      title
+    );
+
     const content = (
       <>
-        {leading != null ? <span className="flex shrink-0 items-center [&_svg]:size-4 [&_svg]:text-fg-2">{leading}</span> : null}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
-          <span className="min-w-0 truncate font-medium">{title}</span>
-          {meta != null ? <span className="min-w-0 truncate text-xs text-fg-2">{meta}</span> : null}
+        {leading != null ? <span className="flex shrink-0 items-center [&_svg]:size-4 [&_svg]:text-fg-3">{leading}</span> : null}
+        <span className={cn("flex min-w-0 flex-1", layout === "inline" ? "flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2" : "flex-col")}>
+          <span className="min-w-0 truncate font-medium">{titleNode}</span>
+          {meta != null ? <span className="min-w-0 truncate text-xs text-fg-3">{meta}</span> : null}
         </span>
-        {trailing != null ? <span className="flex shrink-0 items-center gap-2 text-xs text-fg-2">{trailing}</span> : null}
+        {trailing != null ? <span className="flex shrink-0 items-center gap-2 text-xs text-fg-3">{trailing}</span> : null}
         {showChevron ? <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-fg-3" /> : null}
       </>
     );
@@ -135,3 +158,42 @@ export const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
   },
 );
 ListRow.displayName = "ListRow";
+
+/* ------------------------------------------------------------------------------------------------ */
+/* RowCount — the gray line under a list                                                             */
+/* ------------------------------------------------------------------------------------------------ */
+
+export interface RowCountProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Rows on screen. */
+  shown: number;
+  /** Rows in all (that match). */
+  total: number;
+  /** What a row is. Default "row"; "rows" past one. */
+  noun?: string;
+  /** Adds a small white "Load more" button while `shown < total`. */
+  onLoadMore?: () => void;
+  /** The next rows are on their way: the button spins. */
+  loading?: boolean;
+  /** `floor`: a 48px button. */
+  size?: "desk" | "floor";
+}
+
+/**
+ * The gray line under every shared list (settled by use): "12 of 40 rows" in 12px gray at the left and,
+ * when there are more, a small white "Load more" at the right. DataTable draws it for you.
+ */
+export const RowCount = React.forwardRef<HTMLDivElement, RowCountProps>(
+  ({ shown, total, noun = "row", onLoadMore, loading = false, size = "desk", className, ...props }, ref) => (
+    <div ref={ref} data-row-count="" className={cn("flex min-h-8 items-center justify-between gap-3", className)} {...props}>
+      <span className="text-xs tabular-nums text-fg-3">
+        {shown.toLocaleString("en-US")} of {total.toLocaleString("en-US")} {total === 1 ? noun : `${noun}s`}
+      </span>
+      {onLoadMore && shown < total ? (
+        <Button variant="outline" size={size === "floor" ? "floor" : "sm"} onClick={onLoadMore} loading={loading} loadingText="Loading…">
+          Load more
+        </Button>
+      ) : null}
+    </div>
+  ),
+);
+RowCount.displayName = "RowCount";

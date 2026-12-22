@@ -1,88 +1,67 @@
-"use client";
-
-import { useState } from "react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
-import { Field } from "../field/field";
 import { Checkbox } from "./checkbox";
 
 const meta = MANIFEST.find((m) => m.id === "checkbox")!;
-
-const coils = ["C-10421", "C-10422", "C-10423"];
-
-function RowSelection() {
-  const [picked, setPicked] = useState<string[]>(["C-10422"]);
-  const all = picked.length === coils.length;
-  const some = picked.length > 0 && !all;
-  return (
-    <div className="flex w-64 flex-col gap-2">
-      <Checkbox
-        label="All coils"
-        checked={all}
-        indeterminate={some}
-        onCheckedChange={(c) => setPicked(c ? coils : [])}
-      />
-      <div className="ml-6 flex flex-col gap-2">
-        {coils.map((c) => (
-          <Checkbox
-            key={c}
-            label={c}
-            checked={picked.includes(c)}
-            onCheckedChange={(on) => setPicked((p) => (on ? [...p, c] : p.filter((x) => x !== c)))}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export const checkboxEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "States",
+      title: "Ticked is solid black",
       render: () => (
-        <div className="flex flex-wrap items-center gap-6">
-          <Checkbox label="Unchecked" />
-          <Checkbox label="Checked" defaultChecked />
-          <Checkbox label="Indeterminate" indeterminate />
-          <Checkbox label="Disabled" disabled />
-          <Checkbox label="Disabled checked" disabled defaultChecked />
-          <Checkbox label="Invalid" aria-invalid />
+        <div className="flex flex-col gap-3">
+          <Checkbox label="Pulled" defaultChecked />
+          <Checkbox label="Weighed" />
+          <Checkbox label="Some lines picked" indeterminate />
+          <Checkbox label="Invoiced" disabled />
         </div>
       ),
-      code: `<Checkbox label="Include scrap" />\n<Checkbox label="All coils" checked={all} indeterminate={some} onCheckedChange={…} />`,
+      code: `<Checkbox label="Pulled" defaultChecked />\n<Checkbox label="Some lines picked" indeterminate />`,
     },
     {
-      title: "Sizes",
+      title: "On/off setting with a Save after it",
       render: () => (
-        <div className="flex items-center gap-6">
-          <Checkbox size="sm" label="Small" defaultChecked />
-          <Checkbox size="md" label="Medium" defaultChecked />
+        <div className="flex w-96 flex-col gap-4">
+          <Checkbox
+            label="Include reserved coils"
+            hint="Coils held for a customer can go into this plan."
+            defaultChecked
+          />
+          <Checkbox label="Allow mixed heats in one bundle" hint="Packaging warns before it combines two heats." />
         </div>
       ),
-      code: `<Checkbox size="sm" label="Small" />`,
+      code: `<Checkbox\n  label="Include reserved coils"\n  hint="Coils held for a customer can go into this plan."\n/>`,
     },
     {
-      title: "Without a label (row selection)",
-      render: () => <Checkbox aria-label="Select row" />,
-      code: `<Checkbox aria-label="Select row" checked={row.getIsSelected()} onCheckedChange={row.toggleSelected} />`,
-    },
-    { title: "Select-all with indeterminate", render: () => <RowSelection /> },
-    {
-      title: "In a Field",
+      title: "Tick boxes in place of toggle chips",
       render: () => (
-        <Field label="Terms" error="You must accept the cut tolerance">
-          <Checkbox label="Accept ±0.005 in width tolerance" />
-        </Field>
+        <fieldset className="w-96">
+          <legend className="mb-2 text-sm font-medium text-fg">Show these lines</legend>
+          <div className="grid grid-cols-3 gap-x-4 gap-y-2">
+            {["SL-62", "SL-48", "CTL-72", "Leveler", "Shear", "Packaging"].map((l, i) => (
+              <Checkbox key={l} label={l} defaultChecked={i < 3} />
+            ))}
+          </div>
+        </fieldset>
       ),
-      code: `<Field label="Terms" error={error}>\n  <Checkbox label="Accept ±0.005 in width tolerance" />\n</Field>`,
+      code: `<div className="grid grid-cols-3 gap-x-4 gap-y-2">\n  {lines.map((l) => <Checkbox key={l.id} label={l.name} … />)}\n</div>`,
+    },
+    {
+      title: "Floor screens (32px)",
+      render: () => (
+        <div className="flex flex-col gap-3">
+          <Checkbox size="floor" label="Edge trim pulled" defaultChecked />
+          <Checkbox size="floor" label="Tag printed" />
+        </div>
+      ),
+      code: `<Checkbox size="floor" label="Edge trim pulled" />`,
     },
   ],
   props: [
-    { name: "label", type: "ReactNode", description: "Clickable label. An id is generated so it toggles the box." },
-    { name: "indeterminate", type: "boolean", description: "Shows a dash; overrides `checked` while true." },
-    { name: "size", type: "'sm' | 'md'", default: "'md'", description: "14px or 16px box." },
-    { name: "checked / onCheckedChange", type: "boolean / (c: boolean | 'indeterminate') => void", description: "Controlled state (Radix)." },
+    { name: "label", type: "ReactNode", description: "Clicking it toggles the box." },
+    { name: "hint", type: "ReactNode", description: "Gray 12px line under the label: the on/off setting look." },
+    { name: "size", type: "'md' | 'floor' | 'sm'", default: "'md' (floor inside a floor Field)", description: "16px / 32px. `sm` is deprecated and renders as `md`." },
+    { name: "indeterminate", type: "boolean", description: "A dash instead of the tick (some rows chosen)." },
   ],
 };

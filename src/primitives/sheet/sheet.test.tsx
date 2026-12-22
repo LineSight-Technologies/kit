@@ -92,7 +92,8 @@ describe("Sheet", () => {
     expect(ref.current).not.toHaveClass("sm:w-[520px]");
     expect(screen.getByTestId("h")).toHaveClass("border-b", "px-6", "py-4");
     expect(screen.getByTestId("b")).toHaveClass("flex-1", "overflow-y-auto");
-    expect(screen.getByTestId("f")).toHaveClass("border-t", "bg-surface-2");
+    expect(screen.getByTestId("f")).toHaveClass("border-t", "sm:justify-end");
+    expect(screen.getByTestId("f")).not.toHaveClass("bg-surface-2");
     expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
   });
 });

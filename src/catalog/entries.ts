@@ -5,6 +5,11 @@ import { entries as a2 } from "./entries.batch-a2";
 import { entries as b } from "./entries.batch-b";
 import { entries as c } from "./entries.batch-c";
 import { entries as d } from "./entries.batch-d";
+import { entries as ef } from "./entries.erp-foundations";
+import { entries as ea } from "./entries.erp-actions";
+import { entries as efi } from "./entries.erp-fields";
+import { entries as es } from "./entries.erp-status";
+import { entries as ep } from "./entries.erp-page";
 
 /** Explicit list (no import.meta.glob — Carbon is Next, not Vite). Catalog sorts by manifest order. */
-export const ENTRIES: KitEntry[] = [...foundations, ...a1, ...a2, ...b, ...c, ...d];
+export const ENTRIES: KitEntry[] = [...foundations, ...a1, ...a2, ...b, ...c, ...d, ...ef, ...ea, ...efi, ...es, ...ep];

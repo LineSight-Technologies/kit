@@ -1,37 +1,71 @@
-import { SlidersHorizontal } from "lucide-react";
+import { AlertTriangle, Bell, Columns3 } from "lucide-react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
 import { Button } from "../button/button";
+import { Checkbox } from "../checkbox/checkbox";
+import { IconButton } from "../icon-button/icon-button";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./popover";
 
 const meta = MANIFEST.find((m) => m.id === "popover")!;
 
-function GaugeFilter() {
+function Warnings() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" leadingIcon={<SlidersHorizontal />}>
-          Gauge
+        <Button variant="outline" size="sm" leadingIcon={<AlertTriangle />}>
+          2 warnings
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start">
-        <div className="flex flex-col gap-3">
-          <div className="text-sm font-medium text-fg">Gauge range</div>
-          <div className="grid grid-cols-2 gap-2">
-            <input aria-label="Min gauge" defaultValue="0.0180" className="h-control-sm rounded-md border border-line bg-surface px-2.5 text-sm tabular-nums text-fg outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface" />
-            <input aria-label="Max gauge" defaultValue="0.0598" className="h-control-sm rounded-md border border-line bg-surface px-2.5 text-sm tabular-nums text-fg outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface" />
-          </div>
-          <div className="flex justify-end gap-2">
-            <PopoverClose asChild>
-              <Button variant="ghost" size="sm">
-                Clear
-              </Button>
-            </PopoverClose>
-            <PopoverClose asChild>
-              <Button size="sm">Apply</Button>
-            </PopoverClose>
-          </div>
+      <PopoverContent align="start" className="w-80">
+        <ul className="flex flex-col gap-2">
+          <li>Coil M410074 is 200 lbs short of SO 10234.</li>
+          <li>SL-62 needs a knife change before WO-07006.</li>
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function Columns() {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm" leadingIcon={<Columns3 />}>
+          Columns
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-60">
+        <div className="flex flex-col gap-2.5">
+          <Checkbox label="Customer" defaultChecked />
+          <Checkbox label="Ship by" defaultChecked />
+          <Checkbox label="Weight" />
         </div>
+        <div className="mt-3 flex justify-end">
+          <PopoverClose asChild>
+            <Button size="sm" variant="outline">
+              Done
+            </Button>
+          </PopoverClose>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function Notices() {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <IconButton label="Notices" variant="outline" size="md" tooltip={false}>
+          <Bell />
+        </IconButton>
+      </PopoverTrigger>
+      <PopoverContent variant="list" align="end" className="w-80">
+        {["PO 4 arrived at the dock", "INV-3 is 10 days past due", "WO-07006 finished on SL-62"].map((n) => (
+          <button key={n} type="button" className="block w-full rounded-md px-2.5 py-2 text-left hover:bg-surface-2">
+            {n}
+          </button>
+        ))}
       </PopoverContent>
     </Popover>
   );
@@ -41,57 +75,29 @@ export const popoverEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "Default",
-      render: () => (
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline">Open popover</Button>
-          </PopoverTrigger>
-          <PopoverContent>Anchored to the trigger, 6px offset, w-72 by default.</PopoverContent>
-        </Popover>
-      ),
-      code: `<Popover>\n  <PopoverTrigger asChild><Button variant="outline">Open</Button></PopoverTrigger>\n  <PopoverContent>…</PopoverContent>\n</Popover>`,
-    },
-    {
-      title: "Sides and alignment",
+      title: "Compact: white card, 12px padding, 13px words",
       render: () => (
         <div className="flex flex-wrap gap-2">
-          {(["top", "right", "bottom", "left"] as const).map((side) => (
-            <Popover key={side}>
-              <PopoverTrigger asChild>
-                <Button variant="secondary" size="sm">
-                  {side}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent side={side} className="w-48">
-                Opens {side}.
-              </PopoverContent>
-            </Popover>
-          ))}
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="secondary" size="sm">
-                align start
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-48">
-              Aligned to the start edge.
-            </PopoverContent>
-          </Popover>
+          <Warnings />
+          <Columns />
         </div>
       ),
-      code: `<PopoverContent side="top" align="start">…</PopoverContent>`,
+      code: `<Popover>
+  <PopoverTrigger asChild><Button variant="outline" size="sm">2 warnings</Button></PopoverTrigger>
+  <PopoverContent align="start" className="w-80">…</PopoverContent>
+</Popover>`,
     },
     {
-      title: "Filter popover",
-      render: () => <GaugeFilter />,
-      code: `<PopoverContent align="start">\n  {/* small form */}\n  <PopoverClose asChild><Button size="sm">Apply</Button></PopoverClose>\n</PopoverContent>`,
+      title: "A list to pick from",
+      render: () => <Notices />,
+      code: `<PopoverContent variant="list" className="w-80">…rows…</PopoverContent>`,
     },
   ],
   props: [
+    { name: "variant", type: "'compact' | 'list'", default: "'compact'", description: "compact: 12px padding, 13px words. list: 4px inset, rows edge to edge." },
     { name: "side", type: "'top' | 'right' | 'bottom' | 'left'", default: "'bottom'", description: "Which side of the trigger the panel opens on." },
     { name: "align", type: "'start' | 'center' | 'end'", default: "'center'", description: "Alignment along the trigger." },
-    { name: "sideOffset", type: "number", default: "6", description: "Gap from the trigger in px." },
+    { name: "className", type: "string", description: "Width: w-60 to w-80 (288px by default)." },
     { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Controlled mode. Omit for uncontrolled (`defaultOpen`)." },
   ],
 };

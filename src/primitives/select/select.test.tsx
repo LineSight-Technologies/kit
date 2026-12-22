@@ -23,13 +23,15 @@ describe("Select", () => {
       </Select>,
     );
     const trigger = screen.getByRole("combobox", { name: "Product type" });
-    expect(trigger).toHaveClass("h-control", "rounded-md", "border-line");
+    expect(trigger).toHaveClass("h-control", "rounded-md", "border-line-strong", "bg-surface-card");
     expect(trigger).toHaveTextContent("Pick one");
   });
 
   it.each([
     ["sm", "h-control-sm"],
-    ["lg", "h-control-lg"],
+    ["lg", "h-control"],
+    ["floor", "h-control-floor"],
+    ["floor-lg", "h-control-floor-lg"],
   ] as const)("size %s", (size, cls) => {
     render(<SimpleSelect size={size} options={options} aria-label="s" />);
     expect(screen.getByRole("combobox", { name: "s" })).toHaveClass(cls);
@@ -75,5 +77,22 @@ describe("Select", () => {
     const trigger = screen.getByRole("combobox", { name: /Product type/ });
     expect(trigger).toHaveAttribute("aria-invalid", "true");
     expect(trigger).toHaveAttribute("aria-describedby", screen.getByRole("alert").id);
+  });
+  it("the chosen line has a check at the left and the soft chosen fill", async () => {
+    const user = userEvent.setup();
+    render(<SimpleSelect options={options} value="cr" aria-label="s" />);
+    screen.getByRole("combobox", { name: "s" }).focus();
+    await user.keyboard("{Enter}");
+    const chosen = await screen.findByRole("option", { name: "Cold rolled" });
+    expect(chosen).toHaveClass("pl-8", "data-[state=checked]:bg-accent-soft");
+    expect(chosen).toHaveAttribute("data-state", "checked");
+  });
+
+  it("a floor dropdown opens floor-sized lines", async () => {
+    const user = userEvent.setup();
+    render(<SimpleSelect size="floor" options={options} aria-label="s" />);
+    screen.getByRole("combobox", { name: "s" }).focus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("listbox")).toHaveClass("[&_[role=option]]:text-base");
   });
 });

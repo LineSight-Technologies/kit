@@ -3,11 +3,14 @@
 import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Kbd } from "../kbd/kbd";
 import { Spinner } from "../spinner/spinner";
-import { overlayClass } from "../dialog/dialog";
+
+/** Dec 20 pick: the search window opens near the top over a lightly dimmed page (not the pop-up blur). */
+export const commandOverlayClass =
+  "fixed inset-0 bg-ember-deep/25 backdrop-blur-[2px] data-[state=open]:animate-ls-fade-in data-[state=closed]:animate-ls-fade-out";
 
 // ---------------------------------------------------------------------------
 // Raw cmdk wrappers, styled with tokens — compose these for custom palettes.
@@ -18,7 +21,7 @@ export type CommandProps = React.ComponentPropsWithoutRef<typeof CommandPrimitiv
 const Command = React.forwardRef<React.ElementRef<typeof CommandPrimitive>, CommandProps>(({ className, ...props }, ref) => (
   <CommandPrimitive
     ref={ref}
-    className={cn("flex h-full w-full flex-col overflow-hidden bg-surface text-sm text-fg", className)}
+    className={cn("flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-surface text-sm text-fg", className)}
     {...props}
   />
 ));
@@ -28,12 +31,12 @@ export type CommandInputProps = React.ComponentPropsWithoutRef<typeof CommandPri
 
 const CommandInput = React.forwardRef<React.ElementRef<typeof CommandPrimitive.Input>, CommandInputProps>(
   ({ className, ...props }, ref) => (
-    <div className="flex items-center gap-2 border-b border-line px-3" cmdk-input-wrapper="">
+    <div className="flex items-center gap-2 border-b border-line px-4" cmdk-input-wrapper="">
       <Search className="size-4 shrink-0 text-fg-3" aria-hidden="true" />
       <CommandPrimitive.Input
         ref={ref}
         className={cn(
-          "h-12 w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-3 disabled:pointer-events-none disabled:opacity-50",
+          "h-14 w-full bg-transparent text-base text-fg outline-none placeholder:text-fg-3 disabled:pointer-events-none disabled:opacity-50",
           className,
         )}
         {...props}
@@ -49,7 +52,7 @@ const CommandList = React.forwardRef<React.ElementRef<typeof CommandPrimitive.Li
   ({ className, ...props }, ref) => (
     <CommandPrimitive.List
       ref={ref}
-      className={cn("max-h-[min(60vh,420px)] overflow-y-auto overflow-x-hidden p-1.5", className)}
+      className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-1.5 sm:max-h-[min(60vh,420px)]", className)}
       {...props}
     />
   ),
@@ -98,7 +101,7 @@ const CommandItem = React.forwardRef<React.ElementRef<typeof CommandPrimitive.It
       ref={ref}
       className={cn(
         "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-fg outline-none transition-colors duration-150 " +
-          "data-[selected=true]:bg-surface-3 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-2",
+          "data-[selected=true]:bg-surface-2 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-3",
         className,
       )}
       {...props}
@@ -205,19 +208,26 @@ function CommandMenu({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className={cn(overlayClass, "z-dialog")} />
-        <div className="fixed inset-0 z-dialog flex items-start justify-center px-4 pt-[15vh]">
+        <DialogPrimitive.Overlay className={cn(commandOverlayClass, "z-dialog")} />
+        {/* A window near the top from `sm` up; the whole screen on a phone. */}
+        <div className="fixed inset-0 z-dialog flex items-start justify-center sm:px-4 sm:pt-[9vh]">
           <DialogPrimitive.Content
             aria-describedby={undefined}
             className={cn(
-              "w-full max-w-xl overflow-hidden rounded-xl border border-line bg-surface shadow-ls-3 outline-none " +
+              "relative flex h-full w-full flex-col overflow-hidden bg-surface outline-none sm:h-auto sm:max-h-[70vh] sm:max-w-[720px] sm:rounded-lg sm:border sm:border-line sm:shadow-ls-3 " +
                 "data-[state=open]:animate-ls-scale-in data-[state=closed]:animate-ls-scale-out",
               className,
             )}
           >
             <DialogPrimitive.Title className="sr-only">Command menu</DialogPrimitive.Title>
+            <DialogPrimitive.Close
+              aria-label="Close"
+              className="absolute right-3 top-3 z-sticky inline-flex size-8 items-center justify-center rounded-md text-fg-3 outline-none transition-colors duration-150 hover:bg-surface-2 hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </DialogPrimitive.Close>
             <Command loop shouldFilter={shouldFilter} label="Command menu">
-              <CommandInput value={query} onValueChange={handleQuery} placeholder={placeholder} autoFocus />
+              <CommandInput value={query} onValueChange={handleQuery} placeholder={placeholder} autoFocus className="pr-10" />
               {loading ? (
                 <div className="flex items-center gap-2 border-b border-line px-3 py-2 text-xs text-fg-3">
                   <Spinner size="sm" label="Searching" />

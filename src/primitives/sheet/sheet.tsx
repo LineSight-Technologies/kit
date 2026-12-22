@@ -5,9 +5,12 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { Button } from "../button/button";
-import { overlayClass } from "../dialog/dialog";
+import { escapeHandledInside, overlayClass } from "../dialog/dialog";
 
+/**
+ * Use Sheet for temporary scheduling panels. Lincoln lives in ChatColumn. A record number
+ * opens a pop-up (`RecordDialog`) instead, and create / edit forms open as ordinary pop-ups (`Dialog`).
+ */
 const Sheet = DialogPrimitive.Root;
 const SheetTrigger = DialogPrimitive.Trigger;
 const SheetClose = DialogPrimitive.Close;
@@ -31,7 +34,7 @@ export const sheetContentVariants = cva(
           "inset-y-0 right-0 h-full w-full max-w-full border-l border-line data-[state=open]:animate-ls-slide-in-right data-[state=closed]:animate-ls-slide-out-right",
         left: "inset-y-0 left-0 h-full w-full max-w-full border-r border-line data-[state=open]:animate-ls-slide-in-left data-[state=closed]:animate-ls-slide-out-left",
         bottom:
-          "inset-x-0 bottom-0 max-h-[85vh] w-full rounded-t-xl border-t border-line data-[state=open]:animate-ls-slide-in-up data-[state=closed]:animate-ls-fade-out",
+          "inset-x-0 bottom-0 max-h-[85vh] w-full rounded-t-lg border-t border-line data-[state=open]:animate-ls-slide-in-up data-[state=closed]:animate-ls-fade-out",
       },
       size: {
         sm: "",
@@ -55,7 +58,7 @@ export interface SheetContentProps
     VariantProps<typeof sheetContentVariants> {}
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, SheetContentProps>(
-  ({ className, side, size, children, ...props }, ref) => (
+  ({ className, side, size, children, onEscapeKeyDown, ...props }, ref) => (
     <SheetPortal>
       <SheetOverlay />
       <DialogPrimitive.Content
@@ -63,6 +66,10 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Co
         aria-describedby={undefined}
         data-side={side ?? "right"}
         className={cn(sheetContentVariants({ side, size }), className)}
+        onEscapeKeyDown={(e) => {
+          onEscapeKeyDown?.(e);
+          if (!e.defaultPrevented && escapeHandledInside(e)) e.preventDefault();
+        }}
         {...props}
       >
         {children}
@@ -76,7 +83,11 @@ export type SheetTitleProps = React.ComponentPropsWithoutRef<typeof DialogPrimit
 
 const SheetTitle = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Title>, SheetTitleProps>(
   ({ className, ...props }, ref) => (
-    <DialogPrimitive.Title ref={ref} className={cn("truncate text-base font-semibold leading-6 text-fg", className)} {...props} />
+    <DialogPrimitive.Title
+      ref={ref}
+      className={cn("truncate font-display text-lg font-semibold leading-tight tracking-ls-tight text-fg", className)}
+      {...props}
+    />
   ),
 );
 SheetTitle.displayName = "SheetTitle";
@@ -95,10 +106,11 @@ const SheetHeader = React.forwardRef<HTMLDivElement, SheetHeaderProps>(
       {children}
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
       {hideClose ? null : (
-        <SheetClose asChild>
-          <Button variant="ghost" size="sm" aria-label="Close" className="-mr-2 w-8 shrink-0 px-0">
-            <X className="size-4" />
-          </Button>
+        <SheetClose
+          aria-label="Close"
+          className="-mr-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-fg opacity-70 outline-none transition-opacity duration-150 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        >
+          <X className="size-4" aria-hidden="true" />
         </SheetClose>
       )}
     </div>
@@ -118,7 +130,7 @@ export type SheetFooterProps = React.HTMLAttributes<HTMLDivElement>;
 const SheetFooter = React.forwardRef<HTMLDivElement, SheetFooterProps>(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex shrink-0 justify-end gap-2 border-t border-line bg-surface-2 px-6 py-4", className)}
+    className={cn("flex shrink-0 flex-col-reverse gap-2 border-t border-line px-6 py-4 sm:flex-row sm:items-center sm:justify-end", className)}
     {...props}
   />
 ));

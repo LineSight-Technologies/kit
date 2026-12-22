@@ -9,8 +9,8 @@ describe("EntityCard", () => {
   it("renders media, title, meta, badges and children in a resting card", () => {
     render(
       <EntityCard
-        media={<Avatar name="Northfield Metals" shape="square" size="lg" />}
-        title="Northfield Metals"
+        media={<Avatar name="Apex Fabrication" shape="square" size="lg" />}
+        title="Apex Fabrication"
         meta="Toll processor · Gary, IN"
         badges={<Badge tone="success">Active</Badge>}
         data-testid="card"
@@ -20,11 +20,11 @@ describe("EntityCard", () => {
     );
     const card = screen.getByTestId("card");
     expect(card.tagName).toBe("ARTICLE");
-    expect(card).toHaveClass("rounded-lg", "border-line", "bg-surface", "shadow-ls-1", "transition-shadow", "duration-150");
+    expect(card).toHaveClass("rounded-lg", "border-line", "bg-surface-card", "shadow-ls-1", "transition-shadow", "duration-150");
     expect(card).not.toHaveClass("hover:shadow-ls-2");
-    expect(screen.getByRole("heading", { level: 3, name: "Northfield Metals" })).toBeInTheDocument();
-    expect(screen.getByText("NM")).toBeInTheDocument();
-    expect(screen.getByText("Toll processor · Gary, IN")).toHaveClass("text-xs", "text-fg-2");
+    expect(screen.getByRole("heading", { level: 3, name: "Apex Fabrication" })).toHaveClass("text-base", "font-semibold");
+    expect(screen.getByText("AF")).toBeInTheDocument();
+    expect(screen.getByText("Toll processor · Gary, IN")).toHaveClass("text-sm", "text-fg-2");
     expect(screen.getByText("Active")).toBeInTheDocument();
     expect(screen.getByText("12 open orders")).toBeInTheDocument();
   });

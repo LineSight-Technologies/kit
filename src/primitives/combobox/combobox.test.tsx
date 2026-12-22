@@ -12,7 +12,8 @@ const options: ComboboxOption[] = [
 
 function Single(props: Partial<React.ComponentProps<typeof Combobox>>) {
   const [value, setValue] = useState<string | null>(null);
-  return <Combobox options={options} value={value} onChange={setValue} aria-label="Customer" {...(props as object)} />;
+  // searchAfter={0}: these three options would not show the search line otherwise (it appears past 7).
+  return <Combobox options={options} value={value} onChange={setValue} aria-label="Customer" searchAfter={0} {...(props as object)} />;
 }
 
 function Multi(props: Partial<React.ComponentProps<typeof Combobox>>) {
@@ -25,13 +26,14 @@ describe("Combobox", () => {
     render(<Combobox options={options} placeholder="Pick a customer" aria-label="Customer" />);
     const trigger = screen.getByRole("combobox", { name: "Customer" });
     expect(trigger).toHaveTextContent("Pick a customer");
-    expect(trigger).toHaveClass("h-control", "rounded-md", "border-line");
+    expect(trigger).toHaveClass("h-control", "rounded-md", "border-line-strong", "bg-surface-card");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
   it.each([
     ["sm", "h-control-sm"],
-    ["lg", "h-control-lg"],
+    ["lg", "h-control"],
+    ["floor", "h-control-floor"],
   ] as const)("size %s", (size, cls) => {
     render(<Combobox size={size} options={options} aria-label="c" />);
     expect(screen.getByRole("combobox")).toHaveClass(cls);
@@ -85,7 +87,7 @@ describe("Combobox", () => {
   it("multiple: selecting keeps the list open and toggles", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Combobox multiple options={options} value={["c1"]} onChange={onChange} aria-label="c" />);
+    render(<Combobox multiple options={options} value={["c1"]} onChange={onChange} searchAfter={0} aria-label="c" />);
     await user.click(screen.getByRole("combobox"));
     await user.click(await screen.findByRole("option", { name: /Blue Ridge/ }));
     expect(onChange).toHaveBeenCalledWith(["c1", "c2"]);
@@ -154,5 +156,74 @@ describe("Combobox", () => {
     const trigger = screen.getByRole("combobox", { name: /Customer/ });
     expect(trigger).toHaveAttribute("aria-invalid", "true");
     expect(trigger).toHaveAttribute("aria-describedby", screen.getByRole("alert").id);
+  });
+  it("under 8 choices there is no search line; Up/Down/Enter still pick", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Combobox options={options} onChange={onChange} aria-label="c" />);
+    const trigger = screen.getByRole("combobox");
+    trigger.focus();
+    await user.keyboard("{ArrowDown}");
+    await screen.findAllByRole("option");
+    expect(screen.queryByPlaceholderText("Search…")).toBeNull();
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onChange).toHaveBeenCalledWith("c2");
+  });
+
+  it("past 7 choices the search line shows, and search ignores punctuation", async () => {
+    const user = userEvent.setup();
+    const many: ComboboxOption[] = [
+      { value: "rm", label: "R.M. Creations" },
+      ...Array.from({ length: 8 }, (_, i) => ({ value: `x${i}`, label: `Customer ${i}` })),
+    ];
+    render(<Combobox options={many} aria-label="c" />);
+    await user.click(screen.getByRole("combobox"));
+    await user.type(await screen.findByPlaceholderText("Search…"), "rm");
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
+    expect(screen.getByRole("option")).toHaveTextContent("R.M. Creations");
+  });
+
+  it("a gray second line, group headings, and a check at the left", async () => {
+    const user = userEvent.setup();
+    render(
+      <Combobox
+        aria-label="Ship to"
+        value="a"
+        options={[
+          { value: "a", label: "Main plant", hint: "1200 Industrial Dr, Tulsa, OK", group: "Apex Fabrication" },
+          { value: "b", label: "Yard 2", hint: "88 Rail Spur Rd, Tulsa, OK", group: "Apex Fabrication" },
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole("combobox"));
+    expect(await screen.findByText("1200 Industrial Dr, Tulsa, OK")).toHaveClass("text-xs", "text-fg-3");
+    expect(screen.getByText("Apex Fabrication")).toBeInTheDocument();
+    const chosen = screen.getByRole("option", { name: /Main plant/ });
+    expect(chosen.firstElementChild).toHaveClass("opacity-100");
+  });
+
+  it("addOption is the last line and opens the add pop-up", async () => {
+    const user = userEvent.setup();
+    const onAdd = vi.fn();
+    render(<Combobox options={options} addOption={{ label: "Add ship-to…", onSelect: onAdd }} aria-label="c" />);
+    await user.click(screen.getByRole("combobox"));
+    const rows = await screen.findAllByRole("option");
+    expect(rows[rows.length - 1]).toHaveTextContent("Add ship-to…");
+    await user.click(rows[rows.length - 1]!);
+    expect(onAdd).toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByRole("combobox")).toHaveAttribute("aria-expanded", "false"));
+  });
+
+  it("multiple shows tick boxes in the open list", async () => {
+    const user = userEvent.setup();
+    render(<Multi />);
+    await user.click(screen.getByRole("combobox"));
+    const row = await screen.findByRole("option", { name: /Apex Metals/ });
+    expect(row.firstElementChild).toHaveClass("bg-accent");
+  });
+
+  it("defaults to the ERP words", () => {
+    render(<Combobox options={options} aria-label="c" />);
+    expect(screen.getByRole("combobox")).toHaveTextContent("Choose…");
   });
 });

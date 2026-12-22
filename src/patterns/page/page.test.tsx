@@ -4,9 +4,16 @@ import userEvent from "@testing-library/user-event";
 import { Page, PageGrid, PageHeader, PageSection } from "./page";
 
 describe("Page", () => {
-  it("centres at the page max width by default and runs full width on request", () => {
+  it("runs to the page width by default, a centered 1024px column for records, edge to edge on request", () => {
     const { rerender } = render(<Page data-testid="p">x</Page>);
-    expect(screen.getByTestId("p")).toHaveClass("max-w-page", "mx-auto", "px-6", "py-6");
+    expect(screen.getByTestId("p")).toHaveClass("max-w-page", "mx-auto", "px-6", "py-6", "gap-4");
+    rerender(
+      <Page data-testid="p" width="record">
+        x
+      </Page>,
+    );
+    expect(screen.getByTestId("p")).toHaveClass("max-w-record", "mx-auto");
+    expect(screen.getByTestId("p")).not.toHaveClass("max-w-page");
     rerender(
       <Page data-testid="p" width="full">
         x
@@ -29,44 +36,77 @@ describe("Page", () => {
 });
 
 describe("PageHeader", () => {
-  it("renders the title as the display h1 with status, badges and actions", () => {
+  it("is one row in a band tinted with the area's paint, 8px corners", () => {
+    render(<PageHeader data-testid="h" title="Sales Orders" area="sales" actions={<button type="button">New order</button>} />);
+    const band = screen.getByTestId("h").querySelector("[data-band]")!;
+    expect(band).toHaveClass("bg-area-sales-band", "rounded-lg", "flex", "flex-wrap", "items-center");
+    expect(screen.getByTestId("h")).toHaveAttribute("data-area", "sales");
+    expect(within(band as HTMLElement).getByRole("button", { name: "New order" }).parentElement).toHaveClass("ml-auto");
+  });
+
+  it("defaults to the overview paint; plain drops the tint", () => {
+    const { rerender } = render(<PageHeader data-testid="h" title="Home" />);
+    expect(screen.getByTestId("h").querySelector("[data-band]")).toHaveClass("bg-area-overview-band");
+    rerender(<PageHeader data-testid="h" title="Home" variant="plain" />);
+    expect(screen.getByTestId("h").querySelector("[data-band]")).not.toHaveClass("bg-area-overview-band", "rounded-lg");
+  });
+
+  it("renders the title as the 24px display h1 with the status beside it and actions", () => {
     render(
       <PageHeader
-        title="Work order WO-20418"
+        title="SO 10234"
         status="In progress"
-        badges={<span>Rush</span>}
+        badges={<span>HOT</span>}
         actions={
           <>
-            <button type="button">Print traveler</button>
-            <button type="button">Release</button>
+            <button type="button">Print</button>
+            <button type="button">Ship</button>
           </>
         }
       />,
     );
-    const h1 = screen.getByRole("heading", { level: 1, name: "Work order WO-20418" });
-    expect(h1).toHaveClass("font-display", "text-2xl", "tracking-ls-display");
-    const badge = screen.getByText("In Progress");
-    expect(badge).toHaveAttribute("data-status", "in_progress");
-    expect(screen.getByText("Rush")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Release" })).toBeInTheDocument();
+    const h1 = screen.getByRole("heading", { level: 1, name: "SO 10234" });
+    expect(h1).toHaveClass("font-display", "text-2xl", "font-semibold", "tracking-ls-display");
+    const status = document.querySelector('[data-status="in_progress"]')!;
+    expect(status).toHaveTextContent(/in progress/i);
+    expect(status.closest("[data-page-status]")).toHaveClass("text-sm");
+    expect(screen.getByText("HOT")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ship" })).toBeInTheDocument();
   });
 
-  it("renders a back control as a button or a link", async () => {
+  it("a record's title starts with its list path, hidden on phones", () => {
+    render(<PageHeader title="SO 10234" path={[{ label: "Sales Orders", href: "/sales-orders" }]} />);
+    const nav = screen.getByRole("navigation", { name: "Page path" });
+    expect(nav).toHaveClass("hidden", "sm:block", "text-2xl");
+    expect(within(nav).getByRole("link", { name: "Sales Orders" })).toHaveAttribute("href", "/sales-orders");
+    expect(within(nav).getByText("/")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("shows one gray line under the title", () => {
+    render(<PageHeader title="SO 10234" meta="Apex Fabrication · Ship by Dec 22" />);
+    expect(screen.getByText("Apex Fabrication · Ship by Dec 22")).toHaveClass("text-sm", "text-fg-2");
+  });
+
+  it("the back control reads Back, small gray words above the band, as a button or a link", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
-    const { rerender } = render(<PageHeader title="Coil" back={{ label: "Back to coils", onClick }} />);
-    await user.click(screen.getByRole("button", { name: "Back to coils" }));
+    const { rerender } = render(<PageHeader data-testid="h" title="Coil" back={{ onClick }} />);
+    const back = screen.getByRole("button", { name: "Back" });
+    expect(back).toHaveTextContent("Back");
+    expect(back).toHaveClass("text-fg-2", "font-medium");
+    expect(back.nextElementSibling).toHaveAttribute("data-band");
+    await user.click(back);
     expect(onClick).toHaveBeenCalledTimes(1);
     rerender(<PageHeader title="Coil" back={{ label: "Back to coils", href: "/coils" }} />);
-    expect(screen.getByRole("link", { name: "Back to coils" })).toHaveAttribute("href", "/coils");
+    const link = screen.getByRole("link", { name: "Back to coils" });
+    expect(link).toHaveAttribute("href", "/coils");
+    expect(link).toHaveTextContent("Back");
+    expect(link).not.toHaveTextContent("coils");
   });
 
-  it("renders tabs under the title row and drops the bottom padding when it does", () => {
-    const { rerender } = render(<PageHeader data-testid="h" title="Order" />);
-    expect(screen.getByTestId("h")).toHaveClass("pb-4");
-    rerender(<PageHeader data-testid="h" title="Order" tabs={<div role="tablist">tabs</div>} />);
-    expect(screen.getByRole("tablist")).toBeInTheDocument();
-    expect(screen.getByTestId("h")).toHaveClass("pb-0");
+  it("renders tabs under the band", () => {
+    render(<PageHeader data-testid="h" title="Order" tabs={<div role="tablist">tabs</div>} />);
+    expect(screen.getByRole("tablist").parentElement).toHaveClass("pt-3");
   });
 
   it("sticky positions the header at the top of the scroll area", () => {
@@ -83,28 +123,56 @@ describe("PageHeader", () => {
 });
 
 describe("PageSection", () => {
-  it("is a labelled section with an h2 title and actions, plain by default", () => {
+  it("plain: a thin line above, an 18px h2 and actions", () => {
     render(
-      <PageSection title="Pattern" actions={<button type="button">Edit pattern</button>}>
-        <p>6 cuts</p>
+      <PageSection title="Lines" actions={<button type="button">Add line</button>}>
+        <p>4 lines</p>
       </PageSection>,
     );
-    const section = screen.getByRole("region", { name: "Pattern" });
-    expect(within(section).getByRole("heading", { level: 2 })).toHaveClass("text-base", "font-semibold");
-    expect(section).toHaveClass("py-6", "gap-3");
-    expect(section).not.toHaveClass("border", "bg-surface");
+    const section = screen.getByRole("region", { name: "Lines" });
+    expect(within(section).getByRole("heading", { level: 2 })).toHaveClass("font-display", "text-lg", "font-semibold");
+    expect(section).toHaveClass("border-t", "border-line", "pt-4");
+    expect(section).not.toHaveClass("bg-surface-card", "rounded-lg");
     expect(section).toHaveAttribute("data-section", "plain");
-    expect(within(section).getByRole("button", { name: "Edit pattern" })).toBeInTheDocument();
+    expect(within(section).getByRole("button", { name: "Add line" })).toBeInTheDocument();
   });
 
-  it("card variant is the raised case", () => {
+  it("card: the white card with a 16px title", () => {
     render(
-      <PageSection variant="card" data-testid="s">
+      <PageSection variant="card" title="Shipping" data-testid="s">
         x
       </PageSection>,
     );
-    expect(screen.getByTestId("s")).toHaveClass("rounded-lg", "border", "border-line", "bg-surface", "p-5");
-    expect(screen.getByTestId("s")).not.toHaveClass("py-6");
+    expect(screen.getByTestId("s")).toHaveClass("rounded-lg", "border", "border-line", "bg-surface-card", "p-6", "shadow-ls-1");
+    expect(screen.getByTestId("s")).not.toHaveClass("border-t");
+    expect(screen.getByRole("heading", { name: "Shipping" })).toHaveClass("text-base", "font-semibold");
+  });
+
+  it("a warning card turns pale amber as a whole", () => {
+    render(
+      <PageSection variant="card" tone="warn" title="Credit hold" data-testid="s">
+        Over the limit by $4,210.00
+      </PageSection>,
+    );
+    const card = screen.getByTestId("s");
+    expect(card).toHaveClass("bg-warn-soft", "border-warn-line");
+    expect(card).not.toHaveClass("bg-surface-card");
+    expect(card).toHaveAttribute("data-tone", "warn");
+  });
+
+  it("box: a beige outline, no fill, a 13px gray heading", () => {
+    render(
+      <PageSection variant="box" title="Bill to" data-testid="s">
+        x
+      </PageSection>,
+    );
+    expect(screen.getByTestId("s")).toHaveClass("rounded-lg", "border", "border-line", "p-4");
+    expect(screen.getByTestId("s")).not.toHaveClass("bg-surface-card", "shadow-ls-1");
+    expect(screen.getByRole("heading", { level: 3, name: "Bill to" })).toHaveClass("text-label", "font-semibold", "text-fg-3");
+  });
+
+  it("without a title renders no heading", () => {
+    render(<PageSection variant="card">x</PageSection>);
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 });

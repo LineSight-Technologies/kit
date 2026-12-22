@@ -8,16 +8,26 @@ import { buttonBaseClassName, buttonToneClassNames } from "../button/button";
 import { Spinner } from "../spinner/spinner";
 import { Tooltip, type TooltipProps } from "../tooltip/tooltip";
 
-export const iconButtonVariants = cva(cn(buttonBaseClassName, "shrink-0 [&>svg]:size-4"), {
+/**
+ * Dec 20 pick: a 16px gray icon in a 32px square with no border; a light beige square shows when pointed
+ * at. Floor screens and the scanner put the same icon in a 44px square with a 20px icon.
+ */
+export const iconButtonVariants = cva(cn(buttonBaseClassName, "shrink-0 [&_svg]:size-4"), {
   variants: {
-    variant: buttonToneClassNames,
+    variant: {
+      ...buttonToneClassNames,
+      /** The trash can that removes a line: gray, red only on the line you point at. */
+      remove: "text-fg-3 hover:bg-surface-2 hover:text-danger",
+    },
     size: {
       sm: "size-8",
       md: "size-9",
       lg: "size-10",
+      /** 44px square, 20px icon: floor screens and the scanner. */
+      floor: "size-11 [&_svg]:size-5",
     },
   },
-  defaultVariants: { variant: "ghost", size: "md" },
+  defaultVariants: { variant: "ghost", size: "sm" },
 });
 
 export interface IconButtonProps
@@ -57,7 +67,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
     },
     ref,
   ) => {
-    const classes = cn(iconButtonVariants({ variant, size }), className);
+    const classes = cn(iconButtonVariants({ variant, size }), loading && "disabled:opacity-100", className);
 
     const control = asChild ? (
       <Slot ref={ref} className={classes} aria-label={label} {...props}>
@@ -74,7 +84,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         data-loading={loading || undefined}
         {...props}
       >
-        {loading ? <Spinner size="md" /> : children}
+        {loading ? <Spinner size={size === "floor" ? "floor" : "md"} label="Working" /> : children}
       </button>
     );
 

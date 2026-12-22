@@ -1,6 +1,8 @@
 /*
   Tailwind v4 theme. Mirrors tailwind.preset.ts name-for-name so kit components compile the same
-  under v4 (Carbon) and v3 (platform, ERP, catalog).
+  under v4 (Carbon) and v3 (platform, ERP, catalog). Dark mode lives in tokens.css (html.dark / .dark);
+  nothing here changes for it. --background-color-<tone> sends bg-<tone> to the solid colour, which
+  keeps its light value in dark, as the v3 preset's backgroundColor does.
 
     // globals.css
     @import "tailwindcss";
@@ -14,12 +16,33 @@
   --font-display: var(--ls-font-display);
   --font-mono: var(--ls-font-mono);
 
+  --text-2xs: var(--ls-text-2xs);
+  --text-2xs--line-height: var(--ls-text-2xs-lh);
+  --text-xs: var(--ls-text-xs);
+  --text-xs--line-height: var(--ls-text-xs-lh);
+  --text-label: var(--ls-text-label);
+  --text-label--line-height: var(--ls-text-label-lh);
+  --text-sm: var(--ls-text-sm);
+  --text-sm--line-height: var(--ls-text-sm-lh);
+  --text-base: var(--ls-text-base);
+  --text-base--line-height: var(--ls-text-base-lh);
+  --text-lg: var(--ls-text-lg);
+  --text-lg--line-height: var(--ls-text-lg-lh);
+  --text-2xl: var(--ls-text-2xl);
+  --text-2xl--line-height: var(--ls-text-2xl-lh);
+  --text-3xl: var(--ls-text-3xl);
+  --text-3xl--line-height: var(--ls-text-3xl-lh);
+  --text-title-wide: var(--ls-text-title-wide);
+  --text-title-wide--line-height: var(--ls-text-title-wide-lh);
+
   --color-surface: var(--ls-surface);
   --color-surface-2: var(--ls-surface-2);
   --color-surface-3: var(--ls-surface-3);
+  --color-surface-card: var(--ls-surface-card);
   --color-surface-inverse: var(--ls-surface-inverse);
   --color-line: var(--ls-line);
   --color-line-strong: var(--ls-line-strong);
+  --color-line-hover: var(--ls-line-hover);
   --color-fg: var(--ls-fg);
   --color-fg-2: var(--ls-fg-2);
   --color-fg-3: var(--ls-fg-3);
@@ -30,16 +53,48 @@
   --color-accent-fg: var(--ls-accent-fg);
   --color-accent-soft: var(--ls-accent-soft);
   --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-link: var(--ls-link);
+  --color-link-hover: var(--ls-link-hover);
   --color-focus: var(--ls-focus);
+  --color-attention: var(--ls-attention);
+  --color-attention-fg: var(--ls-attention-fg);
   --color-success: var(--ls-success);
   --color-success-soft: var(--ls-success-soft);
+  --color-success-line: var(--ls-success-line);
+  --background-color-success: var(--ls-success-solid);
   --color-warn: var(--ls-warn);
   --color-warn-soft: var(--ls-warn-soft);
+  --color-warn-line: var(--ls-warn-line);
+  --background-color-warn: var(--ls-warn-solid);
   --color-danger: var(--ls-danger);
   --color-danger-soft: var(--ls-danger-soft);
+  --color-danger-line: var(--ls-danger-line);
+  --background-color-danger: var(--ls-danger-solid);
   --color-info: var(--ls-info);
   --color-info-soft: var(--ls-info-soft);
+  --color-info-line: var(--ls-info-line);
+  --background-color-info: var(--ls-info-solid);
+  --color-toll: var(--ls-toll);
+  --color-toll-soft: var(--ls-toll-soft);
+  --color-toll-line: var(--ls-toll-line);
+  --background-color-toll: var(--ls-toll-solid);
+  --color-neutral: var(--ls-neutral);
   --color-neutral-soft: var(--ls-neutral-soft);
+  --color-neutral-line: var(--ls-neutral-line);
+  --color-area-overview: var(--ls-area-overview);
+  --color-area-overview-band: color-mix(in srgb, var(--ls-area-overview) 13%, transparent);
+  --color-area-sales: var(--ls-area-sales);
+  --color-area-sales-band: color-mix(in srgb, var(--ls-area-sales) 13%, transparent);
+  --color-area-production: var(--ls-area-production);
+  --color-area-production-band: color-mix(in srgb, var(--ls-area-production) 13%, transparent);
+  --color-area-materials: var(--ls-area-materials);
+  --color-area-materials-band: color-mix(in srgb, var(--ls-area-materials) 13%, transparent);
+  --color-area-logistics: var(--ls-area-logistics);
+  --color-area-logistics-band: color-mix(in srgb, var(--ls-area-logistics) 13%, transparent);
+  --color-area-finance: var(--ls-area-finance);
+  --color-area-finance-band: color-mix(in srgb, var(--ls-area-finance) 13%, transparent);
+  --color-area-system: var(--ls-area-system);
+  --color-area-system-band: color-mix(in srgb, var(--ls-area-system) 13%, transparent);
 
   --color-ink: var(--ls-ink);
   --color-ink-2: var(--ls-ink-2);
@@ -103,9 +158,12 @@
   --spacing-control: var(--ls-control-md);
   --spacing-control-sm: var(--ls-control-sm);
   --spacing-control-lg: var(--ls-control-lg);
+  --spacing-control-floor: var(--ls-control-floor);
+  --spacing-control-floor-lg: var(--ls-control-floor-lg);
   --spacing-sidebar: var(--ls-sidebar);
   --spacing-rail: var(--ls-sidebar-rail);
   --container-page: var(--ls-page-max);
+  --container-record: var(--ls-record-max);
 
   --z-index-sticky: var(--ls-z-sticky);
   --z-index-dropdown: var(--ls-z-dropdown);

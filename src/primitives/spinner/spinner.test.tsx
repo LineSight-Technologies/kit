@@ -21,6 +21,7 @@ describe("Spinner", () => {
     ["sm", "size-3.5"],
     ["md", "size-4"],
     ["lg", "size-6"],
+    ["floor", "size-5"],
   ] as const)("size %s", (size, cls) => {
     render(<Spinner size={size} />);
     expect(screen.getByRole("status")).toHaveClass(cls);

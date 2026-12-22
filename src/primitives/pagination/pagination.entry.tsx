@@ -6,7 +6,7 @@ import { Pagination } from "./pagination";
 
 const meta = MANIFEST.find((m) => m.id === "pagination")!;
 
-function Live({ total, withSize = true }: { total: number; withSize?: boolean }) {
+function Live({ total, withSize = true, size }: { total: number; withSize?: boolean; size?: "desk" | "floor" }) {
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(25);
   return (
@@ -23,6 +23,7 @@ function Live({ total, withSize = true }: { total: number; withSize?: boolean })
             }
           : undefined
       }
+      size={size}
       className="w-full max-w-xl"
     />
   );
@@ -34,9 +35,9 @@ function UnderTable() {
   const total = 1204;
   const start = (page - 1) * pageSize;
   const rows = Array.from({ length: Math.min(5, total - start) }, (_, i) => ({
-    id: `SO-${8810 + start + i}`,
-    customer: ["Northgate Fabrication", "Harbor Metals", "Ridgeline Steel", "Pioneer Tube"][(start + i) % 4],
-    width: ((start + i) % 3 === 0 ? 12 : (start + i) % 3 === 1 ? 9.5 : 24).toFixed(3),
+    id: `SO ${10234 + start + i}`,
+    customer: ["Apex Fabrication", "Delta Machine", "Barrett Steel"][(start + i) % 3],
+    width: `${(start + i) % 3 === 0 ? 12 : (start + i) % 3 === 1 ? 9.5 : 24}"`,
   }));
   return (
     <div className="flex w-full max-w-2xl flex-col gap-3">
@@ -45,7 +46,7 @@ function UnderTable() {
           <TableRow>
             <TableHead>Order</TableHead>
             <TableHead>Customer</TableHead>
-            <TableHead numeric>Width (in)</TableHead>
+            <TableHead numeric>Width</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -76,7 +77,7 @@ export const paginationEntry: KitEntry = {
   ...meta,
   examples: [
     {
-      title: "Default with page-size select",
+      title: "Numbered pages, for the pages that ask for them (lists load more as you scroll by default)",
       wide: true,
       render: () => <Live total={1204} />,
       code: `<Pagination\n  page={page}\n  pageSize={pageSize}\n  total={1204}\n  onPageChange={setPage}\n  onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}\n/>`,
@@ -94,6 +95,12 @@ export const paginationEntry: KitEntry = {
       code: `<Pagination page={1} pageSize={25} total={10} onPageChange={setPage} />`,
     },
     { title: "Under a table (first five rows shown)", wide: true, render: () => <UnderTable /> },
+    {
+      title: "Floor size",
+      wide: true,
+      render: () => <Live total={1204} size="floor" />,
+      code: `<Pagination size="floor" … />`,
+    },
   ],
   props: [
     { name: "page", type: "number", description: "1-based current page." },
@@ -102,5 +109,6 @@ export const paginationEntry: KitEntry = {
     { name: "onPageChange", type: "(page) => void", description: "" },
     { name: "onPageSizeChange", type: "(pageSize) => void", description: "Renders the page-size select when provided." },
     { name: "pageSizeOptions", type: "number[]", default: "[25, 50, 100]", description: "" },
+    { name: "size", type: "'desk' | 'floor'", default: "'desk'", description: "floor: 48px buttons and select." },
   ],
 };
