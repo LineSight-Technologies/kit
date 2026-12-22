@@ -136,3 +136,16 @@ test("an invalid base never becomes an empty comparison or a scan of every file"
   assert.match(bad.log, /could not compare/);
   assert.doesNotMatch(bad.log, /New <button>/);
 });
+
+test("scheduled and manual full suites do not scan old UI without an explicit range", (t) => {
+  const { run, write, base } = repo(t);
+  write("src/New.tsx", "<table/>");
+  for (const event of ["schedule", "workflow_dispatch"]) {
+    const env = { GITHUB_ACTIONS: "true", GITHUB_EVENT_NAME: event };
+    const result = run(["src"], env);
+    assert.equal(result.status, 0, result.log);
+    assert.match(result.log, /no change range/);
+    assert.doesNotMatch(result.log, /New <table>/);
+  }
+  assert.equal(run(["--base", base], { GITHUB_ACTIONS: "true", GITHUB_EVENT_NAME: "schedule" }).status, 1);
+});

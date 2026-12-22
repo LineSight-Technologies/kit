@@ -25,5 +25,6 @@ The default exits with 1 on new findings. During adoption, `--warn` emits annota
 blocking the build. Exit 2 means the comparison failed, even in warning mode. To review a
 branch locally against its starting point, run the command with `--base "$(git merge-base HEAD origin/main)"`.
 In GitHub Actions check out the PR merge commit with its parents or allow checkout to fetch its base.
-Push jobs need the prior tip. A missing base never turns into a scan of the whole repository.
+Push jobs need the prior tip. Scheduled and manually dispatched full suites skip this check unless
+given an explicit range. A missing base never turns into a scan of the whole repository.
 See [the new UI check](KIT.md#checking-new-ui) for the rules.

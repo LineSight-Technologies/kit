@@ -157,6 +157,8 @@ function comparison({ base, head }) {
   if (base) return [commit(base), head && commit(head)];
   const { GITHUB_ACTIONS, GITHUB_EVENT_NAME, GITHUB_EVENT_PATH, GITHUB_SHA } = process.env;
   if (GITHUB_ACTIONS !== "true") return [commit("HEAD"), undefined];
+  // Scheduled and manually dispatched full suites have no proposed UI change.
+  if (["schedule", "workflow_dispatch"].includes(GITHUB_EVENT_NAME)) return null;
   if (!["push", "pull_request"].includes(GITHUB_EVENT_NAME)) {
     throw new Error("Set --base explicitly outside push or pull_request runs.");
   }
@@ -219,7 +221,12 @@ function main() {
     return root && root + "/";
   });
   process.chdir(repo);
-  const [base, head] = comparison(values);
+  const revisions = comparison(values);
+  if (!revisions) {
+    console.log("New UI check skipped. This run has no change range. Supply --base to review a specific range.");
+    return;
+  }
+  const [base, head] = revisions;
   let count = 0;
   let scanned = 0;
   for (const [old, file] of changes(base, head)) {
