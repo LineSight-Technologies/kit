@@ -75,7 +75,9 @@ export const FoldRow = React.forwardRef<HTMLDetailsElement, FoldRowProps>(
 
     // The browser opens and closes a <details> itself (a click on its row, find-in-page). Mirror what it did
     // so the arrow and `onOpenChange` follow.
-    const handleToggle = (e: React.ToggleEvent<HTMLDetailsElement>) => {
+    // The event type is read off the <details> props, not named: React 18's types call it a SyntheticEvent,
+    // React 19's a ToggleEvent, and the kit supports both.
+    const handleToggle = (e: Parameters<NonNullable<React.DetailsHTMLAttributes<HTMLDetailsElement>["onToggle"]>>[0]) => {
       const next = e.currentTarget.open;
       if (next !== open) {
         if (!controlled) setOpenState(next);
