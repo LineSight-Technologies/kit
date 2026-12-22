@@ -26,6 +26,8 @@
   --ls-readable-label-rgb: 104 104 104;
   --ls-readable-orange: #B64702; /* LineSight orange's hue, darkened until small text reads on beige and on a chosen row */
   --ls-readable-orange-rgb: 182 71 2;
+  --ls-readable-orange-fill: #B64702; /* behind white words (the waiting counts): 5.4:1 in both themes */
+  --ls-readable-orange-fill-rgb: 182 71 2;
   --ls-ink-5: #737373;
   --ls-ink-5-rgb: 115 115 115;
   --ls-ink-6: #909090;
@@ -233,6 +235,8 @@
     --ls-readable-label-rgb: var(--ls-ink-4-rgb);
     --ls-readable-orange: var(--ls-flame);
     --ls-readable-orange-rgb: var(--ls-flame-rgb);
+    --ls-readable-orange-fill: #B64702;
+    --ls-readable-orange-fill-rgb: 182 71 2;
     --ls-ink-5: #9E978F;
     --ls-ink-5-rgb: 158 151 143;
     --ls-ink-6: #78726C;
@@ -376,6 +380,8 @@
     --ls-readable-label-rgb: 104 104 104;
     --ls-readable-orange: #B64702;
     --ls-readable-orange-rgb: 182 71 2;
+    --ls-readable-orange-fill: #B64702;
+    --ls-readable-orange-fill-rgb: 182 71 2;
     --ls-ink-5: #737373;
     --ls-ink-5-rgb: 115 115 115;
     --ls-ink-6: #909090;
@@ -549,8 +555,8 @@ html.dark, .dark, [data-theme="dark"],
   --ls-link-rgb: var(--ls-readable-orange-rgb);
   --ls-focus: var(--ls-flame); /* orange: the box you are typing in */
   --ls-focus-rgb: var(--ls-flame-rgb);
-  --ls-attention: var(--ls-flame); /* orange: counts that wait for you (the bell, To approve) */
-  --ls-attention-rgb: var(--ls-flame-rgb);
+  --ls-attention: var(--ls-readable-orange-fill); /* orange: counts that wait for you (the bell, To approve), white words on it */
+  --ls-attention-rgb: var(--ls-readable-orange-fill-rgb);
   --ls-attention-fg: var(--ls-on-solid);
   --ls-attention-fg-rgb: var(--ls-on-solid-rgb);
   --ls-neutral: var(--ls-ink-3); /* a status in plain words */
