@@ -33,3 +33,12 @@ test("a text link goes a step darker on hover in the light theme", async ({ page
   await link.hover();
   await expect(link).toHaveCSS("color", "rgb(155, 59, 0)");
 });
+
+test("waiting counts are white on the readable orange in both themes", async ({ page }) => {
+  await page.goto("/#count?bare");
+  const count = page.locator("[data-waiting]").first();
+  await expect(count).toHaveCSS("background-color", "rgb(182, 71, 2)");
+  await expect(count).toHaveCSS("color", "rgb(255, 255, 255)");
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await expect(count).toHaveCSS("background-color", "rgb(182, 71, 2)");
+});
