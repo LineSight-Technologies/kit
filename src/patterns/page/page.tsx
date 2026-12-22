@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { StatusBadge } from "../../primitives/badge/badge";
+import { StatusBadge } from "../../primitives/badge/status";
 import { useKitLabels } from "../../lib/labels";
 
 // ---------------------------------------------------------------------------------------------

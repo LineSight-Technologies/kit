@@ -1,7 +1,7 @@
 import * as React from "react";
 import { MANIFEST } from "../../catalog/manifest";
 import type { KitEntry } from "../../catalog/types";
-import { StatusText } from "../badge/badge";
+import { StatusText } from "../badge/status";
 import { CheckResult, FactList, PresenceText, ProgressText, RefMarker, StateIcon } from "./status-words";
 
 const meta = MANIFEST.find((m) => m.id === "status-words")!;

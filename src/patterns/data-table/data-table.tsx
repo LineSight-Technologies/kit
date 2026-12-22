@@ -23,7 +23,7 @@ import { ChevronDown, ChevronRight, ChevronUp, RotateCcw, Settings2 } from "luci
 import { cn } from "../../lib/cn";
 import { formatRelative, toDate } from "../../lib/date";
 import { formatDate, formatDateTime, formatMoney, formatWeight, type DateInput } from "../../lib/format";
-import { StatusBadge } from "../../primitives/badge/badge";
+import { StatusBadge } from "../../primitives/badge/status";
 import { Button } from "../../primitives/button/button";
 import { Checkbox } from "../../primitives/checkbox/checkbox";
 import { ActionMenu, type ActionMenuItem } from "../../primitives/dropdown-menu/dropdown-menu";
