@@ -14,8 +14,23 @@ for (const width of [390, 1440]) {
     const ap = page.locator('[data-stage="Accounts payable"]');
     await expect(ap.locator("[data-mismatch]")).toHaveCount(2);
     await ap.getByRole("button", { name: "Accept for this bill only" }).click();
-    await expect(page.getByRole("dialog")).toContainText("purchase order stays unchanged");
+    await expect(page.getByRole("dialog")).toContainText("The PO stays unchanged. Approval is still required.");
     await page.getByRole("button", { name: "Cancel" }).click();
+    const edit = ap.getByRole("button", { name: "Edit bill" });
+    const account = ap.getByLabel("Account", { exact: true });
+    await edit.click();
+    await expect(account).toHaveValue("2100");
+    await account.fill("");
+    await expect(ap.getByRole("alert")).toContainText("Enter an account.");
+    const save = ap.getByRole("button", { name: "Save changes" });
+    await expect(save).toBeDisabled();
+    await ap.getByRole("button", { name: "Cancel" }).click();
+    await edit.click();
+    await expect(account).toHaveValue("2100");
+    await account.fill("2110");
+    await save.click();
+    await expect(ap.getByText("2110", { exact: true })).toBeVisible();
+    await expect(ap.locator("[data-mismatch]")).toHaveCount(2);
     const original = ap.getByRole("region", { name: "Original invoice" });
     if (width === 390) {
       await ap.getByRole("button", { name: /View invoice/ }).click();
