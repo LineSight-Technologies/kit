@@ -70,10 +70,20 @@ Import from `@linesight/kit/option-review`, `@linesight/kit/document-review`, `@
   checks and editable lines, or `bill` for coding, comparison, actions and a persistent original.
   Use `DocumentActions` for commands and an optional total. Pass formatted values and mismatch
   flags into `DocumentComparison`. Leave calculations, validation and permissions with the owner.
-- For top-of-review errors and warnings, put `ReviewIssueLabel` in the existing notice
-  before the explanation. Use `severity="error"` for failures or a required correction,
-  `severity="warning"` for concerns a reviewer can proceed past. Pass `count` for a group,
-  `label` for localization and `inline` for a short message. Keep neutral status text plain.
+- Open bills read-only. Put the edit control in `action`. In `coding`, show the labeled
+  transaction fields, allocations, line amounts and totals on first paint, then swap in the editor
+  on request. Use compact `DocumentFacts` for short identifiers and compact `DocumentComparison`
+  for longer sets of checks. Show every proposed value in the first viewport for ordinary bills.
+  Keep multiple charges aligned and visible. Reserve `details` for supporting evidence.
+- Put missing assignments directly in `issues` beside the warning. Keep record links with their
+  labels and changes in labeled fields. Keep validation and Cancel with Save. Cancel must discard
+  pending edits. Confirm with the record, aligned current and proposed amounts, and the actual
+  action and destination. Avoid loose metadata, instructional subtitles and preview narration.
+- Wrap the explanation in `<ReviewIssueLabel severity="warning" inline>…</ReviewIssueLabel>`
+  for a boxed amber concern or use `severity="error"` for a red blocking error.
+  Use `role="alert"` for new errors. Omit children for the original label inside an existing
+  notice, without nesting boxes. Supply a localized `label` and `count` for grouped issues.
+  Keep ordinary status and matched reviews neutral.
 - For **Plan review**, use `PlanReview` with `schedule` for timing, a constraint, the board,
   change feedback and one action area. Supply dates and machine lines to `ScheduleBoard`.
   Use `ScheduleRun` to mark proposed, moved, late or protected placements. The owner keeps

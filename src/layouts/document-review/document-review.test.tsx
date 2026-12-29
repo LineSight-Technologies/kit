@@ -2,6 +2,28 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DocumentActions, DocumentComparison, DocumentFacts, DocumentLine, DocumentReview, QuoteComparison, QuoteHistoryGroup } from "./document-review";
 
+import { ReviewIssueLabel } from "../review-section";
+
+describe("Review notices", () => {
+  it("preserves the existing label and boxes only messages", () => {
+    const view = render(<ReviewIssueLabel severity="warning" />);
+    expect(screen.getByText("Warning").closest("[data-tone]")).toBeNull();
+    view.rerender(<ReviewIssueLabel severity="warning" inline>Over the order</ReviewIssueLabel>);
+    expect(screen.getByText("Over the order").closest("[data-tone]")).toHaveAttribute("data-tone", "warn");
+    view.rerender(<ReviewIssueLabel severity="error" role="alert" count={2}>Fix both lines</ReviewIssueLabel>);
+    expect(screen.getByRole("alert")).toHaveAttribute("data-tone", "danger");
+    expect(screen.getByRole("alert")).toHaveTextContent("Errors");
+    view.rerender(<ReviewIssueLabel severity="error" count={0}>None</ReviewIssueLabel>);
+    expect(view.container).toBeEmptyDOMElement();
+  });
+  it("allows read-only bills with additional details between comparison and actions", () => {
+    const { container } = render(<DocumentReview variant="bill" title="Bill" comparison="Rates" details="Accounts"
+      footer="Decide" sourceLink="Source" original="Invoice" />);
+    expect(container.textContent).toContain("BillRatesAccountsDecideInvoice");
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+});
+
 describe("Document review", () => {
   it("keeps the order of facts, warnings, lines and commands and treats zero as a value", async () => {
     const user = userEvent.setup();
@@ -88,4 +110,20 @@ it("keeps empty and populated sales histories beside the cost, with the owner’
   expect(screen.getByText("No matches")).toBeInTheDocument();
   await user.click(within(table).getByRole("button"));
   expect(apply).toHaveBeenCalledOnce();
+});
+
+it("uses compact spacing only when requested and keeps bill values outside disclosures", () => {
+  const review = (compact?: boolean) => (
+    <DocumentReview variant="bill" title="Proposed bill" original="Invoice" sourceLink="View invoice"
+      coding={<DocumentFacts compact={compact} items={[["Account", "2100"], ["Receipt", "R-40"]]} />}
+      comparison={<DocumentComparison compact={compact} columns={["Field","Expected","Proposed","Difference"]}
+        rows={[{ label: "Total", expected: 50, actual: 60, delta: 10, mismatch: true }]} />} />
+  );
+  const { container, rerender } = render(review());
+  expect(container.querySelector("[data-compact]")).toBeNull();
+  rerender(review(true));
+  expect(container.querySelectorAll("[data-compact]")).toHaveLength(2);
+  expect(screen.getByText("2100").closest("details")).toBeNull();
+  expect(screen.getByText("R-40")).toBeVisible();
+  expect(screen.getByRole("row", { name: /Total/ })).toHaveAttribute("data-mismatch");
 });
