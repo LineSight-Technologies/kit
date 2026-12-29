@@ -17,7 +17,7 @@ type Common = {
 export type DocumentReviewProps =
   | ({ variant: "quote" } & QuoteDocumentProps)
   | (Common & { variant: "order"; title: string; facts: ReactNode; linesTitle: ReactNode; lines: ReactNode })
-  | (Common & { variant: "bill"; title: ReactNode; references?: ReactNode; coding: ReactNode; comparison: ReactNode; original: ReactNode; sourceLink: ReactNode });
+  | (Common & { variant: "bill"; title: ReactNode; references?: ReactNode; coding?: ReactNode; details?: ReactNode; comparison: ReactNode; original: ReactNode; sourceLink: ReactNode });
 
 /** Hosts supply live fields, validation and commands. A bill's original is
  * permanent evidence, independent of the optional Related Decisions list. */
@@ -40,6 +40,7 @@ export function DocumentReview(props: DocumentReviewProps) {
             {props.coding}
             {issues}
             {props.comparison}
+            {props.details}
             {footer}
           </section>
           {props.original}
@@ -100,9 +101,9 @@ export function DocumentActions({ value, note, actionsClassName, children }: {
   );
 }
 
-export function DocumentFacts({ items }: { items: readonly [string, ReactNode][] }) {
+export function DocumentFacts({ items, compact }: { compact?: boolean; items: readonly [string, ReactNode][] }) {
   return (
-    <dl className="ls-document-facts">
+    <dl className="ls-document-facts" data-compact={compact || undefined}>
       {items.map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
@@ -122,13 +123,14 @@ export interface ComparisonRow {
 }
 
 /** Amounts, rounding, missing values and mismatch thresholds belong to the owner. */
-export function DocumentComparison({ columns, rows, mismatchClassName }: {
+export function DocumentComparison({ columns, rows, mismatchClassName, compact }: {
+  compact?: boolean;
   columns: readonly [string, string, string, string];
   rows: readonly ComparisonRow[];
   mismatchClassName?: string;
 }) {
   return (
-    <div className="ls-document-comparison overflow-x-auto">
+    <div className="ls-document-comparison overflow-x-auto" data-compact={compact || undefined}>
       <table>
         <thead>
           <tr>{columns.map(label => <th key={label} scope="col">{label}</th>)}</tr>

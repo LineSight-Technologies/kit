@@ -66,6 +66,10 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: 1rem;
 }
+.ls-document-facts[data-compact] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
+  gap: .75rem;
+}
 .order-summary > .ls-document-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .order-summary > .ls-document-facts > div:has(.order-long-value) { grid-column: span 2; }
 @container (max-width: 540px) {
@@ -85,6 +89,7 @@
 .ls-document-comparison thead { background: var(--ls-paper-2); }
 .ls-document-comparison th, .ls-document-comparison td { padding: 1rem .375rem; }
 .ls-document-comparison thead th { padding-block: .75rem; font-weight: 500; }
+.ls-document-comparison[data-compact] :is(th, td) { padding-block: .625rem; }
 .ls-document-comparison th:first-child { text-align: left; }
 .ls-document-comparison tbody th { font-weight: inherit; }
 .ls-document-comparison td { white-space: nowrap; }

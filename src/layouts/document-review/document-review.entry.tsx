@@ -9,7 +9,7 @@ import { Button } from "../../primitives/button/button";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../../primitives/dialog/dialog";
 import { Input } from "../../primitives/input/input";
 import { ReviewPage, ReviewBody } from "../option-review/option-review";
-import { ReviewSection } from "../review-section";
+import { ReviewIssueLabel, ReviewSection } from "../review-section";
 import { DocumentActions, DocumentComparison, DocumentFacts, DocumentLine, DocumentReview } from "./document-review";
 
 export function ReviewPreview({ action, title, children }: { action: string; title: string; children: ReactNode }) {
@@ -85,26 +85,41 @@ export function SalesDocument({ linked = false }: { linked?: boolean }) {
 
 function Payables() {
   const source = useRef<HTMLElement>(null);
+  const [account, setAccount] = useState("2100");
+  const [draft, setDraft] = useState<string | null>(null);
+  const editing = draft != null;
   return (
-    <ReviewPage heading={<h3 className="font-display text-2xl">Review Example Mill invoice INV-10482</h3>}
-      feedback={<p className="mt-2 text-lg font-medium">$300.00 over PO-1842 · On hold</p>}>
+    <ReviewPage heading={<h3 className="font-display text-2xl">Review Example Mill invoice INV-10482</h3>}>
       <DocumentReview
         variant="bill"
-        title="Proposed bill · On hold"
-        references={<p className="mt-1 text-sm text-fg-3">PO-1842 · Receipt R-40</p>}
-        coding={<div className="flex flex-wrap gap-3 px-5 pb-4 text-sm">
-          <span className="flex-1">Stainless coil</span><span>Account 2100</span><span>$2,500.00</span>
+        title={editing ? "Edit bill" : "Proposed bill · On hold"}
+        action={!editing && <Button variant="outline" size="sm" onClick={() => setDraft(account)}>Edit bill</Button>}
+        issues={!editing && <div className="px-5 pb-4">
+          <ReviewIssueLabel severity="warning" inline>The invoice is $300.00 over PO-1842.</ReviewIssueLabel>
         </div>}
-        comparison={<DocumentComparison columns={["Source", "Expected", "Invoice", "Difference"]} rows={[
-          { label: "Weight · R-40", expected: "2,000 lb", actual: "2,000 lb", delta: "0 lb", mismatch: false },
-          { label: "Rate / 100 lb · PO-1842", expected: "$110.00", actual: "$125.00", delta: "+$15.00", mismatch: true },
+        coding={!editing ? <div className="flex flex-col gap-4 px-5 pb-4">
+          <DocumentFacts compact items={[["Invoice date", "Dec 18, 2026"], ["Purchase order", "PO-1842"], ["Receipt", "R-40"], ["Voucher", "V-10482"]]} />
+          <DocumentFacts compact items={[["Item", "Stainless coil"], ["PO line", "1"], ["Account", account]]} />
+        </div> : <div className="flex flex-col gap-3 px-5 pb-4">
+          <label className="block text-sm">Account
+            <Input value={draft} onChange={e => setDraft(e.target.value)} />
+          </label>
+          {!draft.trim() && <ReviewIssueLabel severity="error" inline role="alert">Enter an account.</ReviewIssueLabel>}
+          <DocumentActions>
+            <Button variant="ghost" onClick={() => setDraft(null)}>Cancel</Button>
+            <Button disabled={!draft.trim()} onClick={() => { setAccount(draft.trim()); setDraft(null); }}>Save changes</Button>
+          </DocumentActions>
+        </div>}
+        comparison={!editing && <DocumentComparison compact columns={["Measure", "Expected", "Proposed", "Difference"]} rows={[
+          { label: "Weight", expected: "2,000 lb", actual: "2,000 lb", delta: "0 lb", mismatch: false },
+          { label: "Rate / 100 lb", expected: "$110.00", actual: "$125.00", delta: "+$15.00", mismatch: true },
           { label: "Total", expected: "$2,200.00", actual: "$2,500.00", delta: "+$300.00", mismatch: true },
         ]} />}
-        footer={<div className="px-5 pb-5">
+        footer={!editing && <div className="px-5 pb-5">
           <DocumentActions>
             <ReviewPreview action="Accept for this bill only" title="Accept this price for one bill?">
-              <p>Example Mill · INV-10482 · $2,500.00</p>
-              <p>The purchase order stays unchanged. You still need to approve the entry preview.</p>
+              <DocumentFacts compact items={[["Vendor", "Example Mill"], ["Invoice", "INV-10482"], ["Total", "$2,500.00"]]} />
+              <p>The PO stays unchanged. Approval is still required.</p>
             </ReviewPreview>
           </DocumentActions>
         </div>}
@@ -139,7 +154,8 @@ export const documentReviewEntry: KitEntry = {
 </ReviewBody>` },
     { title: "Accounts payable", render: () => <Payables />,
       code: `<DocumentReview variant="bill" title={status} action={edit}
-  references={receipt} coding={accounts} issues={problems}
+  coding={editing ? editor : proposedEntry} details={evidence}
+  issues={<ReviewIssueLabel severity="warning" inline>{explanation}</ReviewIssueLabel>}
   comparison={<DocumentComparison columns={labels} rows={amounts} />}
   footer={actions} sourceLink={jumpToInvoice} original={invoice} />` },
   ],
@@ -149,6 +165,9 @@ export const documentReviewEntry: KitEntry = {
     { name: "QuoteLine", type: "material, dimensions, weight, suggested?, price, total", description: "Supply a stable id and number. Omit the suggested column on a read-only quote. Add issue, editor and evidence to the affected line." },
     { name: "QuoteSummary", type: "recipients, label, amount, children", description: "Show the actual recipients and total or partial subtotal. The owner supplies the authorized actions." },
     { name: "DocumentLine", type: "number, title, detail, action, facts, children", description: "Use the action for the line editor. Keep related issues and additional fields with their line." },
+    { name: "ReviewIssueLabel", type: "severity, label?, inline?, role?, children?", description: "Pass the message as children for a boxed warning or error. Without children this remains a label for an existing notice." },
+    { name: "DocumentFacts, DocumentComparison", type: "compact?: boolean", description: "Use a smaller minimum column width for short facts or closer comparison rows. Default spacing stays unchanged." },
+    { name: "Bill details", type: "details?: ReactNode", description: "Keep assignments visible in coding. Reserve details for supporting evidence." },
     { name: "DocumentComparison", type: "columns, rows", description: "The owner supplies all amounts and flags differences. Only the actual and difference cells receive emphasis." },
     { name: "DocumentActions", type: "value, note, children", description: "Include an optional total or note beside the actions the current reviewer can use." },
   ],
